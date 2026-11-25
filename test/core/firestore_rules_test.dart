@@ -334,6 +334,18 @@ void main() {
     });
   });
 
+  group('la versión mínima (spec 013, RF-9 a RF-11; plan § 5, D-1)', () {
+    const path = '/settings/app';
+
+    test('la lee cualquiera, también sin sesión, antes de iniciarla', () {
+      expect(allow(path, 'read'), 'allow read: if true;');
+    });
+
+    test('nadie la escribe desde la app: la cambia el autor en la consola', () {
+      expect(allow(path, 'write'), 'allow write: if false;');
+    });
+  });
+
   group('pushDevices (spec 011, RF-23)', () {
     const path = '/pushDevices/{fid}';
 
@@ -376,6 +388,7 @@ void main() {
     final header = rules().substring(0, rules().indexOf('service '));
     expect(header, contains('spec 011'));
     expect(header, contains('spec 012'));
+    expect(header, contains('spec 013'));
     expect(header, contains('specs/009-perfil/rules-check.md'));
     expect(header, contains('specs/011-push/rules-check.md'));
     expect(header, contains('specs/012-reglas/rules-check.md'));

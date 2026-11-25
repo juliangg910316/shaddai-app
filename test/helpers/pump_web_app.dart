@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shaddai/core/platform/platform_provider.dart';
 import 'package:shaddai/core/router/app_router.dart';
+import 'package:shaddai/core/update/app_update_provider.dart';
 import 'package:shaddai/data/models/appointment_model.dart';
 import 'package:shaddai/data/models/user_model.dart';
 import 'package:shaddai/data/repositories/auth_repository.dart';
@@ -144,6 +145,7 @@ Future<FakeWebSession> pumpWebApp(
   List<AppointmentModel>? appointments = const [],
   PushRepository? pushRepository,
   AgendaFunctions? agendaFunctions,
+  Future<int?> Function()? fetchMinBuild,
 }) => _pumpRealApp(
   tester,
   isWeb: true,
@@ -161,6 +163,7 @@ Future<FakeWebSession> pumpWebApp(
   appointments: appointments,
   pushRepository: pushRepository,
   agendaFunctions: agendaFunctions,
+  fetchMinBuild: fetchMinBuild,
 );
 
 /// Como [pumpWebApp], pero en Android/iOS: la barra inferior y sus pestañas
@@ -182,6 +185,7 @@ Future<FakeWebSession> pumpMobileApp(
   List<AppointmentModel>? appointments = const [],
   PushRepository? pushRepository,
   AgendaFunctions? agendaFunctions,
+  Future<int?> Function()? fetchMinBuild,
 }) => _pumpRealApp(
   tester,
   isWeb: false,
@@ -198,6 +202,7 @@ Future<FakeWebSession> pumpMobileApp(
   appointments: appointments,
   pushRepository: pushRepository,
   agendaFunctions: agendaFunctions,
+  fetchMinBuild: fetchMinBuild,
   overrides: [
     salonMapProvider.overrideWithValue(
       const SizedBox(key: Key('salon-map'), height: 220),
@@ -223,6 +228,7 @@ Future<FakeWebSession> _pumpRealApp(
   required List<AppointmentModel>? appointments,
   required PushRepository? pushRepository,
   required AgendaFunctions? agendaFunctions,
+  required Future<int?> Function()? fetchMinBuild,
 }) async {
   await loadAppFonts();
   if (reduceMotion) {
@@ -278,6 +284,10 @@ Future<FakeWebSession> _pumpRealApp(
         agendaFunctions == null
             ? agendaFunctionsProvider.overrideWith(FakeAgendaFunctions.linked)
             : agendaFunctionsProvider.overrideWithValue(agendaFunctions),
+        // Sin versión mínima, salvo que el test la dé (spec 013).
+        minBuildFetcherProvider.overrideWithValue(
+          fetchMinBuild ?? () async => null,
+        ),
         ...overrides,
       ],
       child: const MyApp(),

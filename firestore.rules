@@ -19,6 +19,8 @@ rules_version = '2';
 // - settings/calendar: lo lee cualquiera con sesión y solo lo escribe la
 //   admin (spec 006, RF-25; adelanta esa parte de la spec 012), con el
 //   margen de edición como entero >= 0 (spec 008, RF-44).
+// - settings/app: la versión mínima de la app (spec 013, plan § 5): la lee
+//   cualquiera, también sin sesión, y solo se cambia desde la consola.
 // - users/{uid}/pushDevices: los dispositivos de la admin para los avisos
 //   push (spec 011, RF-23).
 //
@@ -27,8 +29,8 @@ rules_version = '2';
 // specs/005-reservas/rules-check.md, specs/006-editar-turno/rules-check.md,
 // specs/007-reserva-admin/rules-check.md,
 // specs/008-agenda-admin/rules-check.md,
-// specs/009-perfil/rules-check.md, specs/011-push/rules-check.md y
-// specs/012-reglas/rules-check.md.
+// specs/009-perfil/rules-check.md, specs/011-push/rules-check.md,
+// specs/012-reglas/rules-check.md y specs/013-publicacion/release-check.md.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -150,6 +152,14 @@ service cloud.firestore {
           && get(/databases/$(database)/documents/appointments/$(id)).data.clientId == request.auth.uid
           && getAfter(/databases/$(database)/documents/appointments/$(id)).data.status == 'cancelled');
       allow update: if false;
+    }
+
+    // La versión mínima de la app (spec 013, RF-9 a RF-11, D-1): la app la
+    // lee al abrirse, antes de iniciar sesión. Solo la cambia el autor en
+    // la consola.
+    match /settings/app {
+      allow read: if true;
+      allow write: if false;
     }
 
     // Calendario del salón (spec 006, RF-25): lo lee cualquiera con sesión

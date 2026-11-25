@@ -8,7 +8,7 @@ Datos que da el autor antes de la tarea que los usa:
 - T3: la razón social, el CNPJ, el correo y el WhatsApp de privacidad, y su revisión del texto legal.
 - T10: el id de la App Store, en cuanto exista la app en App Store Connect. Hasta entonces se queda pendiente en `release-check.md`.
 
-- [ ] **T1. Versión mínima: lógica, lectura y pantalla de actualizar** (`app_version.dart`, `update_logic.dart`, `config_repository.dart`, `app_update_provider.dart`, `app_update_gate.dart`, `update_required_view.dart`, `main.dart`, `firestore.rules`, `.arb`; plan § 2, § 3, § 5, D-1, D-2, D-9). RF-9 a RF-12, RNF-1 a RNF-3
+- [x] **T1. Versión mínima: lógica, lectura y pantalla de actualizar** (`app_version.dart`, `update_logic.dart`, `config_repository.dart`, `app_update_provider.dart`, `app_update_gate.dart`, `update_required_view.dart`, `main.dart`, `firestore.rules`, `.arb`; plan § 2, § 3, § 5, D-1, D-2, D-9). RF-9 a RF-12, RNF-1 a RNF-3
   - Tests:
     - `update_logic_test.dart`:
       - `parseMinBuild` con un entero, un double, un texto, un negativo, 0 y `null`;

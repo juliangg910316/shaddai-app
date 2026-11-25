@@ -3017,6 +3017,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Este teléfono no muestra los avisos de turnos. Para recibirlos, activa las notificaciones de la app en los ajustes del teléfono.'**
   String get adminPushDisabledBody;
+
+  /// Título de la pantalla que pide actualizar una app más antigua que la versión mínima (spec 013, RF-9)
+  ///
+  /// In es, this message translates to:
+  /// **'Actualiza la app'**
+  String get updateRequiredTitle;
+
+  /// Por qué hay que actualizar la app (spec 013, RF-9)
+  ///
+  /// In es, this message translates to:
+  /// **'Hay una versión nueva de Studio Shaddai. Actualízala para seguir reservando.'**
+  String get updateRequiredBody;
+
+  /// Botón que abre la app en su tienda para actualizarla (spec 013, RF-9)
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizar'**
+  String get updateRequiredAction;
 }
 
 class _AppLocalizationsDelegate

@@ -1616,4 +1616,14 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get adminPushDisabledBody =>
       'Este teléfono no muestra los avisos de turnos. Para recibirlos, activa las notificaciones de la app en los ajustes del teléfono.';
+
+  @override
+  String get updateRequiredTitle => 'Actualiza la app';
+
+  @override
+  String get updateRequiredBody =>
+      'Hay una versión nueva de Studio Shaddai. Actualízala para seguir reservando.';
+
+  @override
+  String get updateRequiredAction => 'Actualizar';
 }

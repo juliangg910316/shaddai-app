@@ -1621,4 +1621,14 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get adminPushDisabledBody =>
       'Este celular não mostra os avisos de horários. Para recebê-los, ative as notificações do app nos ajustes do celular.';
+
+  @override
+  String get updateRequiredTitle => 'Atualize o app';
+
+  @override
+  String get updateRequiredBody =>
+      'Há uma nova versão do Studio Shaddai. Atualize para continuar agendando.';
+
+  @override
+  String get updateRequiredAction => 'Atualizar';
 }

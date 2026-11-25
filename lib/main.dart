@@ -11,6 +11,7 @@ import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/brand_colors.dart';
 import 'core/theme/system_bars.dart';
+import 'core/update/app_update_gate.dart';
 import 'data/firestore_cache.dart';
 import 'data/repositories/preferences_repository.dart';
 import 'data/repositories/push_repository.dart';
@@ -106,11 +107,14 @@ class MyApp extends ConsumerWidget {
       ],
 
       // Barras del sistema legibles sobre el fondo del tema (RF-23). Las
-      // pantallas con cabecera propia (admin) las sobrescriben. Debajo, los
-      // avisos push de la admin en Android/iOS (spec 011, plan § 6).
+      // pantallas con cabecera propia (admin) las sobrescriben. Debajo, la
+      // pantalla de actualizar, que tapa toda la app en Android/iOS (spec
+      // 013, plan D-9), y los avisos push de la admin (spec 011, plan § 6).
       builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
         value: systemBarsStyleFor(context.brand.background),
-        child: AdminPushGate(child: child ?? const SizedBox.shrink()),
+        child: AppUpdateGate(
+          child: AdminPushGate(child: child ?? const SizedBox.shrink()),
+        ),
       ),
 
       // Routing. El router no depende del tema ni del idioma: al cambiarlos se

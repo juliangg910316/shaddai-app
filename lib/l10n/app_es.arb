@@ -891,5 +891,11 @@
   "adminPushDisabledTitle": "Avisos desactivados",
   "@adminPushDisabledTitle": {"description": "Título del aviso del panel cuando el teléfono no tiene permiso de notificaciones (spec 011, RF-17)"},
   "adminPushDisabledBody": "Este teléfono no muestra los avisos de turnos. Para recibirlos, activa las notificaciones de la app en los ajustes del teléfono.",
-  "@adminPushDisabledBody": {"description": "Cómo activar los avisos en los ajustes del teléfono (spec 011, RF-17)"}
+  "@adminPushDisabledBody": {"description": "Cómo activar los avisos en los ajustes del teléfono (spec 011, RF-17)"},
+  "updateRequiredTitle": "Actualiza la app",
+  "@updateRequiredTitle": {"description": "Título de la pantalla que pide actualizar una app más antigua que la versión mínima (spec 013, RF-9)"},
+  "updateRequiredBody": "Hay una versión nueva de Studio Shaddai. Actualízala para seguir reservando.",
+  "@updateRequiredBody": {"description": "Por qué hay que actualizar la app (spec 013, RF-9)"},
+  "updateRequiredAction": "Actualizar",
+  "@updateRequiredAction": {"description": "Botón que abre la app en su tienda para actualizarla (spec 013, RF-9)"}
 }
