@@ -92,4 +92,4 @@ Mapa aprobado el 2026-10-20, en orden. El 2026-10-24 el autor dividió las reser
 | 010-admin | Panel de administración: confirmar al cancelar y al bloquear (bloquear cancela el turno activo), "Hoy" y calendario en la agenda, turnos pasados de solo lectura, lista de clientas sin admins y con WhatsApp | implementada (2026-11-20) |
 | 011-push | Avisos push a la admin (solo Android/iOS, en español) cuando una clienta reserva, edita o cancela un turno; tocarlo abre la agenda de ese día | implementada (2026-11-23) |
 | 012-reglas | Reglas de la agenda en el servidor: sin solapes entre turnos ni con cierres, un turno activo por persona, horario, ventana, duración y lo reservado según la lista de precios | implementada (2026-11-24) |
-| 013-publicacion | Publicación en tiendas y web en Hostinger | sin empezar |
+| 013-publicacion | Publicación en Google Play, App Store y dshaddai.com (Hostinger): páginas legales, versión mínima obligatoria y avisos push en iPhone | spec, plan y tareas aprobados (2026-11-25; con iniciar sesión con Apple) |
