@@ -75,7 +75,14 @@ void main() {
           await _pump(tester, build(), theme: theme);
 
           expect(find.byType(BrandLogo), findsOneWidget);
-          final svg = tester.widget<SvgPicture>(find.byType(SvgPicture));
+          // El del sello: el login tiene también el logotipo de Apple
+          // (spec 013).
+          final svg = tester.widget<SvgPicture>(
+            find.descendant(
+              of: find.byType(BrandLogo),
+              matching: find.byType(SvgPicture),
+            ),
+          );
           expect(
             svg.colorFilter,
             ColorFilter.mode(brand.accentIcon, BlendMode.srcIn),

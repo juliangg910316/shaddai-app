@@ -56,6 +56,8 @@ flutter:
   # Logotipo de Studio Shaddai, el mismo sello que usa shaddai-web.
   assets:
   - assets/images/logo_monogram.svg
+  # Logotipo del botón «Iniciar sesión con Apple» (spec 013, RNF-6).
+  - assets/images/apple_logo.svg
   # Imágenes de la landing de Web, traídas de shaddai-web (spec 002).
   - assets/images/landing/
   - assets/images/landing/catalogo/

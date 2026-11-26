@@ -70,7 +70,7 @@ The free times come from the pure `freeSlots` (`lib/features/booking/logic/free_
   - **Bar:** `MainScaffold` uses Material 3 `NavigationBar` (destinations ≥ 48 px, selected state announced). Above 1.3× text scale it shows icons only, with names in tooltips and semantics.
   - **Scroll:** each tab's main scroll view uses `tabScrollControllerProvider(MobileTab.x)`. Tapping the active tab scrolls it to the top, and Inicio's "Ver lista de precios" opens Servicios at the top.
   - **Content:** Inicio (`HomeView`) and Servicios (`ServicesView`) are built from the landing sections (see "Web landing"). Inicio's contact adds the map (`salonMapProvider`) and the social links.
-  - **Reservas without a session:** shows `BookingSignInPrompt` inside the tab. `GoogleSignInControls` (button, spinner, `authErrorMessage`) is shared with `LoginView`.
+  - **Reservas without a session:** shows `BookingSignInPrompt` inside the tab. `SignInControls` (Google and Apple buttons, spinner, `authErrorMessage`, privacy link; spec 013) is shared with `LoginView`.
 - **Web (spec 002):** a `ShellRoute` whose `WebShell` holds the fixed `WebTopBar` (logo, section links, theme and language selectors, "Reservar", `AccountButton`; below 900 px the links and selectors move to `WebMenuDrawer`).
   - `/` is the `LandingPage`; `/?section=prices` opens it at a section (`LandingSection`).
   - Account pages (`/login`, `/capture_phone`, `/booking`, `/profile`, `/admin…`) are wrapped in `WebAccountPage` per route, which centers them at 640 px. Don't constrain the shell's nested navigator instead: the outgoing landing would be laid out narrow during the transition.

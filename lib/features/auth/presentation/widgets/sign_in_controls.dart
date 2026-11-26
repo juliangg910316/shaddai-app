@@ -8,15 +8,16 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../legal/presentation/legal_link.dart';
 import '../../providers/auth_provider.dart';
 import '../auth_error_text.dart';
+import 'apple_brand_button.dart';
 import 'google_brand_button.dart';
 import 'google_signin_button.dart';
 
-/// Inicio de sesión con Google: el botón (o una rueda mientras se inicia) y,
-/// si falla, el mensaje de la app. Lo usan la pantalla de inicio de sesión y
-/// el aviso de la pestaña Reservas (spec 003, RF-16 a RF-19), con el enlace
-/// a la política de privacidad (spec 013, RF-16).
-class GoogleSignInControls extends ConsumerWidget {
-  const GoogleSignInControls({super.key});
+/// Inicio de sesión: Google y, debajo, Apple (spec 013, RF-21), o una rueda
+/// mientras se inicia; si falla, el mensaje de la app; y el enlace a la
+/// política de privacidad (spec 013, RF-16). Lo usan la pantalla de inicio de
+/// sesión y el aviso de la pestaña Reservas (spec 003, RF-16 a RF-19).
+class SignInControls extends ConsumerWidget {
+  const SignInControls({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -33,15 +34,22 @@ class GoogleSignInControls extends ConsumerWidget {
             height: 56,
             child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
           )
-        else if (kIsWeb)
-          // Web must use Google's own rendered button: GIS does not
-          // allow a custom button to trigger sign-in imperatively.
-          SizedBox(height: 44, child: buildWebGoogleSignInButton())
-        else
-          GoogleBrandButton(
+        else ...[
+          if (kIsWeb)
+            // Web must use Google's own rendered button: GIS does not
+            // allow a custom button to trigger sign-in imperatively.
+            SizedBox(height: 44, child: buildWebGoogleSignInButton())
+          else
+            GoogleBrandButton(
+              onPressed: () =>
+                  ref.read(authControllerProvider.notifier).signInWithGoogle(),
+            ),
+          const SizedBox(height: 12),
+          AppleBrandButton(
             onPressed: () =>
-                ref.read(authControllerProvider.notifier).signInWithGoogle(),
+                ref.read(authControllerProvider.notifier).signInWithApple(),
           ),
+        ],
         if (message != null) ...[
           const SizedBox(height: 24),
           Text(

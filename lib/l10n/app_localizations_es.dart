@@ -1632,6 +1632,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ya tienes una cuenta con este correo. Entra con Google.';
 
   @override
+  String get appleSignInAction => 'Iniciar sesión con Apple';
+
+  @override
   String get privacyPolicyLink => 'Política de privacidad';
 
   @override

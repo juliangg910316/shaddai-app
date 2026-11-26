@@ -14,6 +14,8 @@ final keys = [
   'privacyPolicyLink',
   // T5: Apple, la cuenta ya existe con Google.
   'authUseGoogleAccount',
+  // T6: el botón de Apple.
+  'appleSignInAction',
   // T3: las páginas legales.
   'legalLastUpdated',
   'legalReadInOtherLanguage',

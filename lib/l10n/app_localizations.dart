@@ -3042,6 +3042,12 @@ abstract class AppLocalizations {
   /// **'Ya tienes una cuenta con este correo. Entra con Google.'**
   String get authUseGoogleAccount;
 
+  /// Botón de Apple; texto de la guía de Apple (spec 013, RF-21)
+  ///
+  /// In es, this message translates to:
+  /// **'Iniciar sesión con Apple'**
+  String get appleSignInAction;
+
   /// Enlace a la política de privacidad desde el pie de la web, el inicio de sesión y el perfil (spec 013, RF-16)
   ///
   /// In es, this message translates to:

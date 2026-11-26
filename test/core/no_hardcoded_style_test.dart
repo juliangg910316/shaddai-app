@@ -10,6 +10,8 @@ const _uiDirectories = ['lib/features', 'lib/core/widgets'];
 const _colorExceptions = {
   // Botón de Google: colores de la guía de marca de Google.
   'lib/features/auth/presentation/widgets/google_brand_button.dart',
+  // Guía de Apple: negro o blanco según el tema (spec 013, RNF-6).
+  'lib/features/auth/presentation/widgets/apple_brand_button.dart',
 };
 
 /// Usos de color o fuente fuera del tema.

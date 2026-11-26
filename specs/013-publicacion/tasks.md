@@ -71,7 +71,7 @@ Datos que da el autor antes de la tarea que los usa:
     - `authErrorMessage(useGoogle)` en ES y PT.
   - Hecho cuando: `authUseGoogleAccount` está en los dos `.arb` y todo está en verde. Google sigue igual: los tests de las specs 003 y 005 siguen en verde.
 
-- [ ] **T6. Apple: el botón** (`apple_brand_button.dart`, `sign_in_controls.dart` (renombra `google_sign_in_controls.dart`), `assets/images/apple_logo.svg`, `pubspec.yaml`, `Runner.entitlements`, `no_hardcoded_style_test.dart`, `.arb`; plan § 2, D-10). RF-21, RNF-2, RNF-6
+- [x] **T6. Apple: el botón** (`apple_brand_button.dart`, `sign_in_controls.dart` (renombra `google_sign_in_controls.dart`), `assets/images/apple_logo.svg`, `pubspec.yaml`, `Runner.entitlements`, `no_hardcoded_style_test.dart`, `.arb`; plan § 2, D-10). RF-21, RNF-2, RNF-6
   - Tests: `sign_in_controls_test.dart`:
     - el botón de Apple está, debajo del de Google, en `/login` y en la invitación de Reservas, en Web y en móvil;
     - el texto «Iniciar sesión con Apple» / «Iniciar sessão com a Apple»;
