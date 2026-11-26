@@ -9,6 +9,7 @@ import 'package:shaddai/data/repositories/agenda_functions.dart';
 import 'package:shaddai/data/repositories/preferences_repository.dart';
 import 'package:shaddai/data/repositories/price_list_repository.dart';
 import 'package:shaddai/data/repositories/push_repository.dart';
+import 'package:shaddai/features/home/presentation/google_map_container.dart';
 import 'package:shaddai/features/admin/providers/admin_push_provider.dart';
 import 'package:shaddai/features/booking/providers/agenda_functions_provider.dart';
 import 'package:shaddai/features/preferences/providers/preferences_provider.dart';
@@ -69,6 +70,10 @@ Future<void> pumpApp(
         agendaFunctions == null
             ? agendaFunctionsProvider.overrideWith(FakeAgendaFunctions.linked)
             : agendaFunctionsProvider.overrideWithValue(agendaFunctions),
+        // El mapa de Google no se pinta en los tests (spec 013, RF-4).
+        salonMapProvider.overrideWithValue(
+          const SizedBox(key: Key('salon-map'), height: 220),
+        ),
         minBuildFetcherProvider.overrideWithValue(fetchMinBuild ?? _noMinBuild),
         ...overrides,
       ],

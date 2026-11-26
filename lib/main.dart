@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/preferences/preferences_logic.dart';
@@ -23,6 +24,11 @@ import 'l10n/app_localizations.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // En la web, direcciones sin # (dshaddai.com/booking): se comparten y las
+  // ven los buscadores. El .htaccess de Hostinger sirve index.html al
+  // recargarlas (spec 013, RF-2, plan D-3). En Android/iOS no hace nada.
+  usePathUrlStrategy();
 
   try {
     await Firebase.initializeApp(

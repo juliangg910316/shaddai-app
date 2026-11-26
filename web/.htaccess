@@ -1,0 +1,27 @@
+# Studio Shaddai en Hostinger (spec 013, RF-1, RF-2, RF-12; plan § 2, D-3).
+# Flutter lo copia de web/ a build/web; se sube con el resto a public_html.
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Siempre con HTTPS y sin www (RF-1).
+  RewriteCond %{HTTPS} !=on
+  RewriteRule ^ https://dshaddai.com%{REQUEST_URI} [L,R=301]
+  RewriteCond %{HTTP_HOST} ^www\.dshaddai\.com$ [NC]
+  RewriteRule ^ https://dshaddai.com%{REQUEST_URI} [L,R=301]
+
+  # Las direcciones de la app (/booking, /privacy…) no son archivos: se
+  # sirve index.html y la app muestra esa página al abrirla o recargarla
+  # (RF-2).
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^ index.html [L]
+</IfModule>
+
+# Sin caché para lo que dice qué versión cargar: tras subir una versión
+# nueva, el navegador la usa en la siguiente visita (RF-12).
+<IfModule mod_headers.c>
+  <FilesMatch "^(index\.html|flutter_bootstrap\.js|version\.json)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

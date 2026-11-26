@@ -21,6 +21,9 @@ dependencies:
   intl: ^0.20.2
   flutter_localizations:
     sdk: flutter
+  # Direcciones sin # en la web (spec 013, plan D-3). Viene con el SDK.
+  flutter_web_plugins:
+    sdk: flutter
   uuid: ^4.6.0
   shared_preferences: ^2.5.6
   flutter_svg: ^2.3.0

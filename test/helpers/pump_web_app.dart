@@ -203,12 +203,7 @@ Future<FakeWebSession> pumpMobileApp(
   pushRepository: pushRepository,
   agendaFunctions: agendaFunctions,
   fetchMinBuild: fetchMinBuild,
-  overrides: [
-    salonMapProvider.overrideWithValue(
-      const SizedBox(key: Key('salon-map'), height: 220),
-    ),
-    ...overrides,
-  ],
+  overrides: overrides,
 );
 
 Future<FakeWebSession> _pumpRealApp(
@@ -284,6 +279,11 @@ Future<FakeWebSession> _pumpRealApp(
         agendaFunctions == null
             ? agendaFunctionsProvider.overrideWith(FakeAgendaFunctions.linked)
             : agendaFunctionsProvider.overrideWithValue(agendaFunctions),
+        // El mapa de Google no se pinta en los tests: un recuadro en su
+        // lugar, en Inicio (spec 003) y en la landing web (spec 013).
+        salonMapProvider.overrideWithValue(
+          const SizedBox(key: Key('salon-map'), height: 220),
+        ),
         // Sin versión mínima, salvo que el test la dé (spec 013).
         minBuildFetcherProvider.overrideWithValue(
           fetchMinBuild ?? () async => null,

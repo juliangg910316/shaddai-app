@@ -25,13 +25,15 @@ Datos que da el autor antes de la tarea que los usa:
     - `firestore_rules_test.dart`: `settings/app` con lectura `if true` y escritura `if false`; la cabecera cita la 013.
   - Hecho cuando: las claves `updateRequired*` están en los dos `.arb` y `flutter gen-l10n` está ejecutado, `AppUpdateGate` está en el `builder` por fuera de `AdminPushGate`, y todo está en verde.
 
-- [ ] **T2. Web: direcciones sin `#`, Hostinger y página** (`main.dart`, `pubspec.yaml`, `web/.htaccess`, `web/index.html`, `web/manifest.json`, `web/og-image.png`; plan § 2, D-3, D-8). RF-1, RF-2, RF-4, RF-5, RF-12
+- [x] **T2. Web: direcciones sin `#`, Hostinger y página** (`main.dart`, `pubspec.yaml`, `web/.htaccess`, `web/index.html`, `web/manifest.json`, `web/og-image.png`, y el mapa en el contacto de la landing: `landing_page.dart`, `google_map_container.dart` (añadido por el autor el 2026-11-25, porque la clave sola no muestra el mapa); plan § 2, D-3, D-8). RF-1, RF-2, RF-4, RF-5, RF-12
   - Tests: `test/web/web_config_test.dart` lee los archivos y comprueba:
     - `.htaccess`: fuerza HTTPS, `www` a `dshaddai.com` con 301, las rutas que no son un archivo sirven `index.html`, y `no-cache` para `index.html`, `flutter_bootstrap.js` y `version.json`;
     - `index.html`: `lang="pt-BR"`, título y descripción en portugués, `og:title`, `og:description`, `og:image` absoluta, `og:url` y `og:locale`, y una clave de Maps que no es el placeholder;
     - `manifest.json`: «Studio Shaddai», sin «A new Flutter project» ni el azul de la plantilla;
     - `og-image.png` existe y mide 1200×630;
     - `main.dart` llama a `usePathUrlStrategy`.
+
+    `web_map_test.dart`: el contacto de la landing ancha y estrecha tiene el mapa con su etiqueta; en la web, la rueda mueve la página (`cooperative`) y no se pide la ubicación.
   - Hecho cuando:
     - `flutter build web --release` deja `.htaccess` en `build/web`; si no, `release-check.md` lo dice (plan § 10);
     - con `flutter run -d chrome --web-port 5050`, la dirección es `/booking` (sin `#`) y la landing sigue funcionando;
