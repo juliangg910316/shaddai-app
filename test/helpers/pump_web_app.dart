@@ -103,16 +103,23 @@ class _SessionAuthRepository extends FakeAuthRepository {
   }
 }
 
-/// Repositorio de usuarias falso que guarda el WhatsApp en [session], como
-/// hace Firestore con la ficha (captura de WhatsApp).
+/// Repositorio de usuarias falso que guarda el WhatsApp y el nombre en
+/// [session], como hace Firestore con la ficha (captura, spec 013).
 class _SessionUserRepository extends FakeUserRepository {
   _SessionUserRepository(this.session);
 
   final FakeWebSession session;
 
   @override
-  Future<void> updatePhoneNumber(String uid, String phoneNumber) async {
-    session.user = session.user?.copyWith(phoneNumber: phoneNumber);
+  Future<void> completeProfile(
+    String uid, {
+    required String phone,
+    String? name,
+  }) async {
+    session.user = session.user?.copyWith(
+      phoneNumber: phone,
+      displayName: name,
+    );
   }
 }
 

@@ -9,7 +9,7 @@ class RedirectInput {
     this.query = const {},
     required this.isLoggedIn,
     required this.isUserLoading,
-    required this.needsPhone,
+    required this.needsProfile,
     required this.isAdmin,
   });
 
@@ -23,8 +23,9 @@ class RedirectInput {
   /// La ficha de la usuaria en Firestore aún se está cargando.
   final bool isUserLoading;
 
-  /// Tiene sesión y ficha, pero no ha dado su WhatsApp.
-  final bool needsPhone;
+  /// Tiene sesión y ficha, pero le falta el WhatsApp o, si Apple no lo dio,
+  /// el nombre (spec 013, RF-23): la captura los pide.
+  final bool needsProfile;
   final bool isAdmin;
 }
 
@@ -54,7 +55,7 @@ bool _isAllowed(String? next, Set<String> allowed) =>
 /// En Android/iOS también se vuelve a las pestañas Inicio y Servicios.
 const _allowedNextMobile = {..._allowedNext, '/home', '/services'};
 
-/// Páginas de cuenta de Web: piden sesión y WhatsApp.
+/// Páginas de cuenta de Web: piden sesión y el perfil completo.
 bool _isAccountPage(String path) =>
     path == '/booking' ||
     path == '/profile' ||
@@ -125,7 +126,7 @@ String? _mobile(RedirectInput input) {
   // Con la ficha cargando no se redirige con datos incompletos.
   if (input.isUserLoading) return null;
 
-  if (input.needsPhone) {
+  if (input.needsProfile) {
     if (path == '/capture_phone') return null;
     final next = safeNext(input.query['next'] ?? _nextOf(input), isWeb: false);
     return _withNext('/capture_phone', next);
@@ -155,8 +156,9 @@ String? _web(RedirectInput input) {
   }
   if (input.isUserLoading) return null;
 
-  // Sin WhatsApp, la landing se ve; las páginas de cuenta lo piden antes.
-  if (input.needsPhone) {
+  // Con el perfil incompleto, la landing se ve; las páginas de cuenta lo
+  // piden antes.
+  if (input.needsProfile) {
     if (path == '/capture_phone') return null;
     if (isAccountPage || path == '/login') {
       return _withNext(

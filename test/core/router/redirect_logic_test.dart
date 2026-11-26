@@ -9,7 +9,8 @@ enum _Session {
   /// Con sesión, cargando su ficha de Firestore.
   loading,
 
-  /// Con sesión y sin WhatsApp.
+  /// Con sesión y el perfil incompleto: sin WhatsApp o, con Apple, sin
+  /// nombre (spec 013, RF-23).
   noPhone,
 
   /// Clienta con sesión y WhatsApp.
@@ -32,7 +33,7 @@ String? _redirect(
       query: uri.queryParameters,
       isLoggedIn: session != _Session.none,
       isUserLoading: session == _Session.loading,
-      needsPhone: session == _Session.noPhone,
+      needsProfile: session == _Session.noPhone,
       isAdmin: session == _Session.admin,
     ),
   );

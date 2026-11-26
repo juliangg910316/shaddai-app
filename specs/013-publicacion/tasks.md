@@ -83,7 +83,7 @@ Datos que da el autor antes de la tarea que los usa:
     El botón es una excepción listada en `no_hardcoded_style_test`. Un test de estructura comprueba que `Runner.entitlements` tiene `com.apple.developer.applesignin`.
   - Hecho cuando: `appleSignInAction` está en los dos `.arb` y todo está en verde.
 
-- [ ] **T7. El nombre en la captura** (`profile_completion.dart`, `redirect_logic.dart`, `user_repository.dart`, `phone_capture_view.dart`, `fake_session.dart`/`fake_auth.dart`, `.arb`; plan § 2, § 3, § 5). RF-23
+- [x] **T7. El nombre en la captura** (`profile_completion.dart`, `redirect_logic.dart`, `user_repository.dart`, `phone_capture_view.dart`, `fake_session.dart`/`fake_auth.dart`, `.arb`; plan § 2, § 3, § 5). RF-23
   - Tests:
     - `profile_completion_test.dart`: `needsName` con el nombre vacío o solo espacios, y `isProfileComplete`.
     - Tablas de `resolveRedirect`: sin nombre, a la captura con `next`, en móvil y en Web; con nombre y WhatsApp, como hoy.

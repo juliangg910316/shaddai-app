@@ -1640,6 +1640,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get appleSignInAction => 'Iniciar sessão com a Apple';
 
   @override
+  String get captureNameLabel => 'Seu nome';
+
+  @override
+  String get captureNameRequired => 'Digite seu nome.';
+
+  @override
   String get privacyPolicyLink => 'Política de privacidade';
 
   @override

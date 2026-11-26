@@ -3048,6 +3048,18 @@ abstract class AppLocalizations {
   /// **'Iniciar sesión con Apple'**
   String get appleSignInAction;
 
+  /// Campo del nombre en la captura, si Apple no lo dio (spec 013, RF-23)
+  ///
+  /// In es, this message translates to:
+  /// **'Tu nombre'**
+  String get captureNameLabel;
+
+  /// Error si se guarda la captura sin nombre (spec 013, RF-23)
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe tu nombre.'**
+  String get captureNameRequired;
+
   /// Enlace a la política de privacidad desde el pie de la web, el inicio de sesión y el perfil (spec 013, RF-16)
   ///
   /// In es, this message translates to:

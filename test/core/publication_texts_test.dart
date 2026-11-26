@@ -16,6 +16,9 @@ final keys = [
   'authUseGoogleAccount',
   // T6: el botón de Apple.
   'appleSignInAction',
+  // T7: el nombre en la captura.
+  'captureNameLabel',
+  'captureNameRequired',
   // T3: las páginas legales.
   'legalLastUpdated',
   'legalReadInOtherLanguage',

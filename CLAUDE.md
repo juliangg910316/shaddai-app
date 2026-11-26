@@ -78,8 +78,8 @@ The free times come from the pure `freeSlots` (`lib/features/booking/logic/free_
   - Section links use `goToLandingSection`/`goToLandingTop`: they scroll the landing in place if it is showing (`landingPageKey`), otherwise they go to `/?section=…`.
 
 All redirect rules live in the pure `resolveRedirect` (`lib/core/router/redirect_logic.dart`, fully table-tested):
-- **Mobile (spec 003):** no redirect without a session, because the Reservas tab shows its own sign-in prompt. Authenticated users without a `phoneNumber` are sent to `/capture_phone?next=<where they were>`, and come back there after saving it. `/login` and `/capture_phone` with a complete user go to `safeNext(next, isWeb: false)`, which defaults to `/home`.
-- **Web:** account pages require a session (`/login?next=…`) and a WhatsApp number (`/capture_phone?next=…`), while the landing stays visible without them. After sign-in, `safeNext` sends the user to the requested internal page or to `/`; it rejects external or unknown targets. Non-admins on `/admin…` go to `/`.
+- **Mobile (spec 003):** no redirect without a session, because the Reservas tab shows its own sign-in prompt. Authenticated users with an incomplete profile (`needsProfileCompletion`: no `phoneNumber`, or a blank name, which Apple may not give; spec 013) are sent to `/capture_phone?next=<where they were>`, which asks for what is missing and saves it with `completeProfile`, and come back there after saving it. `/login` and `/capture_phone` with a complete user go to `safeNext(next, isWeb: false)`, which defaults to `/home`.
+- **Web:** account pages require a session (`/login?next=…`) and a complete profile (`/capture_phone?next=…`), while the landing stays visible without them. After sign-in, `safeNext` sends the user to the requested internal page or to `/`; it rejects external or unknown targets. Non-admins on `/admin…` go to `/`.
 
 Both return `null` while `currentUserProvider.isLoading`, to avoid redirecting on incomplete data. Preserve that guard when editing.
 

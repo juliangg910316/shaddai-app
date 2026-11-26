@@ -523,6 +523,8 @@
   "updateRequiredAction": "Atualizar",
   "authUseGoogleAccount": "Você já tem uma conta com este e-mail. Entre com o Google.",
   "appleSignInAction": "Iniciar sessão com a Apple",
+  "captureNameLabel": "Seu nome",
+  "captureNameRequired": "Digite seu nome.",
   "privacyPolicyLink": "Política de privacidade",
   "legalLastUpdated": "Última atualização: {date}",
   "legalReadInOtherLanguage": "Leer en español",

@@ -256,12 +256,16 @@ class FakeUserRepository implements UserRepository {
   @override
   Future<void> saveUser(UserModel user) async => saved.add(user);
 
-  /// Números guardados con [updatePhoneNumber], en orden.
-  final phoneUpdates = <({String uid, String phone})>[];
+  /// Fichas completadas en la captura con [completeProfile], en orden
+  /// (spec 013).
+  final profileCompletions = <({String uid, String phone, String? name})>[];
 
   @override
-  Future<void> updatePhoneNumber(String uid, String phoneNumber) async =>
-      phoneUpdates.add((uid: uid, phone: phoneNumber));
+  Future<void> completeProfile(
+    String uid, {
+    required String phone,
+    String? name,
+  }) async => profileCompletions.add((uid: uid, phone: phone, name: name));
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

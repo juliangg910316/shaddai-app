@@ -1635,6 +1635,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get appleSignInAction => 'Iniciar sesión con Apple';
 
   @override
+  String get captureNameLabel => 'Tu nombre';
+
+  @override
+  String get captureNameRequired => 'Escribe tu nombre.';
+
+  @override
   String get privacyPolicyLink => 'Política de privacidad';
 
   @override
