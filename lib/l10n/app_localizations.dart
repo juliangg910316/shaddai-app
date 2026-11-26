@@ -3036,6 +3036,12 @@ abstract class AppLocalizations {
   /// **'Actualizar'**
   String get updateRequiredAction;
 
+  /// Al entrar con Apple con un correo que ya tiene cuenta de Google (spec 013, RF-24)
+  ///
+  /// In es, this message translates to:
+  /// **'Ya tienes una cuenta con este correo. Entra con Google.'**
+  String get authUseGoogleAccount;
+
   /// Enlace a la política de privacidad desde el pie de la web, el inicio de sesión y el perfil (spec 013, RF-16)
   ///
   /// In es, this message translates to:

@@ -12,6 +12,8 @@ final keys = [
   'updateRequiredAction',
   // T4: el enlace a la política.
   'privacyPolicyLink',
+  // T5: Apple, la cuenta ya existe con Google.
+  'authUseGoogleAccount',
   // T3: las páginas legales.
   'legalLastUpdated',
   'legalReadInOtherLanguage',

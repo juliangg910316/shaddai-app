@@ -10,6 +10,7 @@ import '../../../data/repositories/user_repository.dart';
 import '../../../data/repositories/auth_repository.dart';
 import '../../../data/models/user_model.dart';
 import '../../admin/providers/admin_push_provider.dart';
+import '../logic/auth_errors.dart';
 import 'auth_failure.dart';
 
 final authRepositoryProvider = Provider((ref) => AuthRepository());
@@ -88,6 +89,22 @@ class AuthController extends StateNotifier<AsyncValue<void>> {
       await _syncFirestoreUser(credential);
     } catch (e, st) {
       _fail(e, st);
+    }
+  }
+
+  /// Inicio de sesión con Apple (spec 013, RF-22, RF-24, RF-26): la ficha se
+  /// crea y se comprueba igual que con Google.
+  Future<void> signInWithApple() async {
+    state = const AsyncLoading();
+    try {
+      final credential = await _authRepo.signInWithApple();
+      await _syncFirestoreUser(credential);
+    } catch (e, st) {
+      final failure = authFailureForCode(
+        e is FirebaseAuthException ? e.code : null,
+      );
+      if (failure == AuthFailure.unknown) debugPrint('Error con Apple: $e');
+      state = AsyncError(failure, st);
     }
   }
 

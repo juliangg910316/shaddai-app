@@ -521,6 +521,7 @@
   "updateRequiredTitle": "Atualize o app",
   "updateRequiredBody": "Há uma nova versão do Studio Shaddai. Atualize para continuar agendando.",
   "updateRequiredAction": "Atualizar",
+  "authUseGoogleAccount": "Você já tem uma conta com este e-mail. Entre com o Google.",
   "privacyPolicyLink": "Política de privacidade",
   "legalLastUpdated": "Última atualização: {date}",
   "legalReadInOtherLanguage": "Leer en español",

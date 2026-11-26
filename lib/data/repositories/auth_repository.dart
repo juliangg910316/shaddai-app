@@ -56,6 +56,19 @@ class AuthRepository {
     return await _auth.signInWithCredential(credential);
   }
 
+  /// Inicio de sesión con Apple (spec 013, RF-21, D-10): la hoja del sistema
+  /// en iOS, la página de Apple en Android y su ventana en la web, todo con
+  /// el proveedor de Firebase. Los errores, también la cancelación, se
+  /// lanzan como `FirebaseAuthException` y los traduce el controlador.
+  Future<UserCredential?> signInWithApple() {
+    final provider = AppleAuthProvider()
+      ..addScope('email')
+      ..addScope('name');
+    return kIsWeb
+        ? _auth.signInWithPopup(provider)
+        : _auth.signInWithProvider(provider);
+  }
+
   Future<void> signOut() async {
     await _googleSignIn.signOut();
     await _auth.signOut();

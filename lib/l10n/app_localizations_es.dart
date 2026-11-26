@@ -1628,6 +1628,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get updateRequiredAction => 'Actualizar';
 
   @override
+  String get authUseGoogleAccount =>
+      'Ya tienes una cuenta con este correo. Entra con Google.';
+
+  @override
   String get privacyPolicyLink => 'Política de privacidad';
 
   @override

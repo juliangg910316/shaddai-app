@@ -64,7 +64,7 @@ El objetivo es que cualquier clienta de Curitiba pueda instalar la app desde Goo
 - RF-22: CUANDO una persona entra con Apple, EL SISTEMA la trata igual que a quien entra con Google: crea su ficha como clienta la primera vez, le pide su WhatsApp si no lo tiene, y la rechaza si está bloqueada.
 - RF-23: SI Apple no da el nombre de la persona, ENTONCES EL SISTEMA se lo pide junto al WhatsApp, antes de dejarla reservar.
 - RF-24: SI la persona ya tiene una cuenta con Google con el mismo correo, ENTONCES EL SISTEMA no crea otra cuenta y le dice que entre con Google.
-- RF-25: CUANDO una persona que entró con Apple borra su cuenta (spec 009), EL SISTEMA también retira el acceso de la app en su cuenta de Apple.
+- RF-25: CUANDO una persona que entró con Apple borra su cuenta (spec 009) desde la app de iOS, EL SISTEMA también retira el acceso de la app en su cuenta de Apple; CUANDO la borra desde Android o la web, EL SISTEMA la borra igual y le explica cómo retirar ese acceso ella misma en appleid.apple.com (cambio del 2026-11-26: Firebase solo lo permite en iOS).
 - RF-26: SI la persona cancela el inicio de sesión con Apple o este falla, ENTONCES EL SISTEMA la deja donde estaba, con el aviso de error que ya existe si falló.
 
 ## Requisitos no funcionales
@@ -116,7 +116,7 @@ El objetivo es que cualquier clienta de Curitiba pueda instalar la app desde Goo
 - La admin recibe un aviso push real en un iPhone.
 - Con la versión mínima por encima de la instalada, la app muestra la pantalla de actualizar en ES y PT; al bajarla, deja usar la app.
 - Las páginas legales están publicadas en ES y PT y enlazadas desde la landing, el inicio de sesión y el perfil.
-- Se puede iniciar sesión con Apple en Android, iOS y Web, y borrar esa cuenta retira el acceso en Apple.
+- Se puede iniciar sesión con Apple en Android, iOS y Web; borrar esa cuenta desde iOS retira el acceso en Apple, y desde Android o la web explica cómo retirarlo.
 - Todos los tests en verde, `dart format` sin cambios y `flutter analyze` sin avisos.
 
 ## Dudas abiertas
@@ -127,6 +127,7 @@ Ninguna. Resueltas por el autor el 2026-11-24:
 - Cuentas de organización en las dos tiendas y prueba previa (prueba interna y TestFlight) antes de publicar.
 - Versión mínima que obliga a actualizar en Android/iOS.
 - Cambio del 2026-11-24: añadir «Iniciar sesión con Apple», porque la App Store lo exige a las apps que ofrecen Google.
+- Cambio del 2026-11-26 (autor): retirar el acceso de Apple al borrar la cuenta solo desde iOS. `firebase_auth` 7.0.1 no lo hace en Android (responde «hecho» sin hacerlo) ni en la web (falla). La revisión de la App Store mira la app de iOS, donde sí se cumple. Se descartó hacerlo en el servidor (más piezas, y no está claro que Firebase dé el código de Apple en Android y Web).
 
 Decisiones tomadas en la redacción (cámbialas si no te convencen):
 - La versión mínima la cambia el autor en el servidor; no hay pantalla para la admin.

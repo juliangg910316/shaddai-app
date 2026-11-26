@@ -1633,6 +1633,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get updateRequiredAction => 'Atualizar';
 
   @override
+  String get authUseGoogleAccount =>
+      'Você já tem uma conta com este e-mail. Entre com o Google.';
+
+  @override
   String get privacyPolicyLink => 'Política de privacidade';
 
   @override

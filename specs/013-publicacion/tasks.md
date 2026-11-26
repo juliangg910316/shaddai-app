@@ -59,7 +59,7 @@ Datos que da el autor antes de la tarea que los usa:
     - El destino del enlace mide 48 px como mínimo.
   - Hecho cuando: `privacyPolicyLink` está en los dos `.arb` y todo está en verde.
 
-- [ ] **T5. Apple: datos y controlador** (`auth_repository.dart`, `auth_errors.dart`, `auth_failure.dart`, `auth_provider.dart`, `auth_error_text.dart`, `fake_auth.dart`, `.arb`; plan § 2, § 3). RF-22, RF-24, RF-26
+- [x] **T5. Apple: datos y controlador** (`auth_repository.dart`, `auth_errors.dart`, `auth_failure.dart`, `auth_provider.dart`, `auth_error_text.dart`, `fake_auth.dart`, `.arb`; plan § 2, § 3). RF-22, RF-24, RF-26
   - Tests:
     - `auth_errors_test.dart`: `account-exists-with-different-credential` da `useGoogle`; cada código de cancelación da `cancelled`; uno desconocido da `unknown`.
     - `auth_controller_test.dart`, con el `FakeAuthRepository` y su `signInWithApple`:
@@ -95,9 +95,10 @@ Datos que da el autor antes de la tarea que los usa:
   - Hecho cuando: `captureNameLabel` y `captureNameRequired` están en los dos `.arb`, `updatePhoneNumber` ya no se usa en la captura, y todo está en verde.
 
 - [ ] **T8. Borrar una cuenta de Apple** (`auth_repository.dart`, `account_deletion_provider.dart`, `fake_auth.dart`; plan § 3, D-6). RF-25
-  - Antes: comprobar que `firebase_auth` ofrece en Android y Web el código de autorización de Apple al volver a entrar y `revokeTokenWithAuthorizationCode`. Si no lo ofrece en alguna, **parar y preguntar** (la alternativa de D-6 está en el servidor).
+  - Comprobado el 2026-11-26: `revokeTokenWithAuthorizationCode` solo funciona en iOS. El autor decidió retirarlo solo en iOS; en Android y Web el diálogo de borrado y la página `/delete-account` explican cómo quitarlo en appleid.apple.com (`.arb`, `delete_account_dialog.dart`).
   - Tests: `account_deletion_test.dart`:
-    - una cuenta de Apple vuelve a entrar, retira el acceso con el código y después llama a `deleteAccount`, en ese orden;
+    - en iOS, una cuenta de Apple vuelve a entrar, retira el acceso con el código y después llama a `deleteAccount`, en ese orden;
+    - en Android y Web, una cuenta de Apple se borra sin volver a entrar ni retirar, y el diálogo muestra cómo quitar el acceso en appleid.apple.com (ES y PT);
     - si cancela la nueva entrada, no se borra ni se retira nada;
     - si la retirada falla, no se borra y devuelve el fallo, que da el aviso de siempre;
     - una cuenta de Google sigue igual (los tests de la 009 siguen en verde).
