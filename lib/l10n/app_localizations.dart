@@ -3036,6 +3036,12 @@ abstract class AppLocalizations {
   /// **'Actualizar'**
   String get updateRequiredAction;
 
+  /// Enlace a la política de privacidad desde el pie de la web, el inicio de sesión y el perfil (spec 013, RF-16)
+  ///
+  /// In es, this message translates to:
+  /// **'Política de privacidad'**
+  String get privacyPolicyLink;
+
   /// Fecha de la última versión de una página legal (spec 013, RF-13, RF-14)
   ///
   /// In es, this message translates to:

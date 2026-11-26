@@ -898,6 +898,8 @@
   "@updateRequiredBody": {"description": "Por qué hay que actualizar la app (spec 013, RF-9)"},
   "updateRequiredAction": "Actualizar",
   "@updateRequiredAction": {"description": "Botón que abre la app en su tienda para actualizarla (spec 013, RF-9)"},
+  "privacyPolicyLink": "Política de privacidad",
+  "@privacyPolicyLink": {"description": "Enlace a la política de privacidad desde el pie de la web, el inicio de sesión y el perfil (spec 013, RF-16)"},
   "legalLastUpdated": "Última actualización: {date}",
   "@legalLastUpdated": {"description": "Fecha de la última versión de una página legal (spec 013, RF-13, RF-14)", "placeholders": {"date": {"type": "String"}}},
   "legalReadInOtherLanguage": "Ler em português",

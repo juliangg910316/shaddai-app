@@ -1628,6 +1628,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get updateRequiredAction => 'Actualizar';
 
   @override
+  String get privacyPolicyLink => 'Política de privacidad';
+
+  @override
   String legalLastUpdated(String date) {
     return 'Última actualización: $date';
   }

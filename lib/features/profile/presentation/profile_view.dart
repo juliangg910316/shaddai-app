@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../legal/presentation/legal_link.dart';
 import '../../../core/platform/platform_provider.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/theme/brand_colors.dart';
@@ -150,6 +151,12 @@ class ProfileView extends ConsumerWidget {
               SectionHeading(l10n.profileAccountTitle),
               const SizedBox(height: 16),
               _WhatsAppRow(phone: user.phoneNumber ?? ''),
+              // Qué se hace con sus datos (spec 013, RF-16).
+              const SizedBox(height: 8),
+              const Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: LegalLink(),
+              ),
               // Eliminar la cuenta: la clienta; bloqueada, el aviso; la admin,
               // nada (spec 009, RF-31, RF-40).
               switch (accountDeletionAccess(

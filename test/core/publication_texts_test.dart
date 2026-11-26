@@ -10,6 +10,8 @@ final keys = [
   'updateRequiredTitle',
   'updateRequiredBody',
   'updateRequiredAction',
+  // T4: el enlace a la política.
+  'privacyPolicyLink',
   // T3: las páginas legales.
   'legalLastUpdated',
   'legalReadInOtherLanguage',

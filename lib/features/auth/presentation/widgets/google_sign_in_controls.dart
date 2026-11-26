@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_text.dart';
 import '../../../../core/theme/brand_colors.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../legal/presentation/legal_link.dart';
 import '../../providers/auth_provider.dart';
 import '../auth_error_text.dart';
 import 'google_brand_button.dart';
@@ -12,7 +13,8 @@ import 'google_signin_button.dart';
 
 /// Inicio de sesión con Google: el botón (o una rueda mientras se inicia) y,
 /// si falla, el mensaje de la app. Lo usan la pantalla de inicio de sesión y
-/// el aviso de la pestaña Reservas (spec 003, RF-16 a RF-19).
+/// el aviso de la pestaña Reservas (spec 003, RF-16 a RF-19), con el enlace
+/// a la política de privacidad (spec 013, RF-16).
 class GoogleSignInControls extends ConsumerWidget {
   const GoogleSignInControls({super.key});
 
@@ -48,6 +50,10 @@ class GoogleSignInControls extends ConsumerWidget {
             style: AppText.sans(size: 12, color: brand.danger, height: 1.5),
           ),
         ],
+        // Antes de iniciar sesión, qué se hace con los datos (spec 013,
+        // RF-16).
+        const SizedBox(height: 16),
+        const LegalLink(),
       ],
     );
   }

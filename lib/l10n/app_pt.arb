@@ -521,6 +521,7 @@
   "updateRequiredTitle": "Atualize o app",
   "updateRequiredBody": "Há uma nova versão do Studio Shaddai. Atualize para continuar agendando.",
   "updateRequiredAction": "Atualizar",
+  "privacyPolicyLink": "Política de privacidade",
   "legalLastUpdated": "Última atualização: {date}",
   "legalReadInOtherLanguage": "Leer en español",
   "legalControllerLine": "{company} · CNPJ {cnpj}",

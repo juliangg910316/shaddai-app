@@ -52,7 +52,7 @@ Datos que da el autor antes de la tarea que los usa:
     - Las claves `legal*` están en los dos `.arb`.
   - Hecho cuando: el autor revisa el texto de las dos páginas en ES y PT, `flutter gen-l10n` está ejecutado y todo está en verde.
 
-- [ ] **T4. Enlaces a la política** (`legal_link.dart`, `footer_section.dart`, `google_sign_in_controls.dart`, `profile_view.dart`, `.arb`; plan § 3, § 4). RF-16, RF-17
+- [x] **T4. Enlaces a la política** (`legal_link.dart`, `footer_section.dart`, `google_sign_in_controls.dart`, `profile_view.dart`, `.arb`; plan § 3, § 4). RF-16, RF-17
   - Tests:
     - En Web (`pumpWebApp`), el pie de la landing, `/login` y el perfil tienen «Política de privacidad», que lleva a `/privacy`.
     - En móvil (`pumpMobileApp`), `LoginView`, la invitación de Reservas y el perfil abren `https://dshaddai.com/privacy?lang=es` o `?lang=pt` (`RecordingLinkLauncher`), según el idioma elegido.
