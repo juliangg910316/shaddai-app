@@ -39,7 +39,7 @@ Datos que da el autor antes de la tarea que los usa:
     - con `flutter run -d chrome --web-port 5050`, la dirección es `/booking` (sin `#`) y la landing sigue funcionando;
     - todo está en verde.
 
-- [ ] **T3. Páginas legales en la web** (`legal_links.dart`, `legal_content.dart`, `legal_page_view.dart`, `app_router.dart`, `redirect_logic.dart`, `.arb`; plan § 2, § 7, D-4, D-5). RF-13 a RF-15, RNF-1, RNF-2
+- [x] **T3. Páginas legales en la web** (`legal_links.dart`, `legal_content.dart`, `legal_page_view.dart`, `app_router.dart`, `redirect_logic.dart`, `.arb`; plan § 2, § 7, D-4, D-5). RF-13 a RF-15, RNF-1, RNF-2
   - Tests:
     - `legal_links_test.dart`: rutas, `legalPageUri` (ES y PT) y `languageFromQuery` (`es`, `pt`, otro valor, vacío).
     - Tablas de `resolveRedirect`: `/privacy` y `/delete-account` sin sesión y sin WhatsApp no redirigen.

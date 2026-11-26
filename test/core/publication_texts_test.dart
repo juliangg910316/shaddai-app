@@ -5,11 +5,37 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Los textos nuevos de la publicación están en español y portugués (spec
 /// 013, RNF-1, RC-1; plan § 7). Cada tarea añade las suyas.
-const keys = [
+final keys = [
   // T1: la pantalla de actualizar.
   'updateRequiredTitle',
   'updateRequiredBody',
   'updateRequiredAction',
+  // T3: las páginas legales.
+  'legalLastUpdated',
+  'legalReadInOtherLanguage',
+  'legalControllerLine',
+  'legalPrivacyTitle',
+  'legalPrivacyIntro',
+  for (final section in [
+    'Controller',
+    'Data',
+    'Purpose',
+    'Sharing',
+    'Retention',
+    'Rights',
+    'Contact',
+    'Minors',
+    'Changes',
+  ]) ...['legalPrivacy${section}Title', 'legalPrivacy${section}Body'],
+  'legalDeleteTitle',
+  'legalDeleteIntro',
+  for (final section in [
+    'FromApp',
+    'Deleted',
+    'Kept',
+    'WithoutApp',
+    'Deadline',
+  ]) ...['legalDelete${section}Title', 'legalDelete${section}Body'],
 ];
 
 Map<String, Object?> readArb(String language) =>

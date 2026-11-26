@@ -122,6 +122,21 @@ void main() {
       }
     });
 
+    group('páginas legales: públicas (spec 013, RF-15)', () {
+      for (final session in _Session.values) {
+        for (final path in [
+          '/privacy',
+          '/privacy?lang=pt',
+          '/delete-account',
+          '/delete-account?lang=es',
+        ]) {
+          test('$path sin redirección (${session.name})', () {
+            expect(_redirect(path, isWeb: true, session: session), isNull);
+          });
+        }
+      }
+    });
+
     group('detalle de un servicio o combo: público (spec 004, RF-43)', () {
       for (final session in _Session.values) {
         for (final path in [

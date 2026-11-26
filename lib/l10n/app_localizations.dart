@@ -3035,6 +3035,216 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Actualizar'**
   String get updateRequiredAction;
+
+  /// Fecha de la última versión de una página legal (spec 013, RF-13, RF-14)
+  ///
+  /// In es, this message translates to:
+  /// **'Última actualización: {date}'**
+  String legalLastUpdated(String date);
+
+  /// Enlace que cambia la página legal al otro idioma; va escrito en ese otro idioma (spec 013, RF-15)
+  ///
+  /// In es, this message translates to:
+  /// **'Ler em português'**
+  String get legalReadInOtherLanguage;
+
+  /// Razón social y CNPJ del salón, al pie de las páginas legales (spec 013, RF-13)
+  ///
+  /// In es, this message translates to:
+  /// **'{company} · CNPJ {cnpj}'**
+  String legalControllerLine(String company, String cnpj);
+
+  /// Título de la política de privacidad y enlace a ella (spec 013, RF-13)
+  ///
+  /// In es, this message translates to:
+  /// **'Política de privacidad'**
+  String get legalPrivacyTitle;
+
+  /// Introducción de la política de privacidad (spec 013, RF-13)
+  ///
+  /// In es, this message translates to:
+  /// **'Esta política explica qué datos personales tratan la app y la web de Studio Shaddai (dshaddai.com), para qué y cuáles son tus derechos según la Ley General de Protección de Datos de Brasil (LGPD, Ley n.º 13.709/2018).'**
+  String get legalPrivacyIntro;
+
+  /// Sección de la política: responsable de los datos (spec 013, RF-13)
+  ///
+  /// In es, this message translates to:
+  /// **'Quién es la responsable'**
+  String get legalPrivacyControllerTitle;
+
+  /// Texto de la sección «responsable»
+  ///
+  /// In es, this message translates to:
+  /// **'La responsable de tus datos es Studio Shaddai · Nail Designer, de {company}, CNPJ {cnpj}, con sede en Curitiba (PR), Brasil.'**
+  String legalPrivacyControllerBody(String company, String cnpj);
+
+  /// Sección de la política: datos que se guardan
+  ///
+  /// In es, this message translates to:
+  /// **'Qué datos guardamos'**
+  String get legalPrivacyDataTitle;
+
+  /// Texto de la sección «datos que se guardan»; cada línea con • es un punto de la lista
+  ///
+  /// In es, this message translates to:
+  /// **'• Los de tu cuenta de Google o de Apple: nombre, correo y foto de perfil. Con Apple puedes ocultar tu correo; entonces guardamos la dirección que Apple nos da.\n• Tu número de WhatsApp, que nos das al crear la cuenta.\n• Tus turnos: el día, la hora, los servicios, el precio, el estado, y tu nombre y tu WhatsApp.\n• Si el salón reserva para ti sin cuenta, solo tu nombre y tu WhatsApp, con tu permiso.\n• Solo de la administradora: un identificador de cada dispositivo suyo en el que recibe los avisos de la agenda.\n\nEl idioma y el tema que eliges se guardan solo en tu dispositivo. No usamos publicidad ni herramientas de análisis.'**
+  String get legalPrivacyDataBody;
+
+  /// Sección de la política: finalidades
+  ///
+  /// In es, this message translates to:
+  /// **'Para qué los usamos'**
+  String get legalPrivacyPurposeTitle;
+
+  /// Texto de la sección «finalidades»
+  ///
+  /// In es, this message translates to:
+  /// **'• Identificarte cuando inicias sesión.\n• Agendar, cambiar y cancelar tus turnos, y avisar a la administradora de los cambios.\n• Contactarte por WhatsApp sobre tus turnos.\n• Evitar abusos de la agenda, como reservas repetidas a las que no se acude.\n\nLa base legal es la prestación del servicio que pides (art. 7, V, de la LGPD) y, para evitar abusos, el interés legítimo del salón (art. 7, IX). No vendemos tus datos ni los usamos para publicidad.'**
+  String get legalPrivacyPurposeBody;
+
+  /// Sección de la política: con quién se comparten
+  ///
+  /// In es, this message translates to:
+  /// **'Con quién los compartimos'**
+  String get legalPrivacySharingTitle;
+
+  /// Texto de la sección «con quién se comparten»
+  ///
+  /// In es, this message translates to:
+  /// **'Solo con los servicios que hacen funcionar la app:\n• Google (Firebase), que guarda los datos, gestiona el inicio de sesión y envía los avisos. Sus servidores pueden estar fuera de Brasil, con las garantías que exige la LGPD.\n• Apple, si inicias sesión con Apple.\n• Google Maps, que muestra el mapa del salón.\n• Hostinger, que aloja la web dshaddai.com.\n\nTambién podemos entregar datos a una autoridad cuando la ley lo exija.'**
+  String get legalPrivacySharingBody;
+
+  /// Sección de la política: plazo de conservación
+  ///
+  /// In es, this message translates to:
+  /// **'Cuánto tiempo los guardamos'**
+  String get legalPrivacyRetentionTitle;
+
+  /// Texto de la sección «plazo de conservación»
+  ///
+  /// In es, this message translates to:
+  /// **'Los datos de tu cuenta se guardan mientras la tengas. Si la eliminas, se borran tu cuenta y tu perfil (nombre, correo, foto y WhatsApp); tus turnos se conservan, con tu nombre y tu WhatsApp y sin tu foto, como registro de la agenda del salón. Los identificadores de los dispositivos de la administradora se borran cuando cierra sesión o cuando dejan de ser válidos.'**
+  String get legalPrivacyRetentionBody;
+
+  /// Sección de la política: derechos de la LGPD
+  ///
+  /// In es, this message translates to:
+  /// **'Tus derechos'**
+  String get legalPrivacyRightsTitle;
+
+  /// Texto de la sección «derechos»
+  ///
+  /// In es, this message translates to:
+  /// **'Según la LGPD (art. 18), puedes pedir en cualquier momento:\n• saber si tratamos tus datos y acceder a ellos;\n• corregir los que estén incompletos o mal;\n• anonimizar, bloquear o eliminar los que sean innecesarios o se traten sin cumplir la ley;\n• la portabilidad de tus datos;\n• saber con quién los compartimos;\n• eliminar tu cuenta y tus datos (consulta «Eliminar tu cuenta»).\n\nTambién puedes presentar una reclamación ante la Autoridad Nacional de Protección de Datos (ANPD).'**
+  String get legalPrivacyRightsBody;
+
+  /// Sección de la política: cómo ejercer los derechos
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo ejercerlos'**
+  String get legalPrivacyContactTitle;
+
+  /// Texto de la sección «cómo ejercerlos», con el correo y el WhatsApp de privacidad
+  ///
+  /// In es, this message translates to:
+  /// **'Escríbenos al correo {email} o por WhatsApp al {whatsapp}. Te responderemos en un plazo máximo de 15 días. Para proteger tus datos, podemos pedirte que nos escribas desde el correo o el número de tu cuenta.'**
+  String legalPrivacyContactBody(String email, String whatsapp);
+
+  /// Sección de la política: menores
+  ///
+  /// In es, this message translates to:
+  /// **'Menores de edad'**
+  String get legalPrivacyMinorsTitle;
+
+  /// Texto de la sección «menores»
+  ///
+  /// In es, this message translates to:
+  /// **'La app es para mayores de 18 años. Si eres menor, pide a tu madre, a tu padre o a tu responsable que reserve por ti.'**
+  String get legalPrivacyMinorsBody;
+
+  /// Sección de la política: cambios
+  ///
+  /// In es, this message translates to:
+  /// **'Cambios en esta política'**
+  String get legalPrivacyChangesTitle;
+
+  /// Texto de la sección «cambios»
+  ///
+  /// In es, this message translates to:
+  /// **'Si cambiamos esta política, publicaremos la nueva versión en esta página, con su fecha de actualización.'**
+  String get legalPrivacyChangesBody;
+
+  /// Título de la página de borrado de la cuenta y enlace a ella (spec 013, RF-14)
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar tu cuenta'**
+  String get legalDeleteTitle;
+
+  /// Introducción de la página de borrado (spec 013, RF-14)
+  ///
+  /// In es, this message translates to:
+  /// **'Puedes eliminar tu cuenta de Studio Shaddai y sus datos cuando quieras: desde la app, desde la web o pidiéndoselo al salón.'**
+  String get legalDeleteIntro;
+
+  /// Sección del borrado: cómo hacerlo desde la app
+  ///
+  /// In es, this message translates to:
+  /// **'Desde la app o la web'**
+  String get legalDeleteFromAppTitle;
+
+  /// Texto de la sección «desde la app»; los nombres entre comillas son los de la app
+  ///
+  /// In es, this message translates to:
+  /// **'1. Abre la app de Studio Shaddai o entra en dshaddai.com con tu cuenta.\n2. Ve a Perfil y, en «Tu cuenta», toca «Eliminar mi cuenta».\n3. Confírmalo escribiendo ELIMINAR (en portugués, EXCLUIR).\n\nUna cuenta bloqueada no se puede eliminar desde la app: pídeselo al salón (consulta «Si ya no tienes la app»).'**
+  String get legalDeleteFromAppBody;
+
+  /// Sección del borrado: qué se borra
+  ///
+  /// In es, this message translates to:
+  /// **'Qué se borra'**
+  String get legalDeleteDeletedTitle;
+
+  /// Texto de la sección «qué se borra»
+  ///
+  /// In es, this message translates to:
+  /// **'• Tu cuenta en la app (tu cuenta de Google o de Apple sigue siendo tuya).\n• Tu perfil: nombre, correo, foto y WhatsApp.\n• Tu turno activo, que se cancela y deja libre su horario.\n\nSi entraste con Apple, también se retira el permiso de la app en tu cuenta de Apple.'**
+  String get legalDeleteDeletedBody;
+
+  /// Sección del borrado: qué se conserva
+  ///
+  /// In es, this message translates to:
+  /// **'Qué se conserva'**
+  String get legalDeleteKeptTitle;
+
+  /// Texto de la sección «qué se conserva»
+  ///
+  /// In es, this message translates to:
+  /// **'Tus turnos pasados y cancelados, con tu nombre y tu WhatsApp y sin tu foto, como registro de la agenda del salón. Si quieres que también se borren, escríbenos.'**
+  String get legalDeleteKeptBody;
+
+  /// Sección del borrado: pedirlo al salón
+  ///
+  /// In es, this message translates to:
+  /// **'Si ya no tienes la app'**
+  String get legalDeleteWithoutAppTitle;
+
+  /// Texto de la sección «sin la app», con el correo y el WhatsApp de privacidad
+  ///
+  /// In es, this message translates to:
+  /// **'Escríbenos al correo {email} o por WhatsApp al {whatsapp}, desde el correo o el número de tu cuenta, y pide que eliminemos tu cuenta. El salón la eliminará por ti y te avisará cuando esté hecho.'**
+  String legalDeleteWithoutAppBody(String email, String whatsapp);
+
+  /// Sección del borrado: plazo
+  ///
+  /// In es, this message translates to:
+  /// **'Plazo'**
+  String get legalDeleteDeadlineTitle;
+
+  /// Texto de la sección «plazo»
+  ///
+  /// In es, this message translates to:
+  /// **'Desde la app o la web, la cuenta se elimina en el momento. Si nos lo pides por correo o por WhatsApp, lo hacemos en un máximo de 15 días.'**
+  String get legalDeleteDeadlineBody;
 }
 
 class _AppLocalizationsDelegate

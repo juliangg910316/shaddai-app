@@ -1631,4 +1631,132 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get updateRequiredAction => 'Atualizar';
+
+  @override
+  String legalLastUpdated(String date) {
+    return 'Última atualização: $date';
+  }
+
+  @override
+  String get legalReadInOtherLanguage => 'Leer en español';
+
+  @override
+  String legalControllerLine(String company, String cnpj) {
+    return '$company · CNPJ $cnpj';
+  }
+
+  @override
+  String get legalPrivacyTitle => 'Política de privacidade';
+
+  @override
+  String get legalPrivacyIntro =>
+      'Esta política explica quais dados pessoais o app e o site do Studio Shaddai (dshaddai.com) tratam, para quê e quais são os seus direitos de acordo com a Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018).';
+
+  @override
+  String get legalPrivacyControllerTitle => 'Quem é a controladora';
+
+  @override
+  String legalPrivacyControllerBody(String company, String cnpj) {
+    return 'A controladora dos seus dados é o Studio Shaddai · Nail Designer, de $company, CNPJ $cnpj, com sede em Curitiba (PR), Brasil.';
+  }
+
+  @override
+  String get legalPrivacyDataTitle => 'Quais dados guardamos';
+
+  @override
+  String get legalPrivacyDataBody =>
+      '• Os da sua conta do Google ou da Apple: nome, e-mail e foto de perfil. Com a Apple, você pode ocultar seu e-mail; nesse caso, guardamos o endereço que a Apple nos fornece.\n• Seu número de WhatsApp, que você informa ao criar a conta.\n• Seus horários: dia, hora, serviços, preço, situação, e seu nome e seu WhatsApp.\n• Se o salão agendar para você sem conta, apenas seu nome e seu WhatsApp, com a sua permissão.\n• Somente da administradora: um identificador de cada aparelho dela em que recebe os avisos da agenda.\n\nO idioma e o tema que você escolhe ficam salvos apenas no seu aparelho. Não usamos publicidade nem ferramentas de análise.';
+
+  @override
+  String get legalPrivacyPurposeTitle => 'Para que usamos';
+
+  @override
+  String get legalPrivacyPurposeBody =>
+      '• Identificar você quando entra na sua conta.\n• Agendar, alterar e cancelar seus horários, e avisar a administradora das mudanças.\n• Falar com você pelo WhatsApp sobre seus horários.\n• Evitar abusos da agenda, como agendamentos repetidos sem comparecimento.\n\nA base legal é a execução do serviço que você pede (art. 7º, V, da LGPD) e, para evitar abusos, o legítimo interesse do salão (art. 7º, IX). Não vendemos seus dados nem os usamos para publicidade.';
+
+  @override
+  String get legalPrivacySharingTitle => 'Com quem compartilhamos';
+
+  @override
+  String get legalPrivacySharingBody =>
+      'Somente com os serviços que fazem o app funcionar:\n• Google (Firebase), que guarda os dados, cuida do login e envia os avisos. Seus servidores podem ficar fora do Brasil, com as garantias exigidas pela LGPD.\n• Apple, se você entrar com a Apple.\n• Google Maps, que mostra o mapa do salão.\n• Hostinger, que hospeda o site dshaddai.com.\n\nTambém podemos entregar dados a uma autoridade quando a lei exigir.';
+
+  @override
+  String get legalPrivacyRetentionTitle => 'Por quanto tempo guardamos';
+
+  @override
+  String get legalPrivacyRetentionBody =>
+      'Os dados da sua conta ficam guardados enquanto você a tiver. Se você excluir a conta, são apagados sua conta e seu perfil (nome, e-mail, foto e WhatsApp); seus horários são mantidos, com seu nome e seu WhatsApp e sem sua foto, como registro da agenda do salão. Os identificadores dos aparelhos da administradora são apagados quando ela sai da conta ou quando deixam de ser válidos.';
+
+  @override
+  String get legalPrivacyRightsTitle => 'Seus direitos';
+
+  @override
+  String get legalPrivacyRightsBody =>
+      'De acordo com a LGPD (art. 18), você pode pedir a qualquer momento:\n• a confirmação de que tratamos seus dados e o acesso a eles;\n• a correção de dados incompletos ou errados;\n• a anonimização, o bloqueio ou a eliminação de dados desnecessários ou tratados em desacordo com a lei;\n• a portabilidade dos seus dados;\n• a informação sobre com quem os compartilhamos;\n• a exclusão da sua conta e dos seus dados (veja «Excluir sua conta»).\n\nVocê também pode apresentar uma reclamação à Autoridade Nacional de Proteção de Dados (ANPD).';
+
+  @override
+  String get legalPrivacyContactTitle => 'Como exercer seus direitos';
+
+  @override
+  String legalPrivacyContactBody(String email, String whatsapp) {
+    return 'Escreva para o e-mail $email ou pelo WhatsApp $whatsapp. Responderemos em até 15 dias. Para proteger seus dados, podemos pedir que você escreva do e-mail ou do número da sua conta.';
+  }
+
+  @override
+  String get legalPrivacyMinorsTitle => 'Menores de idade';
+
+  @override
+  String get legalPrivacyMinorsBody =>
+      'O app é para maiores de 18 anos. Se você for menor, peça à sua mãe, ao seu pai ou ao seu responsável que agende por você.';
+
+  @override
+  String get legalPrivacyChangesTitle => 'Mudanças nesta política';
+
+  @override
+  String get legalPrivacyChangesBody =>
+      'Se mudarmos esta política, publicaremos a nova versão nesta página, com a data de atualização.';
+
+  @override
+  String get legalDeleteTitle => 'Excluir sua conta';
+
+  @override
+  String get legalDeleteIntro =>
+      'Você pode excluir sua conta do Studio Shaddai e os seus dados quando quiser: pelo app, pelo site ou pedindo ao salão.';
+
+  @override
+  String get legalDeleteFromAppTitle => 'Pelo app ou pelo site';
+
+  @override
+  String get legalDeleteFromAppBody =>
+      '1. Abra o app do Studio Shaddai ou entre em dshaddai.com com a sua conta.\n2. Vá em Perfil e, em «Sua conta», toque em «Excluir minha conta».\n3. Confirme digitando EXCLUIR (em espanhol, ELIMINAR).\n\nUma conta bloqueada não pode ser excluída pelo app: peça ao salão (veja «Se você não tem mais o app»).';
+
+  @override
+  String get legalDeleteDeletedTitle => 'O que é apagado';
+
+  @override
+  String get legalDeleteDeletedBody =>
+      '• Sua conta no app (sua conta do Google ou da Apple continua sendo sua).\n• Seu perfil: nome, e-mail, foto e WhatsApp.\n• Seu horário ativo, que é cancelado e libera a agenda.\n\nSe você entrou com a Apple, a permissão do app na sua conta Apple também é revogada.';
+
+  @override
+  String get legalDeleteKeptTitle => 'O que é mantido';
+
+  @override
+  String get legalDeleteKeptBody =>
+      'Seus horários passados e cancelados, com seu nome e seu WhatsApp e sem sua foto, como registro da agenda do salão. Se quiser que eles também sejam apagados, escreva para nós.';
+
+  @override
+  String get legalDeleteWithoutAppTitle => 'Se você não tem mais o app';
+
+  @override
+  String legalDeleteWithoutAppBody(String email, String whatsapp) {
+    return 'Escreva para o e-mail $email ou pelo WhatsApp $whatsapp, do e-mail ou do número da sua conta, pedindo a exclusão. O salão excluirá a conta por você e avisará quando estiver feito.';
+  }
+
+  @override
+  String get legalDeleteDeadlineTitle => 'Prazo';
+
+  @override
+  String get legalDeleteDeadlineBody =>
+      'Pelo app ou pelo site, a conta é excluída na hora. Se você pedir por e-mail ou WhatsApp, fazemos isso em até 15 dias.';
 }
