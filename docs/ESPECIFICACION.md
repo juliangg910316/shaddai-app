@@ -23,17 +23,17 @@
 | Interfaz por plataforma | Web: landing de una página donde el scroll es la estructura principal. Android/iOS: barra de navegación inferior |
 | Diseño | El de la web: tema claro, oscuro y del sistema (del sistema por defecto), Cormorant Garamond para títulos e Inter para la interfaz |
 | Idiomas | Español y portugués, con selector manual que se recuerda; sin preferencia, el del dispositivo (por defecto español) |
-| Acceso | Información pública sin sesión; para reservar, inicio de sesión con Google y WhatsApp obligatorio |
+| Acceso | Información pública sin sesión; para reservar, inicio de sesión con Google o con Apple (spec 013) y WhatsApp obligatorio (y el nombre, si Apple no lo da) |
 | Servicios y precios | Guardados en Firestore |
 | Hosting web | Hostinger, dominio dshaddai.com |
 | Backend | Firebase (Auth, Firestore, Cloud Messaging, Cloud Functions) |
-| Publicación | En tiendas; fecha sin definir. Aún no hay cuentas de desarrollador ni política de privacidad |
+| Publicación | Google Play y App Store con cuentas de organización de Studio Shaddai, solo en Brasil, con prueba previa (spec 013); web en dshaddai.com con política de privacidad y página de borrado de la cuenta; versión mínima obligatoria en Android/iOS. Pasos manuales en `specs/013-publicacion/release-check.md` |
 | Navegación | Cada spec define la suya |
 
 ## 3. Roles
 
 - **Visitante**: sin sesión. Ve la información pública.
-- **Cliente**: con sesión de Google y WhatsApp registrado. Reserva turnos, ve los suyos y cancela el activo fuera del margen de edición; cambia su WhatsApp y puede borrar su cuenta (spec 009). Si está bloqueada, no puede reservar ni borrar la cuenta (sí cancelar).
+- **Cliente**: con sesión de Google o de Apple (spec 013) y WhatsApp registrado. Reserva turnos, ve los suyos y cancela el activo fuera del margen de edición; cambia su WhatsApp y puede borrar su cuenta (spec 009; si entró con Apple, en la app de iPhone también se retira el acceso de la app en su cuenta de Apple, y en Android y la web se le explica cómo hacerlo en appleid.apple.com). Si está bloqueada, no puede reservar ni borrar la cuenta (sí cancelar).
 - **Admin**: rol asignado a mano en Firestore. Configura el calendario, gestiona turnos y bloquea clientas. En Android/iOS recibe un aviso push cuando una clienta reserva, edita o cancela un turno (spec 011).
 
 ## 4. Modelo de datos (actual)
@@ -43,6 +43,7 @@
 - **Turno**: clienta (id, nombre, teléfono, foto), inicio, fin, estado (`waiting_confirmation` | `confirmed` | `cancelled`) y fecha de creación. Desde la spec 009, quién lo canceló (`cancelledBy: 'client'` si fue la clienta; sin el campo, el salón) y si la cuenta de la clienta se borró (`accountDeleted: true`: conserva nombre y WhatsApp para la admin, sin la foto).
 - **Calendario**: horario de cada día de la semana (apertura, cierre, cerrado), duración global del turno y fechas bloqueadas.
 - **Servicio**: nuevo en Firestore; sus campos se definen en su spec.
+- **Versión mínima** (spec 013): el número de compilación más antiguo de la app de Android/iOS que se puede usar. La lee cualquiera, también sin sesión, y solo se cambia desde la consola; sin él, no hay mínima.
 - **Escritura de la agenda** (spec 012): los turnos, sus horas ocupadas y los cierres solo los guarda el servidor, que comprueba antes las reglas de la agenda (sin solapes, un turno activo por persona, horario, ventana, duración y lo reservado según la lista de precios). Confirmar, cancelar, bloquear y quitar cierres siguen guardándose desde la app.
 
 ## 5. Glosario
@@ -58,7 +59,7 @@
 
 ## 6. Alcance
 
-**Dentro (v1):** landing/inicio, servicios y precios, inicio de sesión con Google y captura de WhatsApp, reserva de turnos, perfil con mis turnos, panel admin (turnos, usuarias y calendario), aviso push a la admin, reglas de la agenda comprobadas en el servidor (spec 012), tema claro/oscuro y ES/PT.
+**Dentro (v1):** landing/inicio, servicios y precios, inicio de sesión con Google o con Apple y captura de WhatsApp, reserva de turnos, perfil con mis turnos, panel admin (turnos, usuarias y calendario), aviso push a la admin, reglas de la agenda comprobadas en el servidor (spec 012), publicación en las tiendas y en dshaddai.com con páginas legales y versión mínima (spec 013), tema claro/oscuro y ES/PT.
 
 **Fuera (v1):** campañas push a clientas (descuentos, promociones, recordatorios).
 
@@ -92,4 +93,4 @@ Mapa aprobado el 2026-10-20, en orden. El 2026-10-24 el autor dividió las reser
 | 010-admin | Panel de administración: confirmar al cancelar y al bloquear (bloquear cancela el turno activo), "Hoy" y calendario en la agenda, turnos pasados de solo lectura, lista de clientas sin admins y con WhatsApp | implementada (2026-11-20) |
 | 011-push | Avisos push a la admin (solo Android/iOS, en español) cuando una clienta reserva, edita o cancela un turno; tocarlo abre la agenda de ese día | implementada (2026-11-23) |
 | 012-reglas | Reglas de la agenda en el servidor: sin solapes entre turnos ni con cierres, un turno activo por persona, horario, ventana, duración y lo reservado según la lista de precios | implementada (2026-11-24) |
-| 013-publicacion | Publicación en Google Play, App Store y dshaddai.com (Hostinger): páginas legales, versión mínima obligatoria y avisos push en iPhone | spec, plan y tareas aprobados (2026-11-25; con iniciar sesión con Apple) |
+| 013-publicacion | Publicación en Google Play, App Store y dshaddai.com (Hostinger): páginas legales, versión mínima obligatoria y avisos push en iPhone | tareas T1 a T10 hechas (2026-11-26; con iniciar sesión con Apple; RF-25 solo retira el acceso de Apple en iOS, cambio del 2026-11-26); falta la validación y los pasos manuales de `release-check.md` |

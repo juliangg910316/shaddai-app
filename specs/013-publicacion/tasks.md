@@ -113,7 +113,7 @@ Datos que da el autor antes de la tarea que los usa:
     - el autor los ve bien en el emulador y en el simulador;
     - todo está en verde.
 
-- [ ] **T10. Comprobación de la publicación y documentos** (`specs/013-publicacion/release-check.md`, `CLAUDE.md`, `docs/ESPECIFICACION.md`, `MEMORY.md`; plan § 6, § 10). RF-1 a RF-8, RF-18 a RF-20, RNF-5
+- [x] **T10. Comprobación de la publicación y documentos** (`specs/013-publicacion/release-check.md`, `CLAUDE.md`, `docs/ESPECIFICACION.md`, `MEMORY.md`; plan § 6, § 10). RF-1 a RF-8, RF-18 a RF-20, RNF-5
   - Tests: ninguno nuevo. Las suites completas de Flutter y de `functions/` en verde.
   - Hecho cuando:
     - `release-check.md` tiene, en orden y con casillas, los pasos 1 a 9 del plan, además de:
