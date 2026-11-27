@@ -1,0 +1,22 @@
+# Iconos de la app desde el sello (spec 013, RF-6, plan D-7). Los PNG de
+# origen los genera `flutter test tool/generate_app_icon.dart`; después:
+#   dart run flutter_launcher_icons
+flutter_launcher_icons:
+  image_path: "assets/icon/app_icon.png"
+
+  android: "ic_launcher"
+  min_sdk_android: 23
+  # Adaptativo: el sello sobre el verde de la marca (BrandColors.brand).
+  adaptive_icon_background: "#2E3D28"
+  adaptive_icon_foreground: "assets/icon/app_icon_foreground.png"
+
+  ios: true
+  # La App Store no admite iconos con transparencia.
+  remove_alpha_ios: true
+
+  web:
+    generate: true
+    image_path: "assets/icon/app_icon.png"
+    # Los colores que ya tiene web/manifest.json (T2): no los cambia.
+    background_color: "#F5F1E8"
+    theme_color: "#2E3D28"

@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Shaddai</string>
+	<string>Studio Shaddai</string>
 	<key>GMSApiKey</key>
 	<string>AIzaSyArQbQd97hLs3AjB4J0Y_sCTAhKI6II-zI</string>
 	<key>CFBundleExecutable</key>

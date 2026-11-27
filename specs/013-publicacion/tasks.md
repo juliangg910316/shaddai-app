@@ -104,7 +104,7 @@ Datos que da el autor antes de la tarea que los usa:
     - una cuenta de Google sigue igual (los tests de la 009 siguen en verde).
   - Hecho cuando: todo está en verde.
 
-- [ ] **T9. Nombre, iconos y secretos de las apps** (`pubspec.yaml`, `flutter_launcher_icons`, `AndroidManifest.xml`, `values{,-pt}/strings.xml`, `Info.plist`, los iconos de Android, iOS y Web, y `.gitignore`; plan § 2, D-7). RF-6, RNF-4
+- [x] **T9. Nombre, iconos y secretos de las apps** (`pubspec.yaml`, `flutter_launcher_icons`, `AndroidManifest.xml`, `values{,-pt}/strings.xml`, `Info.plist`, los iconos de Android, iOS y Web, y `.gitignore`; plan § 2, D-7). RF-6, RNF-4
   - Tests:
     - `platform_config_test.dart`: `android:label="@string/app_name"` con «Studio Shaddai» en `values` y `values-pt`, y `CFBundleDisplayName` = «Studio Shaddai».
     - `secrets_test.dart`: `.gitignore` cubre `key.properties`, `*.jks`, `*.p8` y `*.p12`, y `git ls-files` no tiene archivos con esas extensiones.

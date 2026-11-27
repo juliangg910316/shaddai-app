@@ -3,4 +3,6 @@
     <!-- Verde de la marca (BrandColors.brand): color de los avisos push
          (spec 011, plan D-12). -->
     <color name="notification_color">#2E3D28</color>
+    <!-- Fondo del icono adaptativo (spec 013, RF-6, plan D-7). -->
+    <color name="ic_launcher_background">#2E3D28</color>
 </resources>
