@@ -125,6 +125,8 @@ void main() {
         ),
         userRepositoryProvider.overrideWithValue(users),
         accountRepositoryProvider.overrideWithValue(FakeAccountRepository()),
+        // El diálogo de borrado pregunta si la sesión es de Apple (spec 013).
+        authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
         isWebProvider.overrideWithValue(false),
       ],
     );

@@ -3060,6 +3060,12 @@ abstract class AppLocalizations {
   /// **'Escribe tu nombre.'**
   String get captureNameRequired;
 
+  /// En Android y la web, con una cuenta de Apple: cómo quitar el acceso a mano (spec 013, RF-25)
+  ///
+  /// In es, this message translates to:
+  /// **'Entraste con Apple: después, quita también el acceso de Studio Shaddai en appleid.apple.com, en «Iniciar sesión con Apple».'**
+  String get deleteAccountAppleNote;
+
   /// Enlace a la política de privacidad desde el pie de la web, el inicio de sesión y el perfil (spec 013, RF-16)
   ///
   /// In es, this message translates to:
@@ -3237,7 +3243,7 @@ abstract class AppLocalizations {
   /// Texto de la sección «qué se borra»
   ///
   /// In es, this message translates to:
-  /// **'• Tu cuenta en la app (tu cuenta de Google o de Apple sigue siendo tuya).\n• Tu perfil: nombre, correo, foto y WhatsApp.\n• Tu turno activo, que se cancela y deja libre su horario.\n\nSi entraste con Apple, también se retira el permiso de la app en tu cuenta de Apple.'**
+  /// **'• Tu cuenta en la app (tu cuenta de Google o de Apple sigue siendo tuya).\n• Tu perfil: nombre, correo, foto y WhatsApp.\n• Tu turno activo, que se cancela y deja libre su horario.\n\nSi entraste con Apple y la eliminas desde la app de iPhone, también se retira el permiso de la app en tu cuenta de Apple. Desde Android o la web, quítalo tú en appleid.apple.com, en «Iniciar sesión con Apple».'**
   String get legalDeleteDeletedBody;
 
   /// Sección del borrado: qué se conserva

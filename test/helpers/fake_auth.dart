@@ -60,6 +60,10 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Future<UserCredential?> signInWithGoogle() async => credential;
 
+  /// Por defecto, una sesión de Google (spec 013, RF-25).
+  @override
+  bool get signedInWithApple => false;
+
   @override
   Future<UserCredential?> signInWithApple() async {
     appleSignIns++;

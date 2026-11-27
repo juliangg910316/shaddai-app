@@ -94,7 +94,7 @@ Datos que da el autor antes de la tarea que los usa:
       - sin campo de nombre, la pantalla queda como hoy (los tests de las specs 003 y 009 siguen en verde).
   - Hecho cuando: `captureNameLabel` y `captureNameRequired` están en los dos `.arb`, `updatePhoneNumber` ya no se usa en la captura, y todo está en verde.
 
-- [ ] **T8. Borrar una cuenta de Apple** (`auth_repository.dart`, `account_deletion_provider.dart`, `fake_auth.dart`; plan § 3, D-6). RF-25
+- [x] **T8. Borrar una cuenta de Apple** (`auth_repository.dart`, `account_deletion_provider.dart`, `fake_auth.dart`; plan § 3, D-6). RF-25
   - Comprobado el 2026-11-26: `revokeTokenWithAuthorizationCode` solo funciona en iOS. El autor decidió retirarlo solo en iOS; en Android y Web el diálogo de borrado y la página `/delete-account` explican cómo quitarlo en appleid.apple.com (`.arb`, `delete_account_dialog.dart`).
   - Tests: `account_deletion_test.dart`:
     - en iOS, una cuenta de Apple vuelve a entrar, retira el acceso con el código y después llama a `deleteAccount`, en ese orden;

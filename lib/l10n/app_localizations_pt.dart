@@ -1646,6 +1646,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get captureNameRequired => 'Digite seu nome.';
 
   @override
+  String get deleteAccountAppleNote =>
+      'Você entrou com a Apple: depois, remova também o acesso do Studio Shaddai em appleid.apple.com, em «Iniciar sessão com a Apple».';
+
+  @override
   String get privacyPolicyLink => 'Política de privacidade';
 
   @override
@@ -1752,7 +1756,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get legalDeleteDeletedBody =>
-      '• Sua conta no app (sua conta do Google ou da Apple continua sendo sua).\n• Seu perfil: nome, e-mail, foto e WhatsApp.\n• Seu horário ativo, que é cancelado e libera a agenda.\n\nSe você entrou com a Apple, a permissão do app na sua conta Apple também é revogada.';
+      '• Sua conta no app (sua conta do Google ou da Apple continua sendo sua).\n• Seu perfil: nome, e-mail, foto e WhatsApp.\n• Seu horário ativo, que é cancelado e libera a agenda.\n\nSe você entrou com a Apple e excluir a conta pelo app do iPhone, a permissão do app na sua conta Apple também é revogada. Pelo Android ou pelo site, remova o acesso em appleid.apple.com, em «Iniciar sessão com a Apple».';
 
   @override
   String get legalDeleteKeptTitle => 'O que é mantido';
