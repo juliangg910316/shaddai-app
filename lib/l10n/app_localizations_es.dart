@@ -1616,4 +1616,162 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get adminPushDisabledBody =>
       'Este teléfono no muestra los avisos de turnos. Para recibirlos, activa las notificaciones de la app en los ajustes del teléfono.';
+
+  @override
+  String get updateRequiredTitle => 'Actualiza la app';
+
+  @override
+  String get updateRequiredBody =>
+      'Hay una versión nueva de Studio Shaddai. Actualízala para seguir reservando.';
+
+  @override
+  String get updateRequiredAction => 'Actualizar';
+
+  @override
+  String get authUseGoogleAccount =>
+      'Ya tienes una cuenta con este correo. Entra con Google.';
+
+  @override
+  String get appleSignInAction => 'Iniciar sesión con Apple';
+
+  @override
+  String get captureNameLabel => 'Tu nombre';
+
+  @override
+  String get captureNameRequired => 'Escribe tu nombre.';
+
+  @override
+  String get deleteAccountAppleNote =>
+      'Entraste con Apple: después, quita también el acceso de Studio Shaddai en appleid.apple.com, en «Iniciar sesión con Apple».';
+
+  @override
+  String get privacyPolicyLink => 'Política de privacidad';
+
+  @override
+  String legalLastUpdated(String date) {
+    return 'Última actualización: $date';
+  }
+
+  @override
+  String get legalReadInOtherLanguage => 'Ler em português';
+
+  @override
+  String legalControllerLine(String company, String cnpj) {
+    return '$company · CNPJ $cnpj';
+  }
+
+  @override
+  String get legalPrivacyTitle => 'Política de privacidad';
+
+  @override
+  String get legalPrivacyIntro =>
+      'Esta política explica qué datos personales tratan la app y la web de Studio Shaddai (dshaddai.com), para qué y cuáles son tus derechos según la Ley General de Protección de Datos de Brasil (LGPD, Ley n.º 13.709/2018).';
+
+  @override
+  String get legalPrivacyControllerTitle => 'Quién es la responsable';
+
+  @override
+  String legalPrivacyControllerBody(String company, String cnpj) {
+    return 'La responsable de tus datos es Studio Shaddai · Nail Designer, de $company, CNPJ $cnpj, con sede en Curitiba (PR), Brasil.';
+  }
+
+  @override
+  String get legalPrivacyDataTitle => 'Qué datos guardamos';
+
+  @override
+  String get legalPrivacyDataBody =>
+      '• Los de tu cuenta de Google o de Apple: nombre, correo y foto de perfil. Con Apple puedes ocultar tu correo; entonces guardamos la dirección que Apple nos da.\n• Tu número de WhatsApp, que nos das al crear la cuenta.\n• Tus turnos: el día, la hora, los servicios, el precio, el estado, y tu nombre y tu WhatsApp.\n• Si el salón reserva para ti sin cuenta, solo tu nombre y tu WhatsApp, con tu permiso.\n• Solo de la administradora: un identificador de cada dispositivo suyo en el que recibe los avisos de la agenda.\n\nEl idioma y el tema que eliges se guardan solo en tu dispositivo. No usamos publicidad ni herramientas de análisis.';
+
+  @override
+  String get legalPrivacyPurposeTitle => 'Para qué los usamos';
+
+  @override
+  String get legalPrivacyPurposeBody =>
+      '• Identificarte cuando inicias sesión.\n• Agendar, cambiar y cancelar tus turnos, y avisar a la administradora de los cambios.\n• Contactarte por WhatsApp sobre tus turnos.\n• Evitar abusos de la agenda, como reservas repetidas a las que no se acude.\n\nLa base legal es la prestación del servicio que pides (art. 7, V, de la LGPD) y, para evitar abusos, el interés legítimo del salón (art. 7, IX). No vendemos tus datos ni los usamos para publicidad.';
+
+  @override
+  String get legalPrivacySharingTitle => 'Con quién los compartimos';
+
+  @override
+  String get legalPrivacySharingBody =>
+      'Solo con los servicios que hacen funcionar la app:\n• Google (Firebase), que guarda los datos, gestiona el inicio de sesión y envía los avisos. Sus servidores pueden estar fuera de Brasil, con las garantías que exige la LGPD.\n• Apple, si inicias sesión con Apple.\n• Google Maps, que muestra el mapa del salón.\n• Hostinger, que aloja la web dshaddai.com.\n\nTambién podemos entregar datos a una autoridad cuando la ley lo exija.';
+
+  @override
+  String get legalPrivacyRetentionTitle => 'Cuánto tiempo los guardamos';
+
+  @override
+  String get legalPrivacyRetentionBody =>
+      'Los datos de tu cuenta se guardan mientras la tengas. Si la eliminas, se borran tu cuenta y tu perfil (nombre, correo, foto y WhatsApp); tus turnos se conservan, con tu nombre y tu WhatsApp y sin tu foto, como registro de la agenda del salón. Los identificadores de los dispositivos de la administradora se borran cuando cierra sesión o cuando dejan de ser válidos.';
+
+  @override
+  String get legalPrivacyRightsTitle => 'Tus derechos';
+
+  @override
+  String get legalPrivacyRightsBody =>
+      'Según la LGPD (art. 18), puedes pedir en cualquier momento:\n• saber si tratamos tus datos y acceder a ellos;\n• corregir los que estén incompletos o mal;\n• anonimizar, bloquear o eliminar los que sean innecesarios o se traten sin cumplir la ley;\n• la portabilidad de tus datos;\n• saber con quién los compartimos;\n• eliminar tu cuenta y tus datos (consulta «Eliminar tu cuenta»).\n\nTambién puedes presentar una reclamación ante la Autoridad Nacional de Protección de Datos (ANPD).';
+
+  @override
+  String get legalPrivacyContactTitle => 'Cómo ejercerlos';
+
+  @override
+  String legalPrivacyContactBody(String email, String whatsapp) {
+    return 'Escríbenos al correo $email o por WhatsApp al $whatsapp. Te responderemos en un plazo máximo de 15 días. Para proteger tus datos, podemos pedirte que nos escribas desde el correo o el número de tu cuenta.';
+  }
+
+  @override
+  String get legalPrivacyMinorsTitle => 'Menores de edad';
+
+  @override
+  String get legalPrivacyMinorsBody =>
+      'La app es para mayores de 18 años. Si eres menor, pide a tu madre, a tu padre o a tu responsable que reserve por ti.';
+
+  @override
+  String get legalPrivacyChangesTitle => 'Cambios en esta política';
+
+  @override
+  String get legalPrivacyChangesBody =>
+      'Si cambiamos esta política, publicaremos la nueva versión en esta página, con su fecha de actualización.';
+
+  @override
+  String get legalDeleteTitle => 'Eliminar tu cuenta';
+
+  @override
+  String get legalDeleteIntro =>
+      'Puedes eliminar tu cuenta de Studio Shaddai y sus datos cuando quieras: desde la app, desde la web o pidiéndoselo al salón.';
+
+  @override
+  String get legalDeleteFromAppTitle => 'Desde la app o la web';
+
+  @override
+  String get legalDeleteFromAppBody =>
+      '1. Abre la app de Studio Shaddai o entra en dshaddai.com con tu cuenta.\n2. Ve a Perfil y, en «Tu cuenta», toca «Eliminar mi cuenta».\n3. Confírmalo escribiendo ELIMINAR (en portugués, EXCLUIR).\n\nUna cuenta bloqueada no se puede eliminar desde la app: pídeselo al salón (consulta «Si ya no tienes la app»).';
+
+  @override
+  String get legalDeleteDeletedTitle => 'Qué se borra';
+
+  @override
+  String get legalDeleteDeletedBody =>
+      '• Tu cuenta en la app (tu cuenta de Google o de Apple sigue siendo tuya).\n• Tu perfil: nombre, correo, foto y WhatsApp.\n• Tu turno activo, que se cancela y deja libre su horario.\n\nSi entraste con Apple y la eliminas desde la app de iPhone, también se retira el permiso de la app en tu cuenta de Apple. Desde Android o la web, quítalo tú en appleid.apple.com, en «Iniciar sesión con Apple».';
+
+  @override
+  String get legalDeleteKeptTitle => 'Qué se conserva';
+
+  @override
+  String get legalDeleteKeptBody =>
+      'Tus turnos pasados y cancelados, con tu nombre y tu WhatsApp y sin tu foto, como registro de la agenda del salón. Si quieres que también se borren, escríbenos.';
+
+  @override
+  String get legalDeleteWithoutAppTitle => 'Si ya no tienes la app';
+
+  @override
+  String legalDeleteWithoutAppBody(String email, String whatsapp) {
+    return 'Escríbenos al correo $email o por WhatsApp al $whatsapp, desde el correo o el número de tu cuenta, y pide que eliminemos tu cuenta. El salón la eliminará por ti y te avisará cuando esté hecho.';
+  }
+
+  @override
+  String get legalDeleteDeadlineTitle => 'Plazo';
+
+  @override
+  String get legalDeleteDeadlineBody =>
+      'Desde la app o la web, la cuenta se elimina en el momento. Si nos lo pides por correo o por WhatsApp, lo hacemos en un máximo de 15 días.';
 }

@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:shaddai/data/models/user_model.dart';
 import 'package:shaddai/features/auth/presentation/phone_capture_view.dart';
 import 'package:shaddai/features/auth/providers/auth_provider.dart';
 
 import '../../helpers/fake_auth.dart';
+import '../../helpers/fake_session.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/pump_web_app.dart';
 
@@ -14,14 +17,18 @@ void main() {
 
   setUp(() => users = FakeUserRepository());
 
-  Future<void> pump(WidgetTester tester, {String language = 'es'}) async {
+  Future<void> pump(
+    WidgetTester tester, {
+    String language = 'es',
+    UserModel? user,
+  }) async {
     await pumpApp(
       tester,
       stored: {'language': language},
       home: const PhoneCaptureView(),
       overrides: [
         currentUserProvider.overrideWith(
-          (ref) => Stream.value(testClientWithoutPhone),
+          (ref) => Stream.value(user ?? testClientWithoutPhone),
         ),
         userRepositoryProvider.overrideWithValue(users),
       ],
@@ -42,7 +49,7 @@ void main() {
         '(RF-27)', (tester) async {
       await pump(tester);
       await save(tester, invalid);
-      expect(users.phoneUpdates, isEmpty);
+      expect(users.profileCompletions, isEmpty);
       expect(
         find.text('Escribe un número de WhatsApp válido (de 8 a 15 dígitos).'),
         findsOneWidget,
@@ -64,8 +71,8 @@ void main() {
   testWidgets('uno válido se guarda como hoy, sin error', (tester) async {
     await pump(tester);
     await save(tester, '  +55 41 99999-0000 ');
-    expect(users.phoneUpdates, [
-      (uid: testClientWithoutPhone.uid, phone: '+55 41 99999-0000'),
+    expect(users.profileCompletions, [
+      (uid: testClientWithoutPhone.uid, phone: '+55 41 99999-0000', name: null),
     ]);
     expect(find.textContaining('válido'), findsNothing);
   });
@@ -76,6 +83,104 @@ void main() {
     expect(find.textContaining('válido'), findsOneWidget);
     await save(tester, '41 99999-0000');
     expect(find.textContaining('válido'), findsNothing);
-    expect(users.phoneUpdates.single.phone, '41 99999-0000');
+    expect(users.profileCompletions.single.phone, '41 99999-0000');
+  });
+
+  group('el nombre, si Apple no lo dio (spec 013, RF-23)', () {
+    final nameless = testClientWithoutPhone.copyWith(displayName: '');
+    final nameField = find.widgetWithText(TextField, 'Tu nombre');
+
+    testWidgets('con nombre, la pantalla queda como hoy: sin campo de '
+        'nombre', (tester) async {
+      await pump(tester);
+      expect(nameField, findsNothing);
+      expect(find.byType(TextField), findsOneWidget);
+    });
+
+    testWidgets('sin nombre, pide «Tu nombre» antes del WhatsApp', (
+      tester,
+    ) async {
+      await pump(tester, user: nameless);
+      expect(nameField, findsOneWidget);
+      expect(find.byType(TextField), findsNWidgets(2));
+      expect(
+        tester.getTopLeft(nameField).dy,
+        lessThan(tester.getTopLeft(find.byType(TextField).last).dy),
+      );
+    });
+
+    testWidgets('en portugués, «Seu nome»', (tester) async {
+      await pump(tester, user: nameless, language: 'pt');
+      expect(find.widgetWithText(TextField, 'Seu nome'), findsOneWidget);
+    });
+
+    testWidgets('es obligatorio: sin él no se guarda y lo dice', (
+      tester,
+    ) async {
+      await pump(tester, user: nameless);
+      await tester.enterText(nameField, '   ');
+      await tester.enterText(find.byType(TextField).last, '41 99999-0000');
+      await tester.tap(find.text('GUARDAR Y CONTINUAR'));
+      await tester.pumpAndSettle();
+      expect(users.profileCompletions, isEmpty);
+      expect(find.text('Escribe tu nombre.'), findsOneWidget);
+    });
+
+    testWidgets('guarda el nombre y el WhatsApp juntos, sin espacios de '
+        'más', (tester) async {
+      await pump(tester, user: nameless);
+      await tester.enterText(nameField, '  Bia Souza ');
+      await tester.enterText(find.byType(TextField).last, '41 99999-0000');
+      await tester.tap(find.text('GUARDAR Y CONTINUAR'));
+      await tester.pumpAndSettle();
+      expect(users.profileCompletions, [
+        (uid: nameless.uid, phone: '41 99999-0000', name: 'Bia Souza'),
+      ]);
+      expect(find.text('Escribe tu nombre.'), findsNothing);
+    });
+
+    testWidgets('si ya tenía WhatsApp, aparece escrito', (tester) async {
+      await pump(tester, user: testClient.copyWith(displayName: ''));
+      final phone = tester.widget<TextField>(find.byType(TextField).last);
+      expect(phone.controller!.text, testClient.phoneNumber);
+    });
+
+    for (final web in [false, true]) {
+      final platform = web ? 'Web' : 'Android/iOS';
+      testWidgets('$platform: sin nombre, a la captura con next, y después '
+          'vuelve (RF-23)', (tester) async {
+        final user = testClient.copyWith(displayName: '');
+        // En móvil, a Perfil: volver de la captura a Reservas lanza ya,
+        // también sin esta spec, «Tried to modify a provider while the
+        // widget tree was building» desde BookingSelectionController
+        // (pendiente aparte).
+        final target = web ? '/booking' : '/profile';
+        final session = web
+            ? await pumpWebApp(tester, location: target, user: user)
+            : await pumpMobileApp(tester, location: target, user: user);
+        await tester.pumpAndSettle();
+        expect(find.byType(PhoneCaptureView), findsOneWidget);
+        final router = GoRouter.of(
+          tester.element(find.byType(PhoneCaptureView)),
+        );
+        expect(
+          router.state.uri.toString(),
+          '/capture_phone?next=${Uri.encodeComponent(target)}',
+        );
+
+        await tester.enterText(nameField, 'Bia Souza');
+        await tester.tap(find.text('GUARDAR Y CONTINUAR'));
+        await tester.pumpAndSettle();
+        expect(session.user!.displayName, 'Bia Souza');
+        expect(find.byType(PhoneCaptureView), findsNothing);
+        expect(
+          GoRouter.of(tester.element(find.byType(Scaffold).first))
+              .state
+              .uri
+              .path,
+          target,
+        );
+      });
+    }
   });
 }

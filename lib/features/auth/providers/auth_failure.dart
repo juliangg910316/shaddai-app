@@ -6,9 +6,13 @@ enum AuthFailure {
   /// La administradora bloqueó a la clienta.
   blocked,
 
-  /// La persona cerró el diálogo de Google sin elegir cuenta. No se muestra
-  /// ningún mensaje.
+  /// La persona cerró el diálogo de Google o de Apple sin elegir cuenta. No
+  /// se muestra ningún mensaje.
   cancelled,
+
+  /// Entró con Apple y ese correo ya tiene una cuenta con Google: se le pide
+  /// que entre con Google, sin crear otra cuenta (spec 013, RF-24).
+  useGoogle,
 
   /// Cualquier otro error de un servicio externo.
   unknown,

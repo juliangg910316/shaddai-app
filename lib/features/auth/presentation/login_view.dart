@@ -5,7 +5,7 @@ import '../../../core/theme/app_text.dart';
 import '../../../core/theme/brand_colors.dart';
 import '../../../core/widgets/brand_logo.dart';
 import '../../../l10n/app_localizations.dart';
-import 'widgets/google_sign_in_controls.dart';
+import 'widgets/sign_in_controls.dart';
 
 class LoginView extends StatelessWidget {
   const LoginView({super.key});
@@ -69,7 +69,7 @@ class LoginView extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 40),
-                const GoogleSignInControls(),
+                const SignInControls(),
               ],
             ),
           ),

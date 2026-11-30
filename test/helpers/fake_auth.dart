@@ -11,16 +11,21 @@ import 'fake_booking.dart';
 
 /// Usuario de Firebase Auth falso: solo los campos que lee la app.
 class FakeFirebaseUser implements User {
-  FakeFirebaseUser(this.uid);
+  FakeFirebaseUser(
+    this.uid, {
+    this.email = 'ana@example.com',
+    this.displayName = 'Ana Herrera',
+  });
 
   @override
   final String uid;
 
   @override
-  String? get email => 'ana@example.com';
+  final String? email;
 
+  /// Apple puede no darlo (spec 013, RF-23): pasar `null`.
   @override
-  String? get displayName => 'Ana Herrera';
+  final String? displayName;
 
   @override
   String? get photoURL => null;
@@ -41,14 +46,30 @@ class FakeUserCredential implements UserCredential {
 
 /// Inicio de sesión con Google falso. [credential] es lo que devuelve; `null`
 /// es lo que devuelve el repositorio real cuando se cancela.
+///
+/// Con Apple (spec 013): [appleCredential] o, si está, lanza [appleError].
 class FakeAuthRepository implements AuthRepository {
-  FakeAuthRepository({this.credential});
+  FakeAuthRepository({this.credential, this.appleCredential, this.appleError});
 
   final UserCredential? credential;
+  final UserCredential? appleCredential;
+  final Object? appleError;
   int signOutCalls = 0;
+  int appleSignIns = 0;
 
   @override
   Future<UserCredential?> signInWithGoogle() async => credential;
+
+  /// Por defecto, una sesión de Google (spec 013, RF-25).
+  @override
+  bool get signedInWithApple => false;
+
+  @override
+  Future<UserCredential?> signInWithApple() async {
+    appleSignIns++;
+    if (appleError case final error?) throw error;
+    return appleCredential;
+  }
 
   @override
   Future<void> signOut() async => signOutCalls++;
@@ -239,12 +260,16 @@ class FakeUserRepository implements UserRepository {
   @override
   Future<void> saveUser(UserModel user) async => saved.add(user);
 
-  /// Números guardados con [updatePhoneNumber], en orden.
-  final phoneUpdates = <({String uid, String phone})>[];
+  /// Fichas completadas en la captura con [completeProfile], en orden
+  /// (spec 013).
+  final profileCompletions = <({String uid, String phone, String? name})>[];
 
   @override
-  Future<void> updatePhoneNumber(String uid, String phoneNumber) async =>
-      phoneUpdates.add((uid: uid, phone: phoneNumber));
+  Future<void> completeProfile(
+    String uid, {
+    required String phone,
+    String? name,
+  }) async => profileCompletions.add((uid: uid, phone: phone, name: name));
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

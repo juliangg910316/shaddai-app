@@ -13,8 +13,9 @@ import 'section_header.dart';
 /// Contacto: "Reservar cita" (RF-32), "Agenda por WhatsApp" y los datos del
 /// salón, cada uno con su enlace (RF-9, RF-10, RF-12).
 ///
-/// En Android/iOS, que no tienen pie, añade las redes sociales y el mapa del
-/// salón (spec 003, RF-10, RF-11).
+/// En Android/iOS, que no tienen pie, añade las redes sociales (spec 003,
+/// RF-10). El mapa del salón va en las dos: en Inicio (spec 003, RF-11) y en
+/// la landing web (spec 013, RF-4).
 class ContactSection extends ConsumerWidget {
   const ContactSection({super.key, this.map, this.showSocialLinks = false});
 

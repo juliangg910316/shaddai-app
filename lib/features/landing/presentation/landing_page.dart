@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/brand_colors.dart';
+import '../../home/presentation/google_map_container.dart';
 import '../../services/logic/price_list_view_logic.dart';
 import '../../services/providers/price_list_provider.dart';
 import '../landing_section.dart';
@@ -164,7 +165,8 @@ class LandingPageState extends ConsumerState<LandingPage> {
     LandingSection.info => const InfoSection(),
     LandingSection.gallery => const GallerySection(),
     LandingSection.about => const AboutSection(),
-    LandingSection.contact => const ContactSection(),
+    // Con el mapa del salón, como Inicio en Android/iOS (spec 013, RF-4).
+    LandingSection.contact => ContactSection(map: ref.watch(salonMapProvider)),
     LandingSection.footer => const FooterSection(),
   };
 }

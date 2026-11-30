@@ -38,9 +38,16 @@ class UserRepository {
         .set(user.toMap(), SetOptions(merge: true));
   }
 
-  Future<void> updatePhoneNumber(String uid, String phoneNumber) async {
+  /// Completa la ficha en la captura: el WhatsApp y, si viene, el nombre,
+  /// en una sola escritura (spec 013, RF-23).
+  Future<void> completeProfile(
+    String uid, {
+    required String phone,
+    String? name,
+  }) async {
     await _firestore.collection('users').doc(uid).update({
-      'phoneNumber': phoneNumber,
+      'phoneNumber': phone,
+      'displayName': ?name,
     });
   }
 

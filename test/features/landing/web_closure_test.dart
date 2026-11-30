@@ -52,12 +52,8 @@ void main() {
 
     expect(html, contains('<title>Studio Shaddai · Nail Designer</title>'));
     expect(html, isNot(contains('<title>Shaddai</title>')));
-    expect(
-      html,
-      contains(
-        '<meta name="description" '
-        'content="Studio Shaddai · Nail Designer · Beidis Viera">',
-      ),
-    );
+    // La descripción la cambió la spec 013 (RF-5): en portugués, para los
+    // buscadores y la vista previa (test/web/web_config_test.dart).
+    expect(html, contains('<meta name="description" content="Manicure,'));
   });
 }

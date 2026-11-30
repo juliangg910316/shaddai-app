@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/auth/logic/profile_completion.dart';
+import '../../features/legal/logic/legal_links.dart';
+import '../../features/legal/presentation/legal_page_view.dart';
 import '../../features/navigation/presentation/main_scaffold.dart';
 import '../../features/home/presentation/home_view.dart';
 import '../../features/auth/presentation/login_view.dart';
@@ -75,7 +78,6 @@ final goRouterProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final currentUser = ref.read(currentUserProvider);
       final user = currentUser.value;
-      final phone = user?.phoneNumber;
 
       return resolveRedirect(
         RedirectInput(
@@ -84,7 +86,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           query: state.uri.queryParameters,
           isLoggedIn: ref.read(authStateProvider).value != null,
           isUserLoading: currentUser.isLoading,
-          needsPhone: user != null && (phone == null || phone.isEmpty),
+          needsProfile: needsProfileCompletion(user),
           isAdmin: user?.role == 'admin',
         ),
       );
@@ -137,6 +139,17 @@ List<RouteBase> _webRoutes() => [
         builder: (context, state) =>
             const WebAccountPage(child: PhoneCaptureView()),
       ),
+      // Páginas legales, públicas (spec 013, RF-13 a RF-15; plan D-4).
+      for (final page in LegalPage.values)
+        GoRoute(
+          path: page.route,
+          builder: (context, state) => WebAccountPage(
+            child: LegalPageView(
+              page: page,
+              languageQuery: state.uri.queryParameters['lang'],
+            ),
+          ),
+        ),
       GoRoute(
         path: '/booking',
         builder: (context, state) => WebAccountPage(

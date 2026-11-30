@@ -6,10 +6,12 @@ import '../../../../core/theme/app_text.dart';
 import '../../../../core/theme/brand_colors.dart';
 import '../../../../core/widgets/brand_logo.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../legal/presentation/legal_link.dart';
 import '../../landing_content.dart';
 import '../landing_layout.dart';
 
-/// Pie de la landing: marca, lema, redes sociales (RF-10) y copyright.
+/// Pie de la landing: marca, lema, redes sociales (RF-10), la política de
+/// privacidad (spec 013, RF-16) y copyright.
 class FooterSection extends ConsumerWidget {
   const FooterSection({super.key});
 
@@ -101,11 +103,20 @@ class FooterSection extends ConsumerWidget {
           Padding(
             // Abajo, sitio para el botón flotante de WhatsApp: al final de la
             // landing no tapa el copyright.
-            padding: const EdgeInsets.fromLTRB(24, 16, 24, 96),
-            child: Text(
-              LandingContent.copyright,
-              textAlign: TextAlign.center,
-              style: AppText.sans(size: 12, color: brand.onBrandSurfaceMuted),
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 96),
+            child: Column(
+              children: [
+                LegalLink(color: brand.onBrandSurface),
+                const SizedBox(height: 4),
+                Text(
+                  LandingContent.copyright,
+                  textAlign: TextAlign.center,
+                  style: AppText.sans(
+                    size: 12,
+                    color: brand.onBrandSurfaceMuted,
+                  ),
+                ),
+              ],
             ),
           ),
         ],

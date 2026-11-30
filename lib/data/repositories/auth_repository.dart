@@ -56,6 +56,44 @@ class AuthRepository {
     return await _auth.signInWithCredential(credential);
   }
 
+  /// Inicio de sesión con Apple (spec 013, RF-21, D-10): la hoja del sistema
+  /// en iOS, la página de Apple en Android y su ventana en la web, todo con
+  /// el proveedor de Firebase. Los errores, también la cancelación, se
+  /// lanzan como `FirebaseAuthException` y los traduce el controlador.
+  Future<UserCredential?> signInWithApple() {
+    final provider = AppleAuthProvider()
+      ..addScope('email')
+      ..addScope('name');
+    return kIsWeb
+        ? _auth.signInWithPopup(provider)
+        : _auth.signInWithProvider(provider);
+  }
+
+  /// Si la sesión es de Apple (spec 013, RF-25).
+  bool get signedInWithApple =>
+      _auth.currentUser?.providerData.any(
+        (info) => info.providerId == 'apple.com',
+      ) ??
+      false;
+
+  /// Vuelve a entrar con Apple antes de borrar la cuenta, para obtener el
+  /// código con el que se retira el acceso (spec 013, RF-25, D-6). Solo en
+  /// la app de iOS. Devuelve `null` sin sesión o sin código; los fallos,
+  /// también la cancelación, se lanzan como `FirebaseAuthException`.
+  Future<String?> reauthenticateWithAppleForDeletion() async {
+    final user = _auth.currentUser;
+    if (user == null) return null;
+    final credential = await user.reauthenticateWithProvider(
+      AppleAuthProvider(),
+    );
+    return credential.additionalUserInfo?.authorizationCode;
+  }
+
+  /// Retira el acceso de la app en la cuenta de Apple (spec 013, RF-25).
+  /// Firebase solo lo hace en iOS (D-6).
+  Future<void> revokeAppleToken(String authorizationCode) =>
+      _auth.revokeTokenWithAuthorizationCode(authorizationCode);
+
   Future<void> signOut() async {
     await _googleSignIn.signOut();
     await _auth.signOut();

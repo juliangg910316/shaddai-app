@@ -37,6 +37,21 @@ class FakeConfigRepository implements ConfigRepository {
   Object? fetchClosuresError;
 
   Object? saveError;
+
+  /// La versión mínima que devuelve [fetchMinBuild] (spec 013), o el error
+  /// que lanza.
+  int? minBuild;
+  Object? minBuildError;
+  int minBuildFetches = 0;
+
+  @override
+  Future<int?> fetchMinBuild() async {
+    minBuildFetches++;
+    final error = minBuildError;
+    if (error != null) throw error;
+    return minBuild;
+  }
+
   final created = <ClosureModel>[];
   final deleted = <String>[];
   final removedBlockedDates = <String>[];

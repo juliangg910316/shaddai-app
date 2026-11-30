@@ -11,6 +11,10 @@ enum AccountDeletionFailure {
 
   /// Sin conexión u otro fallo: se puede reintentar (RF-39).
   failed,
+
+  /// Cerró la nueva entrada con Apple: no se borró nada y no se avisa
+  /// (spec 013, RF-25).
+  cancelled,
 }
 
 /// Borra la cuenta con la sesión iniciada llamando a la función

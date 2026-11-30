@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Nombre de la app bajo su icono (spec 013, RF-6). -->
+    <string name="app_name">Studio Shaddai</string>
     <!-- Nombre del canal de los avisos push en los ajustes del teléfono.
          Android lo lee antes de que exista Flutter: por eso va aquí y no en
          los .arb (spec 011, plan D-12). -->

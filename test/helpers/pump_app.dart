@@ -4,10 +4,12 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shaddai/core/router/app_router.dart';
+import 'package:shaddai/core/update/app_update_provider.dart';
 import 'package:shaddai/data/repositories/agenda_functions.dart';
 import 'package:shaddai/data/repositories/preferences_repository.dart';
 import 'package:shaddai/data/repositories/price_list_repository.dart';
 import 'package:shaddai/data/repositories/push_repository.dart';
+import 'package:shaddai/features/home/presentation/google_map_container.dart';
 import 'package:shaddai/features/admin/providers/admin_push_provider.dart';
 import 'package:shaddai/features/booking/providers/agenda_functions_provider.dart';
 import 'package:shaddai/features/preferences/providers/preferences_provider.dart';
@@ -29,7 +31,8 @@ import 'fake_push.dart';
 /// [FakePushRepository] con el permiso concedido (spec 011, plan D-11). Las
 /// escrituras en la agenda van por [agendaFunctions] o, si no se pasa, por
 /// una [FakeAgendaFunctions.linked], que guarda en los repositorios falsos
-/// de [overrides] (spec 012).
+/// de [overrides] (spec 012). La versión mínima la da [fetchMinBuild] o, si
+/// no se pasa, no hay ninguna (spec 013).
 Future<void> pumpApp(
   WidgetTester tester, {
   Map<String, Object> stored = const {},
@@ -39,6 +42,7 @@ Future<void> pumpApp(
   PriceListRepository? priceListRepository,
   PushRepository? pushRepository,
   AgendaFunctions? agendaFunctions,
+  Future<int?> Function()? fetchMinBuild,
 }) async {
   SharedPreferences.setMockInitialValues(stored);
   final store = await SharedPreferences.getInstance();
@@ -66,12 +70,19 @@ Future<void> pumpApp(
         agendaFunctions == null
             ? agendaFunctionsProvider.overrideWith(FakeAgendaFunctions.linked)
             : agendaFunctionsProvider.overrideWithValue(agendaFunctions),
+        // El mapa de Google no se pinta en los tests (spec 013, RF-4).
+        salonMapProvider.overrideWithValue(
+          const SizedBox(key: Key('salon-map'), height: 220),
+        ),
+        minBuildFetcherProvider.overrideWithValue(fetchMinBuild ?? _noMinBuild),
         ...overrides,
       ],
       child: const MyApp(),
     ),
   );
 }
+
+Future<int?> _noMinBuild() async => null;
 
 /// Contenedor de providers de la app montada con [pumpApp].
 ProviderContainer appContainer(WidgetTester tester) =>

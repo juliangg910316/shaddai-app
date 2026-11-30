@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../firestore_dates.dart';
 import '../models/calendar_settings_model.dart';
 import '../models/closure_model.dart';
+import '../../core/update/update_logic.dart';
 
 /// El calendario del salón (`settings/calendar`) y sus cierres (`closures`,
 /// spec 008, plan § 2, D-9).
@@ -20,8 +21,24 @@ class ConfigRepository {
   DocumentReference<Map<String, dynamic>> get _calendar =>
       _firestore.collection('settings').doc('calendar');
 
+  /// Datos de la app publicada: la versión mínima (spec 013, plan § 5).
+  DocumentReference<Map<String, dynamic>> get _app =>
+      _firestore.collection('settings').doc('app');
+
   CollectionReference<Map<String, dynamic>> get _closures =>
       _firestore.collection('closures');
+
+  /// La versión mínima de la app (spec 013, RF-9, D-1). `null` si no hay
+  /// documento ni campo válido, o si no se puede leer (RF-10). Sin conexión,
+  /// Firestore responde con la caché si la tiene.
+  Future<int?> fetchMinBuild() async {
+    try {
+      final doc = await _app.get().timeout(const Duration(seconds: 10));
+      return parseMinBuild(doc.data()?['minBuild']);
+    } catch (_) {
+      return null;
+    }
+  }
 
   Stream<CalendarSettingsModel> getCalendarSettings() {
     return _calendar.snapshots().map((doc) {

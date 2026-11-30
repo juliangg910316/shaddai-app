@@ -53,4 +53,29 @@ void main() {
       expect(deletionWordMatches('ELIMINAR', 'EXCLUIR'), isFalse);
     });
   });
+
+  group('appleAccessOnDeletion (spec 013, RF-25)', () {
+    test('cuenta de Apple en la app de iOS: retirar el acceso', () {
+      expect(
+        appleAccessOnDeletion(appleAccount: true, iosApp: true),
+        AppleAccessOnDeletion.revoke,
+      );
+    });
+
+    test('cuenta de Apple en Android o la web: explicar appleid.apple.com', () {
+      expect(
+        appleAccessOnDeletion(appleAccount: true, iosApp: false),
+        AppleAccessOnDeletion.explain,
+      );
+    });
+
+    test('cuenta de Google: nada, como en la spec 009', () {
+      for (final iosApp in [true, false]) {
+        expect(
+          appleAccessOnDeletion(appleAccount: false, iosApp: iosApp),
+          AppleAccessOnDeletion.none,
+        );
+      }
+    });
+  });
 }

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/preferences/preferences_logic.dart';
@@ -11,6 +12,7 @@ import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/brand_colors.dart';
 import 'core/theme/system_bars.dart';
+import 'core/update/app_update_gate.dart';
 import 'data/firestore_cache.dart';
 import 'data/repositories/preferences_repository.dart';
 import 'data/repositories/push_repository.dart';
@@ -22,6 +24,11 @@ import 'l10n/app_localizations.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // En la web, direcciones sin # (dshaddai.com/booking): se comparten y las
+  // ven los buscadores. El .htaccess de Hostinger sirve index.html al
+  // recargarlas (spec 013, RF-2, plan D-3). En Android/iOS no hace nada.
+  usePathUrlStrategy();
 
   try {
     await Firebase.initializeApp(
@@ -106,11 +113,14 @@ class MyApp extends ConsumerWidget {
       ],
 
       // Barras del sistema legibles sobre el fondo del tema (RF-23). Las
-      // pantallas con cabecera propia (admin) las sobrescriben. Debajo, los
-      // avisos push de la admin en Android/iOS (spec 011, plan § 6).
+      // pantallas con cabecera propia (admin) las sobrescriben. Debajo, la
+      // pantalla de actualizar, que tapa toda la app en Android/iOS (spec
+      // 013, plan D-9), y los avisos push de la admin (spec 011, plan § 6).
       builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
         value: systemBarsStyleFor(context.brand.background),
-        child: AdminPushGate(child: child ?? const SizedBox.shrink()),
+        child: AppUpdateGate(
+          child: AdminPushGate(child: child ?? const SizedBox.shrink()),
+        ),
       ),
 
       // Routing. El router no depende del tema ni del idioma: al cambiarlos se

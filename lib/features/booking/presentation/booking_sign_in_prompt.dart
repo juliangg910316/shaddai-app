@@ -4,7 +4,7 @@ import '../../../core/theme/app_text.dart';
 import '../../../core/theme/brand_colors.dart';
 import '../../../core/widgets/brand_logo.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../auth/presentation/widgets/google_sign_in_controls.dart';
+import '../../auth/presentation/widgets/sign_in_controls.dart';
 
 /// Aviso de la pestaña Reservas sin sesión: explica por qué hace falta iniciar
 /// sesión y ofrece el botón de Google, sin salir de las pestañas (spec 003,
@@ -47,7 +47,7 @@ class BookingSignInPrompt extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 36),
-                  const GoogleSignInControls(),
+                  const SignInControls(),
                 ],
               ),
             ),

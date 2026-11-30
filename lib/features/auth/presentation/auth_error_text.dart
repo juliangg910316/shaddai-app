@@ -7,6 +7,7 @@ String? authErrorMessage(Object? error, AppLocalizations l10n) {
   return switch (error) {
     null || AuthFailure.cancelled => null,
     AuthFailure.blocked => l10n.authBlockedError,
+    AuthFailure.useGoogle => l10n.authUseGoogleAccount,
     _ => l10n.authGenericError,
   };
 }

@@ -7,6 +7,7 @@ import '../../../core/theme/app_text.dart';
 import '../../../core/theme/brand_colors.dart';
 import '../../../data/repositories/account_repository.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../auth/providers/auth_provider.dart';
 import '../../booking/presentation/booking_notices.dart';
 import '../logic/account_deletion.dart';
 import '../providers/account_deletion_provider.dart';
@@ -78,9 +79,17 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
     final word = l10n.deleteAccountWord;
     final blocked = _failure == AccountDeletionFailure.blocked;
     final matches = deletionWordMatches(_word.text, word);
+    // Cuenta de Apple fuera de la app de iOS: el acceso se quita a mano
+    // (spec 013, RF-25).
+    final explainApple =
+        appleAccessOnDeletion(
+          appleAccount: ref.read(authRepositoryProvider).signedInWithApple,
+          iosApp: isIosApp(isWeb: ref.read(isWebProvider)),
+        ) ==
+        AppleAccessOnDeletion.explain;
 
     final problem = switch (_failure) {
-      null => null,
+      null || AccountDeletionFailure.cancelled => null,
       AccountDeletionFailure.blocked => l10n.deleteAccountBlocked,
       AccountDeletionFailure.notAllowed ||
       AccountDeletionFailure.failed => l10n.deleteAccountFailed,
@@ -95,9 +104,13 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (!_confirming)
-                Text(l10n.deleteAccountExplain, style: body)
-              else ...[
+              if (!_confirming) ...[
+                Text(l10n.deleteAccountExplain, style: body),
+                if (explainApple) ...[
+                  const SizedBox(height: 12),
+                  Text(l10n.deleteAccountAppleNote, style: body),
+                ],
+              ] else ...[
                 Text(l10n.deleteAccountTypeWord(word), style: body),
                 const SizedBox(height: 12),
                 TextField(
