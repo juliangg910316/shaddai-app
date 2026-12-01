@@ -9,7 +9,7 @@
 	<key>CFBundleDisplayName</key>
 	<string>Studio Shaddai</string>
 	<key>GMSApiKey</key>
-	<string>AIzaSyArQbQd97hLs3AjB4J0Y_sCTAhKI6II-zI</string>
+	<string>AIzaSyDyBxFxJ5901gmWsKM8szLR3z4iHqp8nm0</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

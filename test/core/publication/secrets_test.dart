@@ -37,4 +37,19 @@ void main() {
         .toList();
     expect(tracked, isEmpty);
   });
+
+  // Las claves de Maps son del proyecto de la app (shaddai-68df1), una por
+  // plataforma y restringidas. La de las primeras pruebas era de un proyecto
+  // ajeno y quedó publicada: no debe volver (solo se guarda su comienzo).
+  test('las apps no usan la clave de Maps antigua', () async {
+    final result = await Process.run('git', [
+      'grep',
+      '-l',
+      'AIzaSyArQ',
+      '--',
+      '.',
+      ':!test',
+    ]);
+    expect(result.stdout, isEmpty);
+  });
 }
