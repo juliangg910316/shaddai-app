@@ -99,6 +99,7 @@ BookingContext context({
   DateTime? nowSalon,
   EditOriginal? original,
   int? windowDays,
+  Map<BookableRef, BilingualText> names = const {},
 }) => BookingContext(
   catalog: catalogKnown ? bookableCatalog(list ?? priceList()) : null,
   settings: scheduleKnown ? (calendar ?? settings()) : null,
@@ -106,6 +107,7 @@ BookingContext context({
   nowSalon: nowSalon ?? now,
   original: original,
   windowDays: windowDays ?? bookingWindowDays,
+  knownNames: names,
 );
 
 BusyRange busy(DateTime start, DateTime end) => (start: start, end: end);
@@ -126,14 +128,16 @@ void main() {
       final selection = BookingSelection(
         day: tuesday,
         start: at(10, 9),
-        item: s1,
-        addonIds: const {'a1'},
+        items: [
+          SelectedItem(s1, const {'a1'}),
+        ],
       );
       final next = selectDay(selection, dayOf(11));
       expect(next.day, dayOf(11));
       expect(next.start, isNull);
-      expect(next.item, s1);
-      expect(next.addonIds, {'a1'});
+      expect(next.items, [
+        const SelectedItem(s1, {'a1'}),
+      ]);
     });
 
     test('guarda solo el día, sin la hora', () {
@@ -156,7 +160,7 @@ void main() {
     test('con un servicio que cabe, la elige', () {
       final ctx = context();
       final result = selectSlot(
-        BookingSelection(day: tuesday, item: s1),
+        BookingSelection(day: tuesday, items: [SelectedItem(s1)]),
         ctx,
         slotAt(ctx, at(10, 11)), // 60 min hasta el cierre
       );
@@ -171,22 +175,31 @@ void main() {
         BookingSelection(
           day: tuesday,
           start: at(10, 11),
-          item: s1,
-          addonIds: const {'a1'},
+          items: [
+            SelectedItem(s1, const {'a1'}),
+          ],
         ),
         ctx,
         slotAt(ctx, at(10, 11)),
       );
       expect(
         result.selection,
-        BookingSelection(day: tuesday, item: s1, addonIds: const {'a1'}),
+        BookingSelection(
+          day: tuesday,
+          items: [
+            SelectedItem(s1, const {'a1'}),
+          ],
+        ),
       );
       expect(result.notices, isEmpty);
     });
 
     test('con un servicio que no cabe, la rechaza y avisa', () {
       final ctx = context();
-      final selection = BookingSelection(day: tuesday, item: s2);
+      final selection = BookingSelection(
+        day: tuesday,
+        items: [SelectedItem(s2)],
+      );
       final result = selectSlot(selection, ctx, slotAt(ctx, at(10, 11)));
       expect(result.selection, selection);
       expect(result.notices, [
@@ -195,106 +208,188 @@ void main() {
     });
   });
 
-  group('selectItem (RF-13, RF-20)', () {
-    test('sin hora elegida, elige cualquier servicio (RF-14)', () {
-      final result = selectItem(BookingSelection(day: tuesday), context(), s2);
-      expect(result.selection.item, s2);
-      expect(result.notices, isEmpty);
-    });
-
-    test('rechaza un servicio que no cabe en la hora, con su duración', () {
-      final selection = BookingSelection(
-        day: tuesday,
-        start: at(10, 11),
-        item: s1,
-        addonIds: const {'a1'},
-      );
-      final result = selectItem(selection, context(), s2);
-      expect(result.selection, selection);
-      expect(result.notices, [
-        const BookingNotice(BookingNoticeKind.needsLongerSlot, minutes: 120),
+  group('toggleItem (spec 014, RF-1 a RF-3, RF-6)', () {
+    test('sin hora elegida, añade cualquier servicio o combo al final, sin '
+        'adicionales', () {
+      final ctx = context();
+      final one = toggleItem(BookingSelection(day: tuesday), ctx, s2);
+      expect(one.selection.items, [const SelectedItem(s2)]);
+      expect(one.notices, isEmpty);
+      final two = toggleItem(one.selection, ctx, c1);
+      expect(two.selection.items, [
+        const SelectedItem(s2),
+        const SelectedItem(c1),
       ]);
     });
 
-    test('al cambiar de servicio desmarca los adicionales', () {
-      final result = selectItem(
-        BookingSelection(day: tuesday, item: s1, addonIds: const {'a1'}),
-        context(),
-        c1,
-      );
-      expect(result.selection.item, c1);
-      expect(result.selection.addonIds, isEmpty);
-    });
-
-    test('tocar el servicio elegido lo quita con sus adicionales y conserva '
-        'el día y la hora (RF-59)', () {
-      final result = selectItem(
+    test('quita el elemento tocado con sus adicionales y conserva los demás, '
+        'el día y la hora (RF-3)', () {
+      final result = toggleItem(
         BookingSelection(
           day: tuesday,
-          start: at(10, 11),
-          item: s1,
-          addonIds: const {'a1'},
+          start: at(10, 8),
+          items: const [
+            SelectedItem(s1, {'a1'}),
+            SelectedItem(c1),
+          ],
         ),
         context(),
         s1,
       );
       expect(
         result.selection,
-        BookingSelection(day: tuesday, start: at(10, 11)),
+        BookingSelection(
+          day: tuesday,
+          start: at(10, 8),
+          items: const [SelectedItem(c1)],
+        ),
       );
       expect(result.notices, isEmpty);
     });
-  });
 
-  group('toggleAddon (RF-18)', () {
-    test('marca y desmarca un adicional de la categoría', () {
-      final ctx = context();
-      final selection = BookingSelection(day: tuesday, item: s1);
-      final marked = toggleAddon(selection, ctx, 'a1');
-      expect(marked.addonIds, {'a1'});
-      expect(toggleAddon(marked, ctx, 'a1').addonIds, isEmpty);
-    });
-
-    test('no marca un adicional que no está disponible', () {
-      final ctx = context(list: priceList(a2Visible: false));
-      expect(
-        toggleAddon(BookingSelection(item: s1), ctx, 'a2').addonIds,
-        isEmpty,
-      );
-      expect(
-        toggleAddon(BookingSelection(item: c1), ctx, 'a1').addonIds,
-        isEmpty,
-      );
-    });
-  });
-
-  group('requestItem (RF-40)', () {
-    test('sustituye el servicio, desmarca los adicionales y conserva la '
-        'fecha y la hora si cabe', () {
-      final result = requestItem(
+    test('añade uno que cabe con lo elegido en la hora elegida', () {
+      // A las 8:00 quedan 240 min: s1 (45) + c1 (90) = 135.
+      final result = toggleItem(
         BookingSelection(
           day: tuesday,
-          start: at(10, 9),
-          item: s1,
-          addonIds: const {'a1'},
+          start: at(10, 8),
+          items: const [SelectedItem(s1)],
         ),
         context(),
         c1,
       );
-      expect(result.selection.day, tuesday);
-      expect(result.selection.start, at(10, 9));
-      expect(result.selection.item, c1);
-      expect(result.selection.addonIds, isEmpty);
+      expect(result.selection.items, [
+        const SelectedItem(s1),
+        const SelectedItem(c1),
+      ]);
       expect(result.notices, isEmpty);
     });
 
-    test('quita la hora si el servicio no cabe, y avisa (D-10)', () {
-      final result = requestItem(
-        BookingSelection(day: tuesday, start: at(10, 11)),
-        context(),
-        s2,
+    test('no añade uno con el que la duración total ya no cabe, y avisa con '
+        'la duración total (RF-6)', () {
+      // A las 10:00 quedan 120 min: s1 (45) + c1 (90) = 135.
+      final selection = BookingSelection(
+        day: tuesday,
+        start: at(10, 10),
+        items: const [
+          SelectedItem(s1, {'a1'}),
+        ],
       );
-      expect(result.selection.item, s2);
+      final result = toggleItem(selection, context(), c1);
+      expect(result.selection, selection);
+      expect(result.notices, [
+        const BookingNotice(BookingNoticeKind.needsLongerSlot, minutes: 135),
+      ]);
+    });
+
+    test('durationOfSelection suma servicios y combos; los adicionales no '
+        'suman minutos (D-6)', () {
+      final ctx = context();
+      expect(
+        ctx.durationOfSelection(const [
+          SelectedItem(s1, {'a1', 'a2'}),
+        ]),
+        45,
+      );
+      expect(
+        ctx.durationOfSelection(const [
+          SelectedItem(s1, {'a1'}),
+          SelectedItem(c1),
+        ]),
+        135,
+      );
+      expect(
+        context(catalogKnown: false)
+            .durationOfSelection(const [SelectedItem(s1)]),
+        isNull,
+      );
+      expect(ctx.durationOfSelection(const []), isNull);
+    });
+  });
+
+  group('toggleAddon por elemento (spec 014, RF-2)', () {
+    test('marca y desmarca un adicional del servicio indicado, sin tocar los '
+        'demás elementos', () {
+      final ctx = context();
+      final selection = BookingSelection(
+        day: tuesday,
+        items: const [SelectedItem(c1), SelectedItem(s1)],
+      );
+      final marked = toggleAddon(selection, ctx, s1, 'a1');
+      expect(marked.items, [
+        const SelectedItem(c1),
+        const SelectedItem(s1, {'a1'}),
+      ]);
+      expect(toggleAddon(marked, ctx, s1, 'a1').items, selection.items);
+    });
+
+    test('no marca un adicional que no está disponible, ni en un combo, ni '
+        'en un elemento que no está elegido', () {
+      final ctx = context(list: priceList(a2Visible: false));
+      final selection = BookingSelection(
+        items: const [SelectedItem(s1), SelectedItem(c1)],
+      );
+      expect(toggleAddon(selection, ctx, s1, 'a2'), selection);
+      expect(toggleAddon(selection, ctx, c1, 'a1'), selection);
+      expect(toggleAddon(selection, ctx, s2, 'a1'), selection);
+    });
+  });
+
+  group('requestItem (spec 014, D-5; spec 005, RF-40)', () {
+    test('añade el servicio al final, conserva lo elegido, la fecha y la '
+        'hora si cabe', () {
+      final result = requestItem(
+        BookingSelection(
+          day: tuesday,
+          start: at(10, 8),
+          items: const [
+            SelectedItem(s1, {'a1'}),
+          ],
+        ),
+        context(),
+        c1,
+      );
+      expect(
+        result.selection,
+        BookingSelection(
+          day: tuesday,
+          start: at(10, 8),
+          items: const [
+            SelectedItem(s1, {'a1'}),
+            SelectedItem(c1),
+          ],
+        ),
+      );
+      expect(result.notices, isEmpty);
+    });
+
+    test('si ya estaba elegido, no cambia nada', () {
+      final selection = BookingSelection(
+        day: tuesday,
+        start: at(10, 9),
+        items: const [
+          SelectedItem(s1, {'a1'}),
+        ],
+      );
+      final result = requestItem(selection, context(), s1);
+      expect(result.selection, selection);
+      expect(result.notices, isEmpty);
+    });
+
+    test('quita la hora si la duración total no cabe, y avisa (D-10)', () {
+      final result = requestItem(
+        BookingSelection(
+          day: tuesday,
+          start: at(10, 10),
+          items: const [SelectedItem(s1)],
+        ),
+        context(),
+        c1,
+      );
+      expect(result.selection.items, [
+        const SelectedItem(s1),
+        const SelectedItem(c1),
+      ]);
       expect(result.selection.start, isNull);
       expect(result.notices, [
         const BookingNotice(BookingNoticeKind.slotNoLongerFits),
@@ -307,8 +402,94 @@ void main() {
         context(catalogKnown: false),
         s2,
       );
-      expect(result.selection.item, s2);
+      expect(result.selection.items, [const SelectedItem(s2)]);
       expect(result.selection.start, at(10, 11));
+      expect(result.notices, isEmpty);
+    });
+  });
+
+  group('selectSlot con varios servicios (spec 014, RF-5)', () {
+    test('rechaza una hora en la que no cabe la duración total', () {
+      final ctx = context();
+      // A las 10:00 quedan 120 min: s1 (45) + c1 (90) = 135.
+      final selection = BookingSelection(
+        day: tuesday,
+        items: const [SelectedItem(s1), SelectedItem(c1)],
+      );
+      final result = selectSlot(selection, ctx, slotAt(ctx, at(10, 10)));
+      expect(result.selection, selection);
+      expect(result.notices, [
+        const BookingNotice(BookingNoticeKind.slotTooShortFor, minutes: 135),
+      ]);
+      expect(
+        selectSlot(selection, ctx, slotAt(ctx, at(10, 9))).selection.start,
+        at(10, 9),
+      );
+    });
+  });
+
+  group('reconcile con varios servicios (spec 014, RF-7, RF-8)', () {
+    test('quita el elemento que ya no está disponible con sus adicionales, '
+        'avisa con su nombre y conserva los demás', () {
+      final result = reconcile(
+        BookingSelection(
+          day: tuesday,
+          start: at(10, 8),
+          items: const [
+            SelectedItem(s1, {'a1'}),
+            SelectedItem(c1),
+          ],
+        ),
+        context(list: priceList(s1Visible: false), names: {s1: text('s1')}),
+      );
+      expect(
+        result.selection,
+        BookingSelection(
+          day: tuesday,
+          start: at(10, 8),
+          items: const [SelectedItem(c1)],
+        ),
+      );
+      expect(result.notices, [
+        BookingNotice(BookingNoticeKind.itemUnavailable, name: text('s1')),
+      ]);
+    });
+
+    test('quita la hora si la duración total ya no cabe (RF-8)', () {
+      // s1 pasa a 60 min: a las 10:00 quedan 120 y s1 + c1 = 150.
+      final result = reconcile(
+        BookingSelection(
+          day: tuesday,
+          start: at(10, 10),
+          items: const [SelectedItem(s1), SelectedItem(c1)],
+        ),
+        context(list: priceList(s1Duration: 60)),
+      );
+      expect(result.selection.start, isNull);
+      expect(result.selection.items, [
+        const SelectedItem(s1),
+        const SelectedItem(c1),
+      ]);
+      expect(result.notices, [
+        const BookingNotice(BookingNoticeKind.slotNoLongerFits),
+      ]);
+    });
+
+    test('quita los adicionales no disponibles de cada servicio', () {
+      final result = reconcile(
+        BookingSelection(
+          day: tuesday,
+          items: const [
+            SelectedItem(s1, {'a1', 'a2'}),
+            SelectedItem(c1),
+          ],
+        ),
+        context(list: priceList(a2Visible: false)),
+      );
+      expect(result.selection.items, [
+        const SelectedItem(s1, {'a1'}),
+        const SelectedItem(c1),
+      ]);
       expect(result.notices, isEmpty);
     });
   });
@@ -328,15 +509,17 @@ void main() {
             selection: BookingSelection(
               day: tuesday,
               start: at(10, 9),
-              item: s1,
-              addonIds: const {'a1'},
+              items: [
+                SelectedItem(s1, const {'a1'}),
+              ],
             ),
             ctx: context(),
             expected: BookingSelection(
               day: tuesday,
               start: at(10, 9),
-              item: s1,
-              addonIds: const {'a1'},
+              items: [
+                SelectedItem(s1, const {'a1'}),
+              ],
             ),
             notices: const [],
           ),
@@ -368,44 +551,48 @@ void main() {
             selection: BookingSelection(
               day: tuesday,
               start: at(10, 9),
-              item: s1,
+              items: [SelectedItem(s1)],
             ),
             ctx: context(busy: [busy(at(10, 9, 30), at(10, 10))]),
-            expected: BookingSelection(day: tuesday, item: s1),
+            expected: BookingSelection(day: tuesday, items: [SelectedItem(s1)]),
             notices: const [BookingNotice(BookingNoticeKind.slotNoLongerFits)],
           ),
           'el servicio pasa a durar más y ya no cabe (RF-16)': (
             selection: BookingSelection(
               day: tuesday,
               start: at(10, 11),
-              item: s1,
+              items: [SelectedItem(s1)],
             ),
             ctx: context(list: priceList(s1Duration: 90)),
-            expected: BookingSelection(day: tuesday, item: s1),
+            expected: BookingSelection(day: tuesday, items: [SelectedItem(s1)]),
             notices: const [BookingNotice(BookingNoticeKind.slotNoLongerFits)],
           ),
           'un servicio que se oculta se quita con sus adicionales (RF-17)': (
             selection: BookingSelection(
               day: tuesday,
               start: at(10, 9),
-              item: s1,
-              addonIds: const {'a1'},
+              items: [
+                SelectedItem(s1, const {'a1'}),
+              ],
             ),
             ctx: context(list: priceList(s1Visible: false)),
             expected: BookingSelection(day: tuesday, start: at(10, 9)),
+            // Sin su nombre conocido, el aviso no lo cita.
             notices: const [BookingNotice(BookingNoticeKind.itemUnavailable)],
           ),
           'un adicional que se oculta se desmarca sin avisar (RF-21)': (
             selection: BookingSelection(
               day: tuesday,
-              item: s1,
-              addonIds: const {'a1', 'a2'},
+              items: [
+                SelectedItem(s1, const {'a1', 'a2'}),
+              ],
             ),
             ctx: context(list: priceList(a2Visible: false)),
             expected: BookingSelection(
               day: tuesday,
-              item: s1,
-              addonIds: const {'a1'},
+              items: [
+                SelectedItem(s1, const {'a1'}),
+              ],
             ),
             notices: const [],
           ),
@@ -413,31 +600,39 @@ void main() {
             selection: BookingSelection(
               day: dayOf(12),
               start: at(12, 9),
-              item: s1,
+              items: [SelectedItem(s1)],
             ),
             ctx: context(calendar: settings(blockedDates: ['2026-11-12'])),
-            expected: BookingSelection(day: tuesday, item: s1),
+            expected: BookingSelection(day: tuesday, items: [SelectedItem(s1)]),
             notices: const [BookingNotice(BookingNoticeKind.dateMoved)],
           ),
           'a medianoche, ayer queda fuera de la ventana': (
-            selection: BookingSelection(day: dayOf(10), item: s1),
+            selection: BookingSelection(
+              day: dayOf(10),
+              items: [SelectedItem(s1)],
+            ),
             ctx: context(nowSalon: at(11, 0, 1)),
-            expected: BookingSelection(day: dayOf(11), item: s1),
+            expected: BookingSelection(
+              day: dayOf(11),
+              items: [SelectedItem(s1)],
+            ),
             notices: const [BookingNotice(BookingNoticeKind.dateMoved)],
           ),
           'con la lista de precios cargando, no toca lo reservado': (
             selection: BookingSelection(
               day: tuesday,
               start: at(10, 11),
-              item: s2,
-              addonIds: const {'x'},
+              items: [
+                SelectedItem(s2, const {'x'}),
+              ],
             ),
             ctx: context(catalogKnown: false),
             expected: BookingSelection(
               day: tuesday,
               start: at(10, 11),
-              item: s2,
-              addonIds: const {'x'},
+              items: [
+                SelectedItem(s2, const {'x'}),
+              ],
             ),
             notices: const [],
           ),
@@ -445,13 +640,13 @@ void main() {
             selection: BookingSelection(
               day: dayOf(12),
               start: at(12, 9),
-              item: s1,
+              items: [SelectedItem(s1)],
             ),
             ctx: context(scheduleKnown: false),
             expected: BookingSelection(
               day: dayOf(12),
               start: at(12, 9),
-              item: s1,
+              items: [SelectedItem(s1)],
             ),
             notices: const [],
           ),
@@ -495,7 +690,11 @@ void main() {
     test('con todo elegido no falta nada', () {
       expect(
         missingParts(
-          BookingSelection(day: tuesday, start: at(10, 9), item: s1),
+          BookingSelection(
+            day: tuesday,
+            start: at(10, 9),
+            items: [SelectedItem(s1)],
+          ),
         ),
         isEmpty,
       );
@@ -541,7 +740,11 @@ void main() {
   });
 
   group('missingParts de la admin (spec 007, RF-9, RF-17)', () {
-    final complete = BookingSelection(day: tuesday, start: at(10, 9), item: s1);
+    final complete = BookingSelection(
+      day: tuesday,
+      start: at(10, 9),
+      items: [SelectedItem(s1)],
+    );
     const ana = AccountRecipient(
       uid: 'u1',
       name: 'Ana',
@@ -586,10 +789,50 @@ void main() {
     });
   });
 
+  test('BookingSelection con varios: el orden cuenta (spec 014)', () {
+    expect(
+      BookingSelection(items: const [SelectedItem(s1), SelectedItem(c1)]),
+      BookingSelection(items: const [SelectedItem(s1), SelectedItem(c1)]),
+    );
+    expect(
+      BookingSelection(items: const [SelectedItem(s1), SelectedItem(c1)]),
+      isNot(
+        BookingSelection(items: const [SelectedItem(c1), SelectedItem(s1)]),
+      ),
+    );
+  });
+
+  test('missingParts: con varios elementos no falta el servicio; con la '
+      'lista vacía, sí (spec 014)', () {
+    expect(
+      missingParts(
+        BookingSelection(
+          day: tuesday,
+          start: at(10, 9),
+          items: const [SelectedItem(s1), SelectedItem(c1)],
+        ),
+      ),
+      isEmpty,
+    );
+    expect(missingParts(BookingSelection(day: tuesday, start: at(10, 9))), {
+      BookingPart.item,
+    });
+  });
+
   test('BookingSelection se compara por valor', () {
     expect(
-      BookingSelection(day: tuesday, item: s1, addonIds: const {'a1'}),
-      BookingSelection(day: tuesday, item: s1, addonIds: const {'a1'}),
+      BookingSelection(
+        day: tuesday,
+        items: [
+          SelectedItem(s1, const {'a1'}),
+        ],
+      ),
+      BookingSelection(
+        day: tuesday,
+        items: [
+          SelectedItem(s1, const {'a1'}),
+        ],
+      ),
     );
     expect(
       BookingSelection(day: tuesday),
@@ -635,8 +878,9 @@ void main() {
           BookingSelection(
             day: tuesday,
             start: at(10, 9),
-            item: s1,
-            addonIds: const {'a1'},
+            items: [
+              SelectedItem(s1, const {'a1'}),
+            ],
           ),
         );
         expect(update.notices, isEmpty);
@@ -648,11 +892,11 @@ void main() {
           o,
           context(list: priceList(s1Visible: false), original: o),
         );
-        expect(update.selection.item, isNull);
-        expect(update.selection.addonIds, isEmpty);
+        expect(update.selection.items, isEmpty);
         expect(update.selection.start, at(10, 9));
+        // El nombre sale de la copia del turno.
         expect(update.notices, [
-          const BookingNotice(BookingNoticeKind.itemUnavailable),
+          BookingNotice(BookingNoticeKind.itemUnavailable, name: text('s1')),
         ]);
       });
 
@@ -662,7 +906,9 @@ void main() {
           o,
           context(list: priceList(a2Visible: false), original: o),
         );
-        expect(update.selection.addonIds, {'a1'});
+        expect(update.selection.items, [
+          const SelectedItem(s1, {'a1'}),
+        ]);
         expect(update.notices, [
           const BookingNotice(BookingNoticeKind.editAddonsUnavailable),
         ]);
@@ -675,17 +921,54 @@ void main() {
           o,
           context(catalogKnown: false, original: o),
         );
-        expect(loading.selection.addonIds, {'a1', 'a2'});
+        expect(loading.selection.items, [
+          const SelectedItem(s1, {'a1', 'a2'}),
+        ]);
         expect(loading.notices, isEmpty);
 
         final arrived = reconcile(
           loading.selection,
           context(list: priceList(a2Visible: false), original: o),
         );
-        expect(arrived.selection.addonIds, {'a1'});
+        expect(arrived.selection.items, [
+          const SelectedItem(s1, {'a1'}),
+        ]);
         expect(arrived.notices, [
           const BookingNotice(BookingNoticeKind.editAddonsUnavailable),
         ]);
+      });
+
+      test('con varios servicios: todos, en su orden y con sus adicionales '
+          '(spec 014)', () {
+        final o = EditOriginal(
+          id: 't1',
+          start: at(10, 9),
+          end: at(10, 11, 15),
+          status: 'confirmed',
+          bookedItems: [
+            BookedServiceModel(
+              kind: BookedKind.combo,
+              id: 'c1',
+              name: text('c1'),
+              priceCents: 7000,
+              durationMinutes: 90,
+            ),
+            BookedServiceModel(
+              kind: BookedKind.service,
+              id: 's1',
+              name: text('s1'),
+              priceCents: 3000,
+              durationMinutes: 45,
+              addons: [bookedAddon('a2')],
+            ),
+          ],
+        );
+        final update = selectionOf(o, context(original: o));
+        expect(update.selection.items, [
+          const SelectedItem(c1),
+          const SelectedItem(s1, {'a2'}),
+        ]);
+        expect(update.notices, isEmpty);
       });
 
       test('el día original cerrado (lunes) y su hora se conservan (RF-5)', () {
@@ -703,7 +986,7 @@ void main() {
         final selection = BookingSelection(
           day: dayOf(16),
           start: at(16, 9),
-          item: s1,
+          items: [SelectedItem(s1)],
         );
         final update = reconcile(selection, context(original: o));
         expect(update.selection, selection);
@@ -715,7 +998,7 @@ void main() {
         final selection = BookingSelection(
           day: tuesday,
           start: at(10, 9, 15),
-          item: s1,
+          items: [SelectedItem(s1)],
         );
         expect(reconcile(selection, context(original: o)).selection, selection);
       });
@@ -732,7 +1015,7 @@ void main() {
       test('otro día cerrado: se aplican las reglas de la 005', () {
         final o = original();
         final update = reconcile(
-          BookingSelection(day: dayOf(15), item: s1),
+          BookingSelection(day: dayOf(15), items: [SelectedItem(s1)]),
           context(original: o),
         );
         expect(update.selection.day, isNot(dayOf(15)));
@@ -748,12 +1031,13 @@ void main() {
           BookingSelection(
             day: tuesday,
             start: at(10, 9),
-            item: s1,
-            addonIds: const {'a2'},
+            items: [
+              SelectedItem(s1, const {'a2'}),
+            ],
           ),
           context(list: priceList(a2Visible: false), original: o),
         );
-        expect(update.selection.addonIds, isEmpty);
+        expect(update.selection.items, [const SelectedItem(s1)]);
         expect(update.notices, isEmpty);
       });
     });
@@ -782,8 +1066,9 @@ void main() {
       final editing = BookingSelection(
         day: tuesday,
         start: at(10, 9),
-        item: s1,
-        addonIds: const {'a1'},
+        items: [
+          SelectedItem(s1, const {'a1'}),
+        ],
       );
 
       BookingUpdate? request(
@@ -804,62 +1089,74 @@ void main() {
         ref,
       );
 
-      test('más corto: lo cambia, desmarca los adicionales y avisa con el '
-          'antes y el después', () {
+      test('añade el servicio (D-5) y avisa con el antes y el después', () {
         final update = request(short)!;
         expect(
           update.selection,
-          BookingSelection(day: tuesday, start: at(10, 9), item: short),
+          BookingSelection(
+            day: tuesday,
+            start: at(10, 9),
+            items: const [
+              SelectedItem(s1, {'a1'}),
+              SelectedItem(short),
+            ],
+          ),
         );
         final notice = update.notices.single;
         expect(notice.kind, BookingNoticeKind.editItemChanged);
-        expect(notice.before!.name.es, 's1');
+        expect(notice.before!.items.single.name.es, 's1');
         expect(notice.before!.end, at(10, 9, 45));
         expect(notice.before!.totalCents, 4000);
-        expect(notice.after!.name.es, 'short');
-        expect(notice.after!.end, at(10, 9, 30));
-        expect(notice.after!.durationMinutes, 30);
-        expect(notice.after!.totalCents, 3000);
+        expect(
+          [for (final item in notice.after!.items) item.name.es],
+          ['s1', 'short'],
+        );
+        expect(notice.after!.end, at(10, 10, 15));
+        expect(notice.after!.durationMinutes, 75);
+        expect(notice.after!.totalCents, 7000);
       });
 
-      test('igual de largo: lo cambia', () {
-        expect(request(same)!.selection.item, same);
+      test('con el tiempo de después libre, añade uno largo', () {
+        expect(request(long)!.selection.items.last, const SelectedItem(long));
+        expect(request(same)!.selection.items.last, const SelectedItem(same));
       });
 
-      test('más largo con el tiempo de después libre: lo cambia', () {
-        expect(request(long)!.selection.item, long);
-      });
-
-      test('más largo con el tiempo de después ocupado: no lo cambia y '
-          'avisa con N y M', () {
+      test('si la duración total no cabe: no lo añade y avisa con su nombre, '
+          'la duración total y los minutos libres', () {
         final update = request(long, others: [busy(at(10, 10), at(10, 11))])!;
         expect(update.selection, editing);
         final notice = update.notices.single;
         expect(notice.kind, BookingNoticeKind.editItemDoesNotFit);
         expect(notice.name!.es, 'long');
-        expect(notice.minutes, 90);
+        expect(notice.minutes, 135);
         expect(notice.freeMinutes, 60);
       });
 
-      test('más largo que pasa del cierre: no lo cambia', () {
+      test('que pasa del cierre: no lo añade', () {
         final at11 = BookingSelection(
           day: tuesday,
           start: at(10, 11),
-          item: s1,
+          items: [SelectedItem(s1)],
         );
         final update = request(long, from: at11)!;
         expect(update.selection, at11);
         expect(update.notices.single.freeMinutes, 60);
       });
 
-      test('sin hora: lo cambia, y el aviso no tiene fin', () {
-        final noStart = BookingSelection(day: tuesday, item: s1);
+      test('sin hora: lo añade, y el aviso no tiene fin', () {
+        final noStart = BookingSelection(
+          day: tuesday,
+          items: [SelectedItem(s1)],
+        );
         final update = request(long, from: noStart)!;
-        expect(update.selection.item, long);
+        expect(update.selection.items, [
+          const SelectedItem(s1),
+          const SelectedItem(long),
+        ]);
         expect(update.notices.single.after!.end, isNull);
       });
 
-      test('el mismo servicio: sin cambios ni aviso, con sus adicionales', () {
+      test('uno ya elegido: sin cambios ni aviso, con sus adicionales', () {
         final update = request(s1)!;
         expect(update.selection, editing);
         expect(update.notices, isEmpty);
@@ -880,7 +1177,7 @@ void main() {
         expect(
           request(
             short,
-            from: BookingSelection(day: tuesday, item: s1),
+            from: BookingSelection(day: tuesday, items: [SelectedItem(s1)]),
             scheduleKnown: false,
           ),
           isNotNull,
@@ -921,14 +1218,14 @@ void main() {
       final selection = BookingSelection(
         day: tuesday,
         start: at(10, 9),
-        item: s1,
+        items: [SelectedItem(s1)],
       );
       final update = reconcile(
         selection,
         withClosures([busy(at(10, 9), at(10, 10))]),
       );
       expect(update.selection.start, isNull);
-      expect(update.selection.item, s1);
+      expect(update.selection.items, [const SelectedItem(s1)]);
       expect(update.notices, const [BookingNotice(BookingNoticeKind.slotGone)]);
     });
 
@@ -938,7 +1235,7 @@ void main() {
         final selection = BookingSelection(
           day: tuesday,
           start: at(10, 9),
-          item: s1,
+          items: [SelectedItem(s1)],
         );
         final update = reconcile(
           selection,
@@ -968,7 +1265,7 @@ void main() {
       final selection = BookingSelection(
         day: tuesday,
         start: at(10, 9),
-        item: s1,
+        items: [SelectedItem(s1)],
       );
       final update = reconcile(selection, withClosures(null));
       expect(update.selection, selection);

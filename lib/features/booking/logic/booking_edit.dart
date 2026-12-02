@@ -195,6 +195,38 @@ List<FreeSlot> editFreeSlots({
   return [...slots, own]..sort((a, b) => a.start.compareTo(b.start));
 }
 
+/// Un servicio o combo con sus adicionales, tal como se enseña en el antes y
+/// el después (spec 014).
+typedef DraftItem = ({BilingualText name, List<BilingualText> addons});
+
+bool _sameText(BilingualText a, BilingualText b) =>
+    a.es == b.es && a.pt == b.pt;
+
+String _textKey(BilingualText text) => '${text.es}\u0000${text.pt}';
+
+/// Los mismos adicionales, sin importar el orden.
+bool _sameAddons(List<BilingualText> a, List<BilingualText> b) {
+  if (a.length != b.length) return false;
+  final rest = [for (final text in a) _textKey(text)];
+  for (final text in b) {
+    if (!rest.remove(_textKey(text))) return false;
+  }
+  return true;
+}
+
+/// Los mismos elementos en el mismo orden, cada uno con los mismos
+/// adicionales.
+bool _sameDraftItems(List<DraftItem> a, List<DraftItem> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (!_sameText(a[i].name, b[i].name) ||
+        !_sameAddons(a[i].addons, b[i].addons)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 /// Un turno tal como se enseña en el antes y el después (plan § 4.4). Los
 /// nombres van en los dos idiomas: la vista los traduce al pintarlos.
 class BookingDraft {
@@ -202,8 +234,7 @@ class BookingDraft {
     required this.day,
     required this.start,
     required this.end,
-    required this.name,
-    required this.addons,
+    required this.items,
     required this.durationMinutes,
     required this.totalCents,
     required this.totalFrom,
@@ -215,8 +246,9 @@ class BookingDraft {
   /// Inicio y fin en hora de pared. `null` si aún no se eligió la hora.
   final DateTime? start;
   final DateTime? end;
-  final BilingualText name;
-  final List<BilingualText> addons;
+
+  /// Los servicios y combos, en su orden, con sus adicionales (spec 014).
+  final List<DraftItem> items;
   final int durationMinutes;
   final int totalCents;
 
@@ -229,14 +261,7 @@ class BookingDraft {
       other.day == day &&
       other.start == start &&
       other.end == end &&
-      other.name.es == name.es &&
-      other.name.pt == name.pt &&
-      other.addons.length == addons.length &&
-      [
-        for (var i = 0; i < addons.length; i++)
-          other.addons[i].es == addons[i].es &&
-              other.addons[i].pt == addons[i].pt,
-      ].every((same) => same) &&
+      _sameDraftItems(other.items, items) &&
       other.durationMinutes == durationMinutes &&
       other.totalCents == totalCents &&
       other.totalFrom == totalFrom;
@@ -246,88 +271,76 @@ class BookingDraft {
     day,
     start,
     end,
-    name.es,
-    name.pt,
-    Object.hashAll([for (final addon in addons) '${addon.es}/${addon.pt}']),
+    Object.hashAll([
+      for (final item in items)
+        '${_textKey(item.name)}/'
+            '${Object.hashAllUnordered(item.addons.map(_textKey))}',
+    ]),
     durationMinutes,
     totalCents,
     totalFrom,
   );
 }
 
-/// Lo guardado en el turno original.
+List<DraftItem> _draftItemsOf(List<BookedServiceModel> booked) => [
+  for (final item in booked)
+    (name: item.name, addons: [for (final addon in item.addons) addon.name]),
+];
+
+/// Lo guardado en el turno original, con todos sus servicios (spec 014).
 BookingDraft draftOfOriginal(EditOriginal original) {
-  // Hasta que el antes y el después admitan varios servicios (spec 014,
-  // T2), el primero.
-  final booked = original.bookedItems.firstOrNull;
+  final total = totalOfItems(original.bookedItems);
   return BookingDraft(
     day: salonDay(original.start),
     start: original.start,
     end: original.end,
-    name: booked?.name ?? BilingualText.empty,
-    addons: [for (final addon in booked?.addons ?? const []) addon.name],
+    items: _draftItemsOf(original.bookedItems),
     durationMinutes: original.end.difference(original.start).inMinutes,
-    totalCents: booked?.totalCents ?? 0,
-    totalFrom: booked?.priceFrom ?? false,
-  );
-}
-
-/// Lo elegido en [selection], con los precios y la duración actuales de
-/// [catalog]. Los adicionales van en el orden del catálogo. `null` sin
-/// servicio o si ya no se puede reservar.
-BookingDraft? draftOfSelection(
-  BookingSelection selection,
-  BookableCatalog catalog,
-) {
-  final item = selection.item;
-  if (item == null) return null;
-  final bookable = findBookable(catalog, item);
-  if (bookable == null) return null;
-  final addons = [
-    for (final addon in availableAddons(catalog, item))
-      if (selection.addonIds.contains(addon.id)) addon,
-  ];
-  final total = totalPrice(bookable, addons);
-  final start = selection.start;
-  return BookingDraft(
-    day: selection.day,
-    start: start,
-    end: start?.add(Duration(minutes: bookable.durationMinutes)),
-    name: bookable.name,
-    addons: [for (final addon in addons) addon.name],
-    durationMinutes: bookable.durationMinutes,
     totalCents: total.cents,
     totalFrom: total.from,
   );
 }
 
-/// Un valor del turno que se enseña en el antes y el después.
-enum EditField { date, start, end, item, addons, duration, total }
+/// Lo elegido en [selection], con los precios y la duración actuales de
+/// [catalog]. Los adicionales de cada servicio van en el orden del
+/// catálogo. `null` sin servicios o si alguno ya no se puede reservar.
+BookingDraft? draftOfSelection(
+  BookingSelection selection,
+  BookableCatalog catalog,
+) {
+  if (selection.items.isEmpty) return null;
+  final booked = snapshotsOf(catalog, selection.items);
+  if (booked == null) return null;
+  final duration = durationOfItems(booked);
+  final total = totalOfItems(booked);
+  final start = selection.start;
+  return BookingDraft(
+    day: selection.day,
+    start: start,
+    end: start?.add(Duration(minutes: duration)),
+    items: _draftItemsOf(booked),
+    durationMinutes: duration,
+    totalCents: total.cents,
+    totalFrom: total.from,
+  );
+}
+
+/// Un valor del turno que se enseña en el antes y el después. [items]: los
+/// servicios y combos con sus adicionales (spec 014).
+enum EditField { date, start, end, items, duration, total }
 
 /// Los valores que cambian de [before] a [after] (RF-11, RF-17, RF-28). El
 /// inicio y el fin se comparan por la hora del día: si solo cambia el día,
 /// cambia la fecha.
 Set<EditField> changedFields(BookingDraft before, BookingDraft after) {
-  bool sameText(BilingualText a, BilingualText b) =>
-      a.es == b.es && a.pt == b.pt;
   bool sameTime(DateTime? a, DateTime? b) =>
       a?.hour == b?.hour && a?.minute == b?.minute;
-  String key(BilingualText text) => '${text.es}\u0000${text.pt}';
-  bool sameAddons(List<BilingualText> a, List<BilingualText> b) {
-    if (a.length != b.length) return false;
-    final rest = [for (final text in a) key(text)];
-    for (final text in b) {
-      if (!rest.remove(key(text))) return false;
-    }
-    return true;
-  }
 
   return {
     if (before.day != after.day) EditField.date,
     if (!sameTime(before.start, after.start)) EditField.start,
     if (!sameTime(before.end, after.end)) EditField.end,
-    if (!sameText(before.name, after.name)) EditField.item,
-    if (!sameAddons(before.addons, after.addons)) EditField.addons,
+    if (!_sameDraftItems(before.items, after.items)) EditField.items,
     if (before.durationMinutes != after.durationMinutes) EditField.duration,
     if (before.totalCents != after.totalCents ||
         before.totalFrom != after.totalFrom)

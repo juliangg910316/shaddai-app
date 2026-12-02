@@ -239,7 +239,11 @@ void main() {
 
   group('adminEditChanges (RF-26, RF-27)', () {
     final original = EditOriginal.of(appt());
-    final same = BookingSelection(day: at(0), start: at(9), item: s1);
+    final same = BookingSelection(
+      day: at(0),
+      start: at(9),
+      items: [SelectedItem(s1)],
+    );
 
     test('sin cambios: vacío', () {
       final changes = adminEditChanges(
@@ -269,7 +273,7 @@ void main() {
       final changes = adminEditChanges(
         original,
         recipientOf(original),
-        BookingSelection(day: at(0), start: at(10), item: s1),
+        BookingSelection(day: at(0), start: at(10), items: [SelectedItem(s1)]),
         catalog,
       );
       expect(changes.fields, {EditField.start, EditField.end});
@@ -283,11 +287,11 @@ void main() {
         BookingSelection(
           day: at(0),
           start: at(9),
-          item: const BookableRef(BookedKind.service, 's2'),
+          items: [SelectedItem(BookableRef(BookedKind.service, 's2'))],
         ),
         catalog,
       );
-      expect(changes.fields, containsAll([EditField.item, EditField.total]));
+      expect(changes.fields, containsAll([EditField.items, EditField.total]));
     });
   });
 

@@ -75,7 +75,7 @@ AppointmentModel anaAppointment() => AppointmentModel(
 final halfBooked = BookingSelection(
   day: at(12, 0),
   start: at(12, 9),
-  item: spaRef,
+  items: [SelectedItem(spaRef)],
 );
 
 const slotGone = 'La hora elegida ya no está disponible. Elige otra.';

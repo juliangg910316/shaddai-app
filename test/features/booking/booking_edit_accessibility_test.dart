@@ -214,7 +214,10 @@ void main() {
         find.bySemanticsLabel('Inicio, cambia. Antes: 9:00. Después: 14:00.'),
         findsOneWidget,
       );
-      expect(find.bySemanticsLabel('Servicio: Corto'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Servicio: Corto + Cromado'),
+        findsOneWidget,
+      );
       semantics.dispose();
     });
 

@@ -133,7 +133,7 @@ void main() {
 
       expect(inSnackBar('Cambiaste el servicio:'), findsOneWidget);
       expect(
-        inSnackBar('Servicio: Spa de manos → Mantenimiento'),
+        inSnackBar('Servicio: Spa de manos + Cromado → Mantenimiento'),
         findsOneWidget,
       );
       expect(inSnackBar('Fin: 10:45 → 11:30'), findsOneWidget);

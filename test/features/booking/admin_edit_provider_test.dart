@@ -209,7 +209,11 @@ void main() {
         expect(c.read(editTargetProvider)?.id, 't1');
         expect(
           selection(),
-          BookingSelection(day: dayOf(20), start: at(20, 10), item: s1),
+          BookingSelection(
+            day: dayOf(20),
+            start: at(20, 10),
+            items: [SelectedItem(s1)],
+          ),
         );
         expect(
           recipientState().recipient,
@@ -268,7 +272,11 @@ void main() {
       expect(c.read(editTargetProvider), isNull);
       expect(
         selection(),
-        BookingSelection(day: dayOf(12), start: at(12, 9), item: s2),
+        BookingSelection(
+          day: dayOf(12),
+          start: at(12, 9),
+          items: [SelectedItem(s2)],
+        ),
       );
       expect(recipientState().recipient, AccountRecipient.of(bea));
     });

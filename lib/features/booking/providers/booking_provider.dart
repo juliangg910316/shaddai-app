@@ -4,9 +4,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/models/appointment_model.dart';
+import '../../../data/models/booked_service_model.dart';
 import '../../../data/models/busy_slot_model.dart';
 import '../../../data/models/calendar_settings_model.dart';
 import '../../../data/models/closure_model.dart';
+import '../../../data/models/price_list_model.dart';
 import '../../../data/repositories/agenda_functions.dart';
 import '../../../data/repositories/booking_repository.dart';
 import '../../../data/repositories/config_repository.dart';
@@ -20,10 +22,10 @@ import '../logic/bookable_catalog.dart';
 import '../logic/booking_edit.dart';
 import '../logic/booking_rules.dart';
 import '../logic/booking_selection.dart'
-    hide selectDay, selectSlot, selectItem, toggleAddon, requestItem;
+    hide selectDay, selectSlot, toggleItem, toggleAddon, requestItem;
 import '../logic/booking_selection.dart'
     as pick
-    show selectDay, selectSlot, selectItem, toggleAddon, requestItem;
+    show selectDay, selectSlot, toggleItem, toggleAddon, requestItem;
 import '../logic/booking_window.dart';
 import '../logic/free_slots.dart';
 import '../logic/salon_time.dart';
@@ -248,6 +250,21 @@ class BookingSelectionController extends Notifier<BookingSelectionState> {
   /// decidir (spec 006, RF-27): se vuelve a intentar al llegar los datos.
   BookableRef? _pendingEditRequest;
 
+  /// Los nombres de lo que ha ofrecido la lista de precios, para decir cuál
+  /// se quitó cuando uno deja de estar disponible (spec 014, RF-7).
+  final _knownNames = <BookableRef, BilingualText>{};
+
+  void _rememberNames(BookableCatalog catalog) {
+    for (final entry in catalog.categories) {
+      for (final item in entry.services) {
+        _knownNames[BookableRef(BookedKind.service, item.id)] = item.name;
+      }
+    }
+    for (final combo in catalog.combos) {
+      _knownNames[BookableRef(BookedKind.combo, combo.id)] = combo.name;
+    }
+  }
+
   @override
   BookingSelectionState build() {
     void onChange(Object? _, Object? _) {
@@ -329,10 +346,13 @@ class BookingSelectionController extends Notifier<BookingSelectionState> {
     final busySlots = ref.read(busySlotsProvider);
     final slots = busySlots.hasError ? null : busySlots.value;
     final closures = ref.read(closureRangesProvider);
+    final ready = catalog is PriceViewReady<BookableCatalog>
+        ? catalog.value
+        : null;
+    if (ready != null) _rememberNames(ready);
     return BookingContext(
-      catalog: catalog is PriceViewReady<BookableCatalog>
-          ? catalog.value
-          : null,
+      catalog: ready,
+      knownNames: Map.of(_knownNames),
       settings: ref.read(calendarSettingsProvider).value,
       busy: slots == null ? null : _rangesOf(slots, original?.id),
       closures: closures.hasError ? null : closures.value,
@@ -361,11 +381,27 @@ class BookingSelectionController extends Notifier<BookingSelectionState> {
   void selectSlot(FreeSlot slot) =>
       _apply(pick.selectSlot(selection, _context(), slot));
 
-  void selectItem(BookableRef ref) =>
-      _apply(pick.selectItem(selection, _context(), ref));
+  /// Elige [ref] en lugar de lo elegido, o lo quita si ya era el elegido.
+  /// Provisional: las pantallas eligen aún un solo servicio hasta la spec
+  /// 014, T5, que pasa a `pick.toggleItem` sobre la lista.
+  void selectItem(BookableRef ref) {
+    final alone = BookingSelection(day: selection.day, start: selection.start);
+    if (ref == selection.item) return _set(alone);
+    final update = pick.toggleItem(alone, _context(), ref);
+    _apply(
+      update.notices.isEmpty
+          ? update
+          : (selection: selection, notices: update.notices),
+    );
+  }
 
-  void toggleAddon(String id) =>
-      _set(pick.toggleAddon(selection, _context(), id));
+  /// Marca o desmarca el adicional [id] del primer servicio elegido.
+  /// Provisional hasta la spec 014, T5 (adicionales por elemento).
+  void toggleAddon(String id) {
+    final item = selection.item;
+    if (item == null) return;
+    _set(pick.toggleAddon(selection, _context(), item, id));
+  }
 
   /// El servicio pedido desde su detalle (RF-40 a RF-44). Con la lista ya
   /// cargada, un servicio que no existe se quita y se avisa enseguida.
@@ -379,7 +415,13 @@ class BookingSelectionController extends Notifier<BookingSelectionState> {
       return;
     }
     final context = _context();
-    final requested = pick.requestItem(selection, context, ref);
+    // Provisional hasta la spec 014, T5: sustituye lo elegido, como las
+    // pantallas de un solo servicio esperan. Después, añade (D-5).
+    final requested = pick.requestItem(
+      BookingSelection(day: selection.day, start: selection.start),
+      context,
+      ref,
+    );
     final reconciled = reconcile(requested.selection, context);
     _apply((
       selection: reconciled.selection,
@@ -390,20 +432,45 @@ class BookingSelectionController extends Notifier<BookingSelectionState> {
   void _retryEditRequest() {
     final request = _pendingEditRequest;
     if (request == null) return;
-    final update = requestItemInEdit(selection, _context(), request);
+    final context = _context();
+    // Provisional hasta la spec 014, T5: sustituye el servicio, como las
+    // pantallas de un solo servicio esperan. Después, añade (D-5) con
+    // `requestItemInEdit(selection, context, request)` sin más.
+    if (request == selection.item) {
+      _pendingEditRequest = null;
+      return;
+    }
+    final update = requestItemInEdit(
+      BookingSelection(day: selection.day, start: selection.start),
+      context,
+      request,
+    );
     if (update == null) return;
     _pendingEditRequest = null;
-    _apply(update);
+    final catalog = context.catalog;
+    final changed = update.notices.any(
+      (notice) => notice.kind == BookingNoticeKind.editItemChanged,
+    );
+    _apply((
+      selection: changed ? update.selection : selection,
+      notices: [
+        for (final notice in update.notices)
+          if (notice.kind == BookingNoticeKind.editItemChanged &&
+              catalog != null)
+            BookingNotice(
+              BookingNoticeKind.editItemChanged,
+              before: draftOfSelection(selection, catalog),
+              after: notice.after,
+            )
+          else
+            notice,
+      ],
+    ));
   }
 
   /// Quita la hora y conserva lo demás (RF-29, RF-30).
-  void dropSlot() => _set(
-    BookingSelection(
-      day: selection.day,
-      item: selection.item,
-      addonIds: selection.addonIds,
-    ),
-  );
+  void dropSlot() =>
+      _set(BookingSelection(day: selection.day, items: selection.items));
 
   /// Tras guardar: conserva solo el día.
   void clear() => _set(BookingSelection(day: selection.day));

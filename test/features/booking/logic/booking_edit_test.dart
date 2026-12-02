@@ -422,8 +422,7 @@ void main() {
       BookingSelection(
         day: at(0, 0, day),
         start: at(hour, minute, day),
-        item: item,
-        addonIds: addons,
+        items: [SelectedItem(item, addons)],
       ),
       catalog,
     )!;
@@ -433,8 +432,8 @@ void main() {
       expect(draft.day, at(0, 0, 10));
       expect(draft.start, at(9));
       expect(draft.end, at(10));
-      expect(draft.name.es, 'Manicura');
-      expect(draft.addons.map((a) => a.pt), ['Decoração']);
+      expect(draft.items.single.name.es, 'Manicura');
+      expect(draft.items.single.addons.map((a) => a.pt), ['Decoração']);
       expect(draft.durationMinutes, 60);
       expect(draft.totalCents, 6000);
       expect(draft.totalFrom, isFalse);
@@ -443,7 +442,10 @@ void main() {
     test('draftOfSelection: con los precios y la duración actuales, los '
         'adicionales en el orden del catálogo y el "desde"', () {
       final both = after(addons: {'a2', 'a1'});
-      expect(both.addons.map((a) => a.es), ['Decoración', 'Brillo']);
+      expect(both.items.single.addons.map((a) => a.es), [
+        'Decoración',
+        'Brillo',
+      ]);
       expect(both.totalCents, 6500);
 
       final pedicure = after(item: s2, addons: const {});
@@ -456,7 +458,7 @@ void main() {
     test('draftOfSelection: sin hora, sin inicio ni fin; sin servicio o con '
         'uno no disponible, null', () {
       final noStart = draftOfSelection(
-        BookingSelection(day: at(0, 0, 10), item: s1),
+        BookingSelection(day: at(0, 0, 10), items: [SelectedItem(s1)]),
         catalog,
       )!;
       expect(noStart.start, isNull);
@@ -467,10 +469,101 @@ void main() {
       );
       expect(
         draftOfSelection(
-          const BookingSelection(item: BookableRef(BookedKind.service, 'x')),
+          const BookingSelection(
+            items: [SelectedItem(BookableRef(BookedKind.service, 'x'))],
+          ),
           catalog,
         ),
         isNull,
+      );
+    });
+
+    BookingDraft several(List<SelectedItem> items) => draftOfSelection(
+      BookingSelection(day: at(0, 0, 10), start: at(9), items: items),
+      catalog,
+    )!;
+
+    test('draftOfSelection con varios servicios (spec 014): cada elemento '
+        'en su orden con sus adicionales, la duración y el total sumados', () {
+      final draft = several([
+        const SelectedItem(s2),
+        const SelectedItem(s1, {'a2'}),
+      ]);
+      expect(
+        [for (final item in draft.items) item.name.es],
+        ['Pedicura', 'Manicura'],
+      );
+      expect(draft.items[0].addons, isEmpty);
+      expect(draft.items[1].addons.map((a) => a.es), ['Brillo']);
+      expect(draft.durationMinutes, 150);
+      expect(draft.end, at(11, 30));
+      expect(draft.totalCents, 6000 + 5500);
+      expect(draft.totalFrom, isTrue);
+    });
+
+    test('draftOfOriginal con varios servicios (spec 014): todos, con el '
+        'total sumado', () {
+      final two = EditOriginal(
+        id: 't1',
+        start: at(9),
+        end: at(11, 30),
+        status: 'confirmed',
+        bookedItems: [
+          ...before.bookedItems,
+          const BookedServiceModel(
+            kind: BookedKind.service,
+            id: 's2',
+            name: BilingualText(es: 'Pedicura', pt: 'Pedicure'),
+            priceCents: 6000,
+            priceFrom: true,
+            durationMinutes: 90,
+          ),
+        ],
+      );
+      final draft = draftOfOriginal(two);
+      expect(
+        [for (final item in draft.items) item.name.es],
+        ['Manicura', 'Pedicura'],
+      );
+      expect(draft.durationMinutes, 150);
+      expect(draft.totalCents, 12000);
+      expect(draft.totalFrom, isTrue);
+    });
+
+    test('changedFields con listas (spec 014): añadir un servicio, cambiar el '
+        'orden o un adicional de uno cambia los servicios', () {
+      final one = several([
+        const SelectedItem(s1, {'a1'}),
+      ]);
+      final added = several([
+        const SelectedItem(s1, {'a1'}),
+        const SelectedItem(s3),
+      ]);
+      final reordered = several([
+        const SelectedItem(s3),
+        const SelectedItem(s1, {'a1'}),
+      ]);
+      expect(changedFields(one, added), containsAll([EditField.items]));
+      expect(changedFields(added, reordered), {EditField.items});
+      expect(
+        changedFields(
+          added,
+          several([
+            const SelectedItem(s1, {'a2'}),
+            const SelectedItem(s3),
+          ]),
+        ),
+        {EditField.items, EditField.total},
+      );
+      expect(
+        changedFields(
+          added,
+          several([
+            const SelectedItem(s1, {'a1'}),
+            const SelectedItem(s3),
+          ]),
+        ),
+        isEmpty,
       );
     });
 
@@ -481,17 +574,17 @@ void main() {
       (
         'otro servicio igual de largo y caro',
         after(item: s3),
-        {EditField.item},
+        {EditField.items},
       ),
       (
         'otro adicional del mismo servicio',
         after(addons: {'a2'}),
-        {EditField.addons, EditField.total},
+        {EditField.items, EditField.total},
       ),
       (
         'sin adicionales',
         after(addons: const {}),
-        {EditField.addons, EditField.total},
+        {EditField.items, EditField.total},
       ),
       (
         'otro servicio más largo, otro día y otra hora',
@@ -500,8 +593,7 @@ void main() {
           EditField.date,
           EditField.start,
           EditField.end,
-          EditField.item,
-          EditField.addons,
+          EditField.items,
           EditField.duration,
           EditField.total,
         },

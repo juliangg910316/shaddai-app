@@ -532,8 +532,9 @@ void main() {
         BookingSelection(
           day: today,
           start: at(9),
-          item: s1,
-          addonIds: const {'a1'},
+          items: [
+            SelectedItem(s1, const {'a1'}),
+          ],
         ),
       );
 
@@ -702,7 +703,11 @@ void main() {
         c.read(bookingSelectionProvider.notifier).requestItem(short);
         expect(
           selection(c),
-          BookingSelection(day: today, start: at(9), item: short),
+          BookingSelection(
+            day: today,
+            start: at(9),
+            items: [SelectedItem(short)],
+          ),
         );
         expect(
           c.read(bookingSelectionProvider).notices.single.kind,

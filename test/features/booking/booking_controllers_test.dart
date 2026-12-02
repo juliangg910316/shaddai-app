@@ -156,8 +156,9 @@ void main() {
         BookingSelection(
           day: dayOf(10),
           start: at(10, 9),
-          item: s1,
-          addonIds: const {'a1'},
+          items: [
+            SelectedItem(s1, const {'a1'}),
+          ],
         ),
       );
 
@@ -201,22 +202,22 @@ void main() {
       expect(notices(), [const BookingNotice(BookingNoticeKind.slotGone)]);
     });
 
-    test(
-      'al ocultarse el servicio elegido, lo quita y avisa (RF-17)',
-      () async {
-        controller().selectItem(s1);
-        controller().toggleAddon('a1');
-        c.read(_priceState.notifier).state = PriceListReady(
-          priceList(s1Visible: false),
-        );
-        await settle();
-        expect(selection().item, isNull);
-        expect(selection().addonIds, isEmpty);
-        expect(notices(), [
-          const BookingNotice(BookingNoticeKind.itemUnavailable),
-        ]);
-      },
-    );
+    test('al ocultarse el servicio elegido, lo quita y avisa con el nombre que '
+        'tenía en la lista (RF-17; spec 014, RF-7)', () async {
+      controller().selectItem(s1);
+      controller().toggleAddon('a1');
+      c.read(_priceState.notifier).state = PriceListReady(
+        priceList(s1Visible: false),
+      );
+      await settle();
+      expect(selection().items, isEmpty);
+      expect(notices(), [
+        BookingNotice(
+          BookingNoticeKind.itemUnavailable,
+          name: text('Manicura'),
+        ),
+      ]);
+    });
 
     test('al bloquearse la fecha elegida, pasa a otra y avisa', () async {
       controller().selectDay(dayOf(12));

@@ -70,7 +70,7 @@ AdminEditChanges adminEditChanges(
   final after = draftOfSelection(selection, catalog);
   return AdminEditChanges(
     fields: after == null
-        ? const {EditField.item}
+        ? const {EditField.items}
         : changedFields(draftOfOriginal(original), after),
     person: personChanged(original, recipient),
   );

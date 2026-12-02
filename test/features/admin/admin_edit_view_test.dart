@@ -338,8 +338,7 @@ void main() {
           BookingSelection(
             day: DateTime.utc(2027, 5, 28),
             start: DateTime.utc(2027, 5, 28, 11),
-            item: selection.item,
-            addonIds: selection.addonIds,
+            items: selection.items,
           ),
         );
     await settle(tester);

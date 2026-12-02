@@ -11,7 +11,7 @@ Puerta de cada tarea: tests primero (rojo → verde), `dart format lib test` sin
   - Tests: `appointment_model_test` lee `bookedItems`, el `booked` antiguo como lista de uno y un turno sin nada como lista vacía; el total y la duración de la lista. En `bookable_catalog_test`: `SelectedItem`, `snapshotsOf` (orden, `null` si algo no está disponible), `totalOfItems` y `durationOfItems` (los adicionales cuentan 0 min, D-6).
   - Hecho cuando: `AppointmentModel.bookedItems` sustituye a `booked`, todo lo que usaba `booked` compila con la lista (sin cambiar aún las pantallas) y los tests pasan.
 
-- [ ] **T2. Lógica de selección con varios servicios.** RF-1 a RF-8
+- [x] **T2. Lógica de selección con varios servicios.** RF-1 a RF-8
   - Tests: en `booking_selection_test`: `toggleItem` (añade, quita con sus adicionales, no cabe → `needsLongerSlot` con la duración total), `toggleAddon` por elemento, `selectSlot` con la duración total, `reconcile` (quita un elemento no disponible y avisa con su nombre, conserva los demás, quita la hora si el total ya no cabe), `requestItem` y `requestItemInEdit` añaden (D-5), `selectionOf` con todos los elementos y `missingParts`. En `booking_edit_test`: `BookingDraft` y `changedFields` con listas.
   - Hecho cuando: `BookingSelection` usa `items` y todos los tests de lógica pasan.
 
@@ -25,7 +25,7 @@ Puerta de cada tarea: tests primero (rojo → verde), `dart format lib test` sin
 
 - [ ] **T5. Pantallas de la reserva con varios servicios.** RF-1 a RF-9, RF-12
   - Tests: en `booking_form_services_test` y `booking_form_slots_test`: marcar y desmarcar servicios y combos, los adicionales debajo del marcado, desactivados los que no caben y las horas que no alcanzan, el aviso al tocarlos, el aviso del elemento quitado y el resumen con cada elemento, la duración y el total; la reserva y la edición de la admin con dos servicios; accesibilidad (casillas anunciadas, texto al 200 %, dos temas).
-  - Hecho cuando: `service_picker`, `addon_picker`, `slot_grid`, `booking_summary` y `edit_changes_dialog` funcionan con la lista en Web y Android/iOS, y los tests pasan.
+  - Hecho cuando: `service_picker`, `addon_picker`, `slot_grid`, `booking_summary` y `edit_changes_dialog` funcionan con la lista en Web y Android/iOS, y los tests pasan. Además (nota de T2): el controlador pasa a `toggleItem`, `toggleAddon(ref, id)` y a añadir en `requestItem`/`requestItemInEdit` sin el atajo que sustituye; se quitan los getters provisionales `BookingSelection.item`/`addonIds`; el aviso `itemUnavailable` con `name` usa `bookingItemRemoved`; se decide qué hacer con `bookingEditNoAddons`.
 
 - [ ] **T6. Todos los servicios donde se muestra el turno.** RF-11
   - Tests: `bookedItemsLabel` (lógica); con un turno de dos servicios: el turno activo, el perfil (activo e historial), la tarjeta de la agenda, los diálogos de cancelar (clienta y admin), los conflictos de un cierre, el bloqueo y el buscador de destinataria muestran los dos.

@@ -338,8 +338,7 @@ void main() {
         findsOneWidget,
       );
       // Sin cambios: un solo valor y sin "cambia".
-      expect(inDialog(find.text('Manicura')), findsOneWidget);
-      expect(inDialog(find.text('Decoración')), findsOneWidget);
+      expect(inDialog(find.text('Manicura + Decoración')), findsOneWidget);
       expect(inDialog(find.text('45 min')), findsOneWidget);
       expect(inDialog(find.text('R\$ 40')), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp(r'^Fecha, cambia')), findsNothing);
@@ -371,7 +370,8 @@ void main() {
       );
       expect(
         find.bySemanticsLabel(
-          'Adicionales, cambia. Antes: Decoración. Después: Ninguno.',
+          'Servicio, cambia. Antes: Manicura + Decoración. '
+          'Después: Manicura.',
         ),
         findsOneWidget,
       );
@@ -422,7 +422,10 @@ void main() {
         find.bySemanticsLabel('Início, muda. Antes: 10:00. Depois: 11:00.'),
         findsOneWidget,
       );
-      expect(inDialog(find.text('Manicura (pt)')), findsOneWidget);
+      expect(
+        inDialog(find.text('Manicura (pt) + Decoración (pt)')),
+        findsOneWidget,
+      );
       expect(
         inDialog(
           find.text('O horário voltará a aguardar a confirmação de Beidis.'),
@@ -449,7 +452,10 @@ void main() {
         find.bySemanticsLabel('Fim, muda. Antes: 10:45. Depois: 11:45.'),
         findsOneWidget,
       );
-      expect(inDialog(find.text('Manicura (pt)')), findsOneWidget);
+      expect(
+        inDialog(find.text('Manicura (pt) + Decoración (pt)')),
+        findsOneWidget,
+      );
     });
   });
 
