@@ -44,7 +44,11 @@ void main() {
       caller: testClient,
       clock: () => now,
     );
-    final result = await agenda.book(id: 't1', start: start, booked: _mani);
+    final result = await agenda.book(
+      id: 't1',
+      start: start,
+      items: const [_mani],
+    );
 
     expect(result.isOk, isTrue);
     final saved = booking.created.single;
@@ -58,6 +62,34 @@ void main() {
     expect(booking.mine.single.id, 't1');
   });
 
+  test('varios servicios (spec 014): escribe bookedItems y la duración '
+      'total, como el servidor', () async {
+    const combo = BookedServiceModel(
+      kind: BookedKind.combo,
+      id: 'c1',
+      name: BilingualText(es: 'Manos y pies', pt: 'Mãos e pés'),
+      priceCents: 6000,
+      durationMinutes: 90,
+    );
+    final booking = FakeBookingRepository();
+    final agenda = FakeAgendaFunctions(booking: booking, caller: testClient);
+    await agenda.book(id: 't1', start: start, items: const [_mani, combo]);
+    final saved = booking.created.single;
+    expect(saved.bookedItems, const [_mani, combo]);
+    expect(saved.endTime, start.add(const Duration(minutes: 150)));
+    expect(agenda.books.single.items, const [_mani, combo]);
+
+    final edited = await agenda.edit(
+      id: 't1',
+      start: start,
+      items: const [combo],
+      expected: saved,
+    );
+    expect(edited.isOk, isTrue);
+    expect(booking.mine.single.bookedItems, const [combo]);
+    expect(booking.mine.single.endTime, start.add(const Duration(minutes: 90)));
+  });
+
   test('la admin: confirmado y marcado, para la persona elegida', () async {
     final booking = FakeBookingRepository();
     final agenda = FakeAgendaFunctions(
@@ -68,13 +100,13 @@ void main() {
     await agenda.book(
       id: 't1',
       start: start,
-      booked: _mani,
+      items: const [_mani],
       recipient: const AgendaAccountRecipient('bea'),
     );
     await agenda.book(
       id: 't2',
       start: start,
-      booked: _mani,
+      items: const [_mani],
       recipient: const AgendaGuestRecipient(name: ' Carla ', phone: '419'),
     );
     final [first, second] = booking.created;
@@ -95,7 +127,7 @@ void main() {
     final ok = await agenda.edit(
       id: original.id,
       start: later,
-      booked: _mani,
+      items: const [_mani],
       expected: original,
     );
     expect(ok.isOk, isTrue);
@@ -104,7 +136,7 @@ void main() {
     final stale = await agenda.edit(
       id: original.id,
       start: start,
-      booked: _mani,
+      items: const [_mani],
       expected: original,
     );
     expect(stale.rejection, AgendaRejection.changed);
@@ -135,7 +167,11 @@ void main() {
     expect(config.created, isEmpty);
 
     agenda.rejection = AgendaRejection.slotTaken;
-    final booked = await agenda.book(id: 't1', start: start, booked: _mani);
+    final booked = await agenda.book(
+      id: 't1',
+      start: start,
+      items: const [_mani],
+    );
     expect(booked.rejection, AgendaRejection.slotTaken);
     expect(booking.created, isEmpty);
     expect(agenda.books.single.id, 't1');
@@ -144,7 +180,7 @@ void main() {
   test('sin repositorios, solo registra y responde que sí', () async {
     final agenda = FakeAgendaFunctions();
     expect(
-      (await agenda.book(id: 't1', start: start, booked: _mani)).isOk,
+      (await agenda.book(id: 't1', start: start, items: const [_mani])).isOk,
       isTrue,
     );
     expect(agenda.books, hasLength(1));

@@ -578,17 +578,16 @@ class BookingSubmitter {
   Future<BookingSubmitResult> confirm() async {
     final selection = _ref.read(bookingSelectionProvider).selection;
     final start = selection.start;
-    final item = selection.item;
     final settings = _ref.read(calendarSettingsProvider).value;
-    final catalog = _ref.read(bookableCatalogProvider);
-    final bookable = start == null || item == null
+    // La copia de cada servicio elegido, en su orden (spec 014, RF-12).
+    final items = start == null || selection.items.isEmpty
         ? null
-        : switch (catalog) {
-            PriceViewReady(:final value) => findBookable(value, item),
+        : switch (_ref.read(bookableCatalogProvider)) {
+            PriceViewReady(:final value) => snapshotsOf(value, selection.items),
             _ => null,
           };
     final user = _ref.read(currentUserProvider).value;
-    if (start == null || bookable == null || user == null || settings == null) {
+    if (start == null || items == null || user == null || settings == null) {
       return BookingSubmitResult.failed;
     }
 
@@ -604,7 +603,7 @@ class BookingSubmitter {
       final closures = await fetchClosureRanges(_ref, day);
       final check = checkBeforeSave(
         start: start,
-        durationMinutes: bookable.durationMinutes,
+        durationMinutes: durationOfItems(items),
         settings: settings,
         busy: [
           for (final slot in data.busy)
@@ -628,21 +627,10 @@ class BookingSubmitter {
           break;
       }
 
-      final addons = [
-        for (final addon in availableAddons(
-          (catalog as PriceViewReady<BookableCatalog>).value,
-          item!,
-        ))
-          if (selection.addonIds.contains(addon.id)) addon,
-      ];
       // Guarda el servidor, que vuelve a comprobarlo todo (spec 012, D-1).
       final agenda = _ref.read(agendaFunctionsProvider);
       final saved = await agenda
-          .book(
-            id: const Uuid().v4(),
-            start: fromSalon(start),
-            booked: snapshotOf(bookable, addons),
-          )
+          .book(id: const Uuid().v4(), start: fromSalon(start), items: items)
           .timeout(agenda.timeout);
       final result = bookingResultOf(saved.rejection);
       if (result == BookingSubmitResult.slotTaken ||

@@ -156,27 +156,35 @@ class AgendaFunctions {
 
   static String _instant(DateTime time) => time.toUtc().toIso8601String();
 
-  /// Lo elegido: el servicio y los adicionales salen de la copia [booked].
+  /// Lo elegido (spec 014): cada servicio o combo con sus adicionales, que
+  /// salen de su copia, y la copia de cada uno, en el orden de [items].
   static Map<String, Object?> _selection(
     String id,
     DateTime start,
-    BookedServiceModel booked,
+    List<BookedServiceModel> items,
   ) => {
     'id': id,
     'start': _instant(start),
-    'item': {'kind': booked.kind.name, 'id': booked.id},
-    'addonIds': [for (final addon in booked.addons) addon.id],
-    'booked': booked.toMap(),
+    'items': [
+      for (final booked in items)
+        {
+          'kind': booked.kind.name,
+          'id': booked.id,
+          'addonIds': [for (final addon in booked.addons) addon.id],
+        },
+    ],
+    'booked': [for (final booked in items) booked.toMap()],
   };
 
-  /// Reserva el turno [id] (spec 005; la admin, con [recipient], spec 007).
+  /// Reserva el turno [id] con [items] (spec 005 y 014; la admin, con
+  /// [recipient], spec 007).
   Future<AgendaWriteResult> book({
     required String id,
     required DateTime start,
-    required BookedServiceModel booked,
+    required List<BookedServiceModel> items,
     AgendaRecipient? recipient,
   }) => _call('bookAppointment', {
-    ..._selection(id, start, booked),
+    ..._selection(id, start, items),
     'recipient': ?recipient?.toMap(),
   });
 
@@ -185,17 +193,18 @@ class AgendaFunctions {
   Future<AgendaWriteResult> edit({
     required String id,
     required DateTime start,
-    required BookedServiceModel booked,
+    required List<BookedServiceModel> items,
     required AppointmentModel expected,
     AgendaRecipient? recipient,
   }) => _call('editAppointment', {
-    ..._selection(id, start, booked),
+    ..._selection(id, start, items),
     'expected': {
       'startTime': _instant(expected.startTime),
       'endTime': _instant(expected.endTime),
       'status': expected.status,
-      // Las funciones aún esperan un solo `booked` (spec 014, T4).
-      'booked': expected.bookedItems.firstOrNull?.toMap(),
+      'bookedItems': [
+        for (final booked in expected.bookedItems) booked.toMap(),
+      ],
       'clientId': expected.clientId,
       'clientName': expected.clientName,
       'clientPhone': expected.clientPhone,

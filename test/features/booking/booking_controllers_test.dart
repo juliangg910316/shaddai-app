@@ -278,6 +278,48 @@ void main() {
       controller().toggleAddon('a1');
     }
 
+    group('con dos servicios (spec 014, RF-12)', () {
+      void chooseTwo() => controller().restore(
+        BookingSelection(
+          day: dayOf(10),
+          start: at(10, 9),
+          items: const [
+            SelectedItem(s1, {'a1'}),
+            SelectedItem(c1),
+          ],
+        ),
+      );
+
+      test('guarda los dos en su orden con la duración total', () async {
+        chooseTwo();
+        expect(selection().items, hasLength(2));
+        final result = await c.read(bookingSubmitProvider).confirm();
+
+        expect(result, BookingSubmitResult.ok);
+        final saved = bookings.created.single;
+        expect([for (final item in saved.bookedItems) item.id], ['s1', 'c1']);
+        expect(saved.bookedItems.first.addons.single.id, 'a1');
+        // 45 + 90 min desde las 9:00.
+        expect(
+          saved.endTime.isAtSameMomentAs(fromSalon(at(10, 11, 15))),
+          isTrue,
+        );
+        expect(agenda().books.single.items, saved.bookedItems);
+      });
+
+      test('la comprobación previa usa la duración total', () async {
+        chooseTwo();
+        // A las 10:30 hay otro turno: s1 solo cabría; los dos, no.
+        bookings.checkData = (
+          busy: [busy('x', at(10, 10, 30), at(10, 11))],
+          mine: const <AppointmentModel>[],
+        );
+        final result = await c.read(bookingSubmitProvider).confirm();
+        expect(result, BookingSubmitResult.doesNotFit);
+        expect(agenda().books, isEmpty);
+      });
+    });
+
     test(
       'con ok, guarda el turno con la copia de lo reservado (RF-27)',
       () async {
@@ -425,7 +467,7 @@ void main() {
         final call = agenda().books.single;
         expect(call.id, bookings.created.single.id);
         expect(call.start.isAtSameMomentAs(fromSalon(at(10, 9))), isTrue);
-        expect(call.booked, bookings.created.single.bookedItems.single);
+        expect(call.items, bookings.created.single.bookedItems);
         expect(call.recipient, isNull);
       },
     );

@@ -233,17 +233,17 @@ class AdminBookingSubmitter {
     final selection = _ref.read(bookingSelectionProvider).selection;
     final recipient = _ref.read(bookingRecipientProvider).recipient;
     final start = selection.start;
-    final item = selection.item;
     final settings = _ref.read(calendarSettingsProvider).value;
     final catalog = switch (_ref.read(bookableCatalogProvider)) {
       PriceViewReady(:final value) => value,
       _ => null,
     };
-    final bookable = start == null || item == null || catalog == null
+    // La copia de cada servicio elegido, en su orden (spec 014, RF-12).
+    final items = start == null || selection.items.isEmpty || catalog == null
         ? null
-        : findBookable(catalog, item);
+        : snapshotsOf(catalog, selection.items);
     if (start == null ||
-        bookable == null ||
+        items == null ||
         settings == null ||
         recipient == null ||
         (recipient is GuestRecipient && guestErrors(recipient).isNotEmpty)) {
@@ -270,7 +270,7 @@ class AdminBookingSubmitter {
       };
       final check = checkAdminBeforeSave(
         start: start,
-        durationMinutes: bookable.durationMinutes,
+        durationMinutes: durationOfItems(items),
         settings: settings,
         busy: [
           for (final slot in data.busy)
@@ -304,17 +304,13 @@ class AdminBookingSubmitter {
           break;
       }
 
-      final addons = [
-        for (final addon in availableAddons(catalog!, item!))
-          if (selection.addonIds.contains(addon.id)) addon,
-      ];
       // Guarda el servidor, que vuelve a comprobarlo todo (spec 012, D-1).
       final agenda = _ref.read(agendaFunctionsProvider);
       final saved = await agenda
           .book(
             id: const Uuid().v4(),
             start: fromSalon(start),
-            booked: snapshotOf(bookable, addons),
+            items: items,
             recipient: agendaRecipientOf(recipient),
           )
           .timeout(agenda.timeout);

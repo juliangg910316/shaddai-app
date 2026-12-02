@@ -439,7 +439,7 @@ void main() {
       expect(saved.id, 't1');
       expect(saved.start, fromSalon(at(20, 11)));
       expect(saved.end, fromSalon(at(20, 11, 45)));
-      expect(saved.booked.id, 's1');
+      expect([for (final item in saved.items) item.id], ['s1']);
       expect(saved.person, isNull);
       final now = bookings.active.single;
       expect(now.status, 'confirmed');
@@ -705,6 +705,24 @@ void main() {
 
     FakeAgendaFunctions agenda() =>
         c.read(agendaFunctionsProvider) as FakeAgendaFunctions;
+
+    test('con dos servicios (spec 014, RF-12): guarda los dos con la '
+        'duración total', () async {
+      await edit();
+      selector().restore(
+        BookingSelection(
+          day: dayOf(20),
+          start: at(20, 11),
+          items: const [SelectedItem(s1), SelectedItem(s2)],
+        ),
+      );
+      expect((await save()).outcome, AdminEditOutcome.ok);
+      final saved = bookings.adminEdits.single;
+      expect([for (final item in saved.items) item.id], ['s1', 's2']);
+      // 45 + 60 min desde las 11:00.
+      expect(saved.end, fromSalon(at(20, 12, 45)));
+      expect(agenda().edits.single.items, saved.items);
+    });
 
     test('tras la comprobación, guarda llamando a la función con la persona '
         'y lo que tenía el turno (spec 012)', () async {

@@ -8,6 +8,7 @@ import 'package:shaddai/data/models/closure_model.dart';
 import 'package:shaddai/data/models/user_model.dart';
 import 'package:shaddai/data/repositories/agenda_functions.dart';
 import 'package:shaddai/features/auth/providers/auth_provider.dart';
+import 'package:shaddai/features/booking/logic/bookable_catalog.dart';
 import 'package:shaddai/features/booking/logic/whatsapp.dart';
 import 'package:shaddai/features/booking/providers/booking_provider.dart';
 
@@ -19,7 +20,7 @@ import 'fake_config.dart';
 typedef AgendaCall = ({
   String id,
   DateTime start,
-  BookedServiceModel booked,
+  List<BookedServiceModel> items,
   AppointmentModel? expected,
   AgendaRecipient? recipient,
 });
@@ -144,13 +145,13 @@ class FakeAgendaFunctions implements AgendaFunctions {
   Future<AgendaWriteResult> book({
     required String id,
     required DateTime start,
-    required BookedServiceModel booked,
+    required List<BookedServiceModel> items,
     AgendaRecipient? recipient,
   }) async {
     books.add((
       id: id,
       start: start,
-      booked: booked,
+      items: items,
       expected: null,
       recipient: recipient,
     ));
@@ -174,11 +175,11 @@ class FakeAgendaFunctions implements AgendaFunctions {
           clientPhone: person.clientPhone,
           clientPhotoUrl: person.clientPhotoUrl,
           startTime: start,
-          endTime: start.add(Duration(minutes: booked.durationMinutes)),
+          endTime: start.add(Duration(minutes: durationOfItems(items))),
           status: _admin ? 'confirmed' : 'waiting_confirmation',
           createdAt: _clock(),
           createdByAdmin: _admin,
-          bookedItems: [booked],
+          bookedItems: items,
         ),
       );
     }
@@ -189,14 +190,14 @@ class FakeAgendaFunctions implements AgendaFunctions {
   Future<AgendaWriteResult> edit({
     required String id,
     required DateTime start,
-    required BookedServiceModel booked,
+    required List<BookedServiceModel> items,
     required AppointmentModel expected,
     AgendaRecipient? recipient,
   }) async {
     edits.add((
       id: id,
       start: start,
-      booked: booked,
+      items: items,
       expected: expected,
       recipient: recipient,
     ));
@@ -211,7 +212,7 @@ class FakeAgendaFunctions implements AgendaFunctions {
         current.endTime == expected.endTime &&
         current.status == expected.status &&
         sameBookedItems(current.bookedItems, expected.bookedItems);
-    final end = start.add(Duration(minutes: booked.durationMinutes));
+    final end = start.add(Duration(minutes: durationOfItems(items)));
     final person = _person(recipient);
     // Como el servidor (`personChanged`): con cuenta, si es otra; sin
     // cuenta, si el turno tenía cuenta, otro nombre u otro WhatsApp.
@@ -229,7 +230,7 @@ class FakeAgendaFunctions implements AgendaFunctions {
             expected: same,
             start: start,
             end: end,
-            booked: booked,
+            items: items,
             person: changedPerson ? person : null,
           )
         : await repository.updateEditedAppointment(
@@ -237,7 +238,7 @@ class FakeAgendaFunctions implements AgendaFunctions {
             expected: same,
             start: start,
             end: end,
-            booked: booked,
+            items: items,
           );
     return saved
         ? AgendaWriteResult.ok(id)

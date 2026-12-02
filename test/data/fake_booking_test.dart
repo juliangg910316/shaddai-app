@@ -124,7 +124,7 @@ void main() {
         expected: (current) => current?.status == 'waiting_confirmation',
         start: newStart,
         end: newEnd,
-        booked: pedicure,
+        items: [pedicure],
       );
       await Future<void>.delayed(Duration.zero);
 
@@ -153,7 +153,7 @@ void main() {
         expected: (_) => true,
         start: start,
         end: end,
-        booked: booked,
+        items: [booked],
         person: const (
           clientId: null,
           clientName: 'Rosa',
@@ -175,7 +175,7 @@ void main() {
         expected: (_) => false,
         start: newStart,
         end: newEnd,
-        booked: pedicure,
+        items: [pedicure],
       );
       expect(ok, isFalse);
       expect(bookings.adminEdits, isEmpty);
@@ -190,7 +190,7 @@ void main() {
         expected: (_) => true,
         start: newStart,
         end: newEnd,
-        booked: booked,
+        items: [booked],
       );
       expect(bookings.busy.single.id, 't1');
       expect(bookings.busy.single.start, newStart);
@@ -204,7 +204,7 @@ void main() {
           expected: (_) => true,
           start: start,
           end: end,
-          booked: booked,
+          items: [booked],
         ),
         throwsException,
       );

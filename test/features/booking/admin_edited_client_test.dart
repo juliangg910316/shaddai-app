@@ -106,7 +106,7 @@ void main() {
       expected: (_) => true,
       start: fromSalon(at(20, 11)),
       end: fromSalon(at(20, 11, 45)),
-      booked: spa,
+      items: [spa],
       person: person,
     );
     expect(saved, isTrue);

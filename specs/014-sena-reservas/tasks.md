@@ -19,7 +19,7 @@ Puerta de cada tarea: tests primero (rojo → verde), `dart format lib test` sin
   - Tests: en `functions/test`: `readBookedItems` (nuevo y antiguo), `checkBookedItems` (vacío y repetido → `invalid`, un elemento cambiado → `item_changed`), `bookAppointment` y `editAppointment` con la duración total, la edición sin cambios conserva la copia, la petición antigua sigue valiendo (D-3), `expected` con `bookedItems`; `notify_admins` une los nombres con « + ».
   - Hecho cuando: las funciones escriben `bookedItems` (y borran `booked` al cambiar uno antiguo), `AppointmentModel.toMap` y `appointmentFields` del fixture compartido pasan a `bookedItems` a la vez (hasta aquí siguen con `booked`, como escriben hoy las funciones; nota de T1), y `npm test` y `npm run build` pasan.
 
-- [ ] **T4. App: enviar varios servicios.** RF-12, RF-13
+- [x] **T4. App: enviar varios servicios.** RF-12, RF-13
   - Tests: `AgendaFunctions` manda `items` y `booked` como listas y `expected.bookedItems`; `FakeAgendaFunctions.linked` escribe `bookedItems`; en los tests de `BookingSubmitter`, `BookingEditor`, `AdminBookingSubmitter` y `AdminEditController`, se reserva y se edita con dos servicios.
   - Hecho cuando: los cuatro flujos guardan la lista y sus tests pasan.
 

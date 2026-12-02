@@ -11,6 +11,7 @@ import 'package:shaddai/data/models/price_list_model.dart';
 import 'package:shaddai/data/repositories/agenda_functions.dart';
 import 'package:shaddai/features/booking/logic/bookable_catalog.dart';
 import 'package:shaddai/features/booking/logic/booking_edit.dart';
+import 'package:shaddai/features/booking/logic/booking_selection.dart';
 import 'package:shaddai/features/booking/logic/salon_time.dart';
 import 'package:shaddai/features/booking/presentation/active_appointment_view.dart';
 import 'package:shaddai/features/booking/presentation/booking_form.dart';
@@ -34,7 +35,7 @@ DateTime at(int hour, [int minute = 0]) =>
 
 BilingualText text(String es) => BilingualText(es: es, pt: '$es (pt)');
 
-/// s1 (45 min, R$ 30) con el adicional a1 (R$ 10).
+/// s1 (45 min, R$ 30) con el adicional a1 (R$ 10); s2 (30 min, R$ 20).
 final priceList = PriceListModel(
   categories: [
     PriceCategoryModel(
@@ -54,12 +55,20 @@ final priceList = PriceListModel(
           name: text('Decoración'),
           priceCents: 1000,
         ),
+        PriceItemModel(
+          id: 's2',
+          kind: PriceItemKind.service,
+          name: text('Esmaltado'),
+          priceCents: 2000,
+          durationMinutes: 30,
+        ),
       ],
     ),
   ],
 );
 
 const s1 = BookableRef(BookedKind.service, 's1');
+const s2 = BookableRef(BookedKind.service, 's2');
 
 /// Lo reservado en el turno original: s1 con a1, tal como está en la lista.
 final booked = BookedServiceModel(
@@ -162,6 +171,34 @@ void main() {
   });
 
   group('BookingEditor.save (RF-12 a RF-16, RF-26)', () {
+    test('con dos servicios (spec 014, RF-12): guarda los dos con la '
+        'duración total', () async {
+      await start();
+      bookings.editCheckData = (appointment: appointment(), busy: [own]);
+      c
+          .read(bookingSelectionProvider.notifier)
+          .restore(
+            BookingSelection(
+              day: DateTime.utc(2026, 11, 10),
+              start: at(10),
+              items: const [
+                SelectedItem(s1, {'a1'}),
+                SelectedItem(s2),
+              ],
+            ),
+          );
+
+      final result = await save();
+
+      expect(result.outcome, EditSaveOutcome.ok);
+      expect(result.changes, containsAll([EditField.items, EditField.end]));
+      final edit = bookings.edited.single;
+      expect([for (final item in edit.items) item.id], ['s1', 's2']);
+      // 45 + 30 min desde las 10:00.
+      expect(edit.end, fromSalon(at(11, 15)));
+      expect(agenda().edits.single.items, edit.items);
+    });
+
     test('ok: guarda el mismo turno con las horas nuevas y la copia nueva, '
         'devuelve lo que cambió y termina la edición', () async {
       await start();
@@ -176,7 +213,7 @@ void main() {
       expect(edit.id, 't1');
       expect(edit.start, fromSalon(at(10)));
       expect(edit.end, fromSalon(at(10, 45)));
-      expect(edit.booked, booked);
+      expect(edit.items, [booked]);
       // Como Firestore: el turno vuelve a esperar confirmación y su turno
       // ocupado tiene las horas nuevas (RF-13, RF-26).
       expect(bookings.mine.single.status, 'waiting_confirmation');
@@ -327,7 +364,7 @@ void main() {
       final call = agenda().edits.single;
       expect(call.id, 't1');
       expect(call.start, fromSalon(at(10)));
-      expect(call.booked, booked);
+      expect(call.items, [booked]);
       expect(call.expected!.startTime, appointment().startTime);
       expect(call.expected!.bookedItems, [booked]);
       expect(call.recipient, isNull);

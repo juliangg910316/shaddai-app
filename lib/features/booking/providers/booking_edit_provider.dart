@@ -100,18 +100,18 @@ class BookingEditor {
     final original = _ref.read(editTargetProvider);
     final selection = _ref.read(bookingSelectionProvider).selection;
     final start = selection.start;
-    final item = selection.item;
     final settings = _ref.read(calendarSettingsProvider).value;
     final catalog = switch (_ref.read(bookableCatalogProvider)) {
       PriceViewReady(:final value) => value,
       _ => null,
     };
-    final bookable = item == null || catalog == null
+    // La copia de cada servicio elegido, en su orden (spec 014, RF-12).
+    final items = selection.items.isEmpty || catalog == null
         ? null
-        : findBookable(catalog, item);
+        : snapshotsOf(catalog, selection.items);
     if (original == null ||
         start == null ||
-        bookable == null ||
+        items == null ||
         settings == null) {
       return failed;
     }
@@ -132,7 +132,7 @@ class BookingEditor {
         original: original,
         current: data.appointment,
         start: start,
-        durationMinutes: bookable.durationMinutes,
+        durationMinutes: durationOfItems(items),
         settings: settings,
         busy: [
           for (final slot in data.busy)
@@ -152,10 +152,6 @@ class BookingEditor {
           EditCheck.changed || EditCheck.ok => EditSaveOutcome.changed,
         };
       } else {
-        final addons = [
-          for (final addon in availableAddons(catalog!, item!))
-            if (selection.addonIds.contains(addon.id)) addon,
-        ];
         // Guarda el servidor, con lo que tenía el turno al comprobarlo, que
         // es lo que se abrió (spec 012, D-1).
         final agenda = _ref.read(agendaFunctionsProvider);
@@ -163,7 +159,7 @@ class BookingEditor {
             .edit(
               id: original.id,
               start: fromSalon(start),
-              booked: snapshotOf(bookable, addons),
+              items: items,
               expected: data.appointment!,
             )
             .timeout(agenda.timeout);

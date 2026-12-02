@@ -130,7 +130,7 @@ class FakeBookingRepository implements BookingRepository {
           String id,
           DateTime start,
           DateTime end,
-          BookedServiceModel booked,
+          List<BookedServiceModel> items,
           AppointmentPerson? person,
         })
       >[];
@@ -196,7 +196,7 @@ class FakeBookingRepository implements BookingRepository {
     required bool Function(AppointmentModel? current) expected,
     required DateTime start,
     required DateTime end,
-    required BookedServiceModel booked,
+    required List<BookedServiceModel> items,
     AppointmentPerson? person,
   }) async {
     final error = updateError;
@@ -207,7 +207,7 @@ class FakeBookingRepository implements BookingRepository {
       id: id,
       start: start,
       end: end,
-      booked: booked,
+      items: items,
       person: person,
     ));
     if (current != null) {
@@ -225,7 +225,7 @@ class FakeBookingRepository implements BookingRepository {
         status: 'confirmed',
         createdAt: current.createdAt,
         createdByAdmin: person != null || current.createdByAdmin,
-        bookedItems: [booked],
+        bookedItems: items,
       );
       AppointmentModel replace(AppointmentModel a) => a.id == id ? updated : a;
       if (active.any((a) => a.id == id)) {
@@ -250,7 +250,12 @@ class FakeBookingRepository implements BookingRepository {
 
   final edited =
       <
-        ({String id, DateTime start, DateTime end, BookedServiceModel booked})
+        ({
+          String id,
+          DateTime start,
+          DateTime end,
+          List<BookedServiceModel> items,
+        })
       >[];
 
   @override
@@ -374,13 +379,13 @@ class FakeBookingRepository implements BookingRepository {
     required bool Function(AppointmentModel? current) expected,
     required DateTime start,
     required DateTime end,
-    required BookedServiceModel booked,
+    required List<BookedServiceModel> items,
   }) async {
     final error = updateError;
     if (error != null) throw error;
     final current = mine.where((a) => a.id == id).firstOrNull;
     if (!expected(current)) return false;
-    edited.add((id: id, start: start, end: end, booked: booked));
+    edited.add((id: id, start: start, end: end, items: items));
     emitMine([
       for (final a in mine)
         a.id == id
@@ -397,7 +402,7 @@ class FakeBookingRepository implements BookingRepository {
                 // Como el `update` de Firestore: los demás campos no cambian
                 // (spec 007, RF-30).
                 createdByAdmin: a.createdByAdmin,
-                bookedItems: [booked],
+                bookedItems: items,
               )
             : a,
     ]);
