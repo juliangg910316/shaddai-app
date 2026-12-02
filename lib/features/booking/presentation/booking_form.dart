@@ -9,7 +9,6 @@ import '../../navigation/providers/tab_scroll_provider.dart';
 import '../logic/booking_selection.dart';
 import '../providers/admin_booking_provider.dart';
 import '../providers/booking_provider.dart';
-import 'addon_picker.dart';
 import 'book_button.dart';
 import 'booking_calendar.dart';
 import 'booking_notices.dart';
@@ -140,8 +139,6 @@ class _BookingFormState extends ConsumerState<BookingForm> {
               : null,
           child: const ServicePicker(),
         ),
-        const SizedBox(height: 16),
-        const AddonPicker(),
         const SizedBox(height: 16),
         BookingSummary(admin: widget.admin),
         const SizedBox(height: 24),

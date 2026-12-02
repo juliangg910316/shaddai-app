@@ -14,8 +14,9 @@ import 'booking_notices.dart';
 import 'booking_section_title.dart';
 
 /// Las horas libres del día elegido, en hora del salón (spec 005, RF-4 a
-/// RF-7). Con un servicio elegido, las que no alcanzan se ven desactivadas,
-/// pero se pueden tocar y avisan (RF-15, D-11). Si no se pudieron cargar el
+/// RF-7). Con servicios elegidos, las que no alcanzan su duración total se
+/// ven desactivadas, pero se pueden tocar y avisan (RF-15, D-11; spec 014,
+/// RF-5). Si no se pudieron cargar el
 /// calendario o los turnos ocupados, el aviso con "Reintentar" (RF-48).
 class SlotGrid extends ConsumerWidget {
   const SlotGrid({super.key});
@@ -44,14 +45,12 @@ class SlotGrid extends ConsumerWidget {
       );
     } else {
       final slots = ref.watch(freeSlotsOfDayProvider(day)) ?? const [];
-      final item = selection.item;
-      final duration = item == null
+      final duration = selection.items.isEmpty
           ? null
           : switch (catalog) {
-              PriceViewReady(:final value) => findBookable(
-                value,
-                item,
-              )?.durationMinutes,
+              PriceViewReady(:final value) => durationOfItems(
+                availableSnapshotsOf(value, selection.items),
+              ),
               _ => null,
             };
       content = slots.isEmpty

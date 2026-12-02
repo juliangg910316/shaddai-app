@@ -249,7 +249,7 @@ void main() {
             .read(freeSlotsOfDayProvider(salonDay(start)))!
             .firstWhere((s) => s.start == start),
       );
-      if (selector.selection.item == null) selector.selectItem(s1);
+      if (selector.selection.items.isEmpty) selector.toggleItem(s1);
     }
 
     test('closuresProvider pide los cierres desde hoy a las 0:00 del salón '

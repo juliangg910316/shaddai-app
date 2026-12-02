@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shaddai/data/models/booked_service_model.dart';
 import 'package:shaddai/data/models/price_list_model.dart';
 import 'package:shaddai/features/booking/logic/bookable_catalog.dart';
+import 'package:shaddai/features/booking/logic/booking_selection.dart';
 import 'package:shaddai/features/booking/presentation/booking_view.dart';
 import 'package:shaddai/features/booking/providers/booking_provider.dart';
 import 'package:shaddai/features/services/presentation/price_list_notices.dart';
@@ -11,6 +12,7 @@ import '../../helpers/fake_booking.dart';
 import '../../helpers/fake_price_list.dart';
 import '../../helpers/fake_session.dart';
 import '../../helpers/pump_app.dart';
+import '../../helpers/selection_refs.dart';
 
 // "Ahora" es el martes 10/11/2026 a las 7:00; el calendario por defecto abre
 // de 9:00 a 18:00, así que las 17:00 tienen 1 h libre.
@@ -121,8 +123,19 @@ void main() {
     await settle(tester);
   }
 
-  BookableRef? item(WidgetTester tester) =>
-      appContainer(tester).read(bookingSelectionProvider).selection.item;
+  List<BookableRef> refs(WidgetTester tester) =>
+      appContainer(tester).read(bookingSelectionProvider).selection.refs;
+
+  BookingSelection selection(WidgetTester tester) =>
+      appContainer(tester).read(bookingSelectionProvider).selection;
+
+  const s1 = BookableRef(BookedKind.service, 's1');
+  const s2 = BookableRef(BookedKind.service, 's2');
+  const p1 = BookableRef(BookedKind.service, 'p1');
+  const c1 = BookableRef(BookedKind.combo, 'c1');
+
+  /// La casilla de [name] en la lista de servicios.
+  Finder tile(String name) => find.bySemanticsLabel(RegExp('^$name, '));
 
   Future<void> tap(WidgetTester tester, Finder finder) async {
     await tester.ensureVisible(finder);
@@ -162,6 +175,139 @@ void main() {
     }
   });
 
+  testWidgets('marca varios servicios y combos, cada uno anunciado como '
+      'casilla, y desmarcar uno conserva los demás (spec 014, RF-1, RF-3)', (
+    tester,
+  ) async {
+    await pump(tester);
+    expect(find.text('Servicios'), findsOneWidget);
+    expect(
+      tester.getSemantics(tile('Manicura')),
+      isSemantics(hasCheckedState: true, isChecked: false),
+    );
+
+    await tap(tester, find.text('Manicura'));
+    await tap(tester, find.text('Pies y manos'));
+    expect(refs(tester), [s1, c1]);
+    expect(
+      tester.getSemantics(tile('Manicura')),
+      isSemantics(hasCheckedState: true, isChecked: true),
+    );
+    expect(
+      tester.getSemantics(tile('Pies y manos')),
+      isSemantics(hasCheckedState: true, isChecked: true),
+    );
+
+    // El resumen también dice "Manicura": se toca la de la lista.
+    await tap(tester, find.text('Manicura').first);
+    expect(refs(tester), [c1]);
+    expect(
+      tester.getSemantics(tile('Manicura')),
+      isSemantics(hasCheckedState: true, isChecked: false),
+    );
+  });
+
+  testWidgets('los adicionales salen debajo de cada servicio marcado y se '
+      'marcan por separado; un combo no tiene (spec 014, RF-2)', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tap(tester, find.text('Manicura'));
+    await tap(tester, find.text('Esmaltado'));
+    await tap(tester, find.text('Pies y manos'));
+
+    final addons = find.widgetWithText(CheckboxListTile, 'Decoración');
+    expect(addons, findsNWidgets(2));
+    final manicura = tester.getTopLeft(find.text('Manicura').first).dy;
+    final esmaltado = tester.getTopLeft(find.text('Esmaltado').first).dy;
+    final first = tester.getTopLeft(addons.first).dy;
+    final second = tester.getTopLeft(addons.last).dy;
+    expect(manicura < first && first < esmaltado, isTrue);
+    expect(esmaltado < second, isTrue);
+
+    await tap(tester, addons.first);
+    expect(selection(tester).items, const [
+      SelectedItem(s1, {'a1'}),
+      SelectedItem(s2),
+      SelectedItem(c1),
+    ]);
+  });
+
+  testWidgets('con una hora, lo que con lo ya elegido no cabría se ve '
+      'desactivado y avisa con la duración total (spec 014, RF-6)', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tap(tester, find.text('17:00'));
+    await tap(tester, find.text('Esmaltado'));
+
+    expect(tile('Esmaltado'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp(r'^Esmaltado.*no disponible$')),
+      findsNothing,
+    );
+    expect(
+      find.bySemanticsLabel(RegExp(r'^Manicura.*no disponible$')),
+      findsOneWidget,
+    );
+
+    await tap(tester, find.text('Manicura'));
+    expect(refs(tester), [s2]);
+    expect(
+      find.text(
+        'Con este servicio el turno dura 1 h 15 min: elige una hora con más '
+        'tiempo libre.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('un servicio que se oculta se quita con su nombre en el aviso '
+      'y los demás se conservan (spec 014, RF-7)', (tester) async {
+    await pump(tester);
+    await tap(tester, find.text('Manicura'));
+    await tap(tester, find.text('Pedicura'));
+
+    prices.change(priceList(manicuraVisible: false));
+    await settle(tester);
+    expect(refs(tester), [p1]);
+    expect(
+      find.text('Se quitó Manicura: ya no está disponible.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('el resumen muestra cada elemento con sus adicionales y su '
+      'precio, la duración total y el total (spec 014, RF-9)', (tester) async {
+    await pump(tester);
+    await tap(tester, find.text('10:00'));
+    await tap(tester, find.text('Esmaltado'));
+    await tap(tester, find.text('Decoración'));
+    await tap(tester, find.text('Pedicura'));
+
+    final summary = find.byKey(const ValueKey('bookingSummary'));
+    Finder inSummary(String t) =>
+        find.descendant(of: summary, matching: find.text(t));
+    expect(inSummary('10:00 – 11:30'), findsOneWidget);
+    expect(inSummary('Esmaltado'), findsOneWidget);
+    expect(inSummary('desde R\$ 20'), findsOneWidget);
+    expect(inSummary('Decoración · +R\$ 10'), findsOneWidget);
+    expect(inSummary('Pedicura'), findsOneWidget);
+    expect(inSummary('R\$ 40'), findsOneWidget);
+    expect(inSummary('Duración total'), findsOneWidget);
+    expect(inSummary('1 h 30 min'), findsOneWidget);
+    expect(inSummary('desde R\$ 70'), findsOneWidget);
+    final top = tester.getTopLeft(inSummary('Esmaltado')).dy;
+    expect(
+      tester.getTopLeft(inSummary('Decoración · +R\$ 10')).dy,
+      greaterThan(top),
+    );
+    expect(
+      tester.getTopLeft(inSummary('Pedicura')).dy,
+      greaterThan(tester.getTopLeft(inSummary('Decoración · +R\$ 10')).dy),
+    );
+  });
+
   testWidgets('con una hora elegida, lo que no cabe se ve desactivado y '
       'avisa con su duración (RF-12, RF-13)', (tester) async {
     await pump(tester);
@@ -177,16 +323,17 @@ void main() {
     );
 
     await tap(tester, find.text('Pies y manos'));
-    expect(item(tester), isNull);
+    expect(refs(tester), isEmpty);
     expect(
       find.text(
-        'Este servicio dura 1 h 30 min: elige una hora con más tiempo libre.',
+        'Con este servicio el turno dura 1 h 30 min: elige una hora con más '
+        'tiempo libre.',
       ),
       findsOneWidget,
     );
 
     await tap(tester, find.text('Pedicura'));
-    expect(item(tester), const BookableRef(BookedKind.service, 'p1'));
+    expect(refs(tester), [p1]);
   });
 
   testWidgets('sin hora, todos se pueden elegir (RF-14)', (tester) async {
@@ -194,7 +341,7 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('no disponible')), findsNothing);
 
     await tap(tester, find.text('Pies y manos'));
-    expect(item(tester), const BookableRef(BookedKind.combo, 'c1'));
+    expect(refs(tester), [c1]);
   });
 
   testWidgets('los adicionales del servicio aparecen sin marcar, y un combo '
@@ -210,9 +357,11 @@ void main() {
     );
     expect(find.text('Brillo'), findsNothing);
 
+    // El combo, marcado también, no añade adicionales: siguen los de la
+    // manicura.
     await tap(tester, find.text('Pies y manos'));
-    expect(find.byType(CheckboxListTile), findsNothing);
-    expect(find.text('Adicionales'), findsNothing);
+    expect(find.byType(CheckboxListTile), findsOneWidget);
+    expect(find.text('Adicionales'), findsOneWidget);
   });
 
   testWidgets('tocar otra vez el servicio elegido lo quita, con sus '
@@ -224,11 +373,8 @@ void main() {
 
     // El resumen también dice "Manicura": se toca la del selector.
     await tap(tester, find.text('Manicura').first);
-    expect(item(tester), isNull);
-    expect(
-      appContainer(tester).read(bookingSelectionProvider).selection.addonIds,
-      isEmpty,
-    );
+    expect(refs(tester), isEmpty);
+    expect(selection(tester).allAddonIds, isEmpty);
     expect(find.text('Adicionales'), findsNothing);
   });
 
@@ -250,28 +396,6 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('no disponible')), findsNothing);
   });
 
-  testWidgets('cambiar de servicio desmarca los adicionales (RF-20)', (
-    tester,
-  ) async {
-    await pump(tester);
-    await tap(tester, find.text('Manicura'));
-    await tap(tester, find.text('Decoración'));
-    expect(
-      appContainer(tester).read(bookingSelectionProvider).selection.addonIds,
-      {'a1'},
-    );
-
-    await tap(tester, find.text('Esmaltado'));
-    expect(
-      appContainer(tester).read(bookingSelectionProvider).selection.addonIds,
-      isEmpty,
-    );
-    expect(
-      tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value,
-      isFalse,
-    );
-  });
-
   testWidgets('un servicio que se oculta se quita y avisa (RF-17)', (
     tester,
   ) async {
@@ -280,10 +404,10 @@ void main() {
 
     prices.change(priceList(manicuraVisible: false));
     await settle(tester);
-    expect(item(tester), isNull);
+    expect(refs(tester), isEmpty);
     expect(find.text('Manicura'), findsNothing);
     expect(
-      find.text('El servicio elegido ya no está disponible.'),
+      find.text('Se quitó Manicura: ya no está disponible.'),
       findsOneWidget,
     );
   });

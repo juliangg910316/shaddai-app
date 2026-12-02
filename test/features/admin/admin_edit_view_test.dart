@@ -275,6 +275,22 @@ void main() {
       if (web) expect(webLocation(tester).path, '/admin');
     });
 
+    testWidgets('añade un segundo servicio y lo guarda con la duración total '
+        '($platform, spec 014, RF-12)', (tester) async {
+      await open(tester, web: web);
+      await tap(tester, find.text('Mantenimiento'));
+      await saveChanges(tester);
+      await tap(tester, inDialog(find.text('CONFIRMAR')));
+
+      final saved = bookings.adminEdits.single;
+      expect(
+        [for (final item in saved.items) item.id],
+        ['spa', 'gel-maintenance'],
+      );
+      // 45 + 90 minutos desde las 10:00.
+      expect(saved.end, fromSalon(at(20, 12, 15)));
+    });
+
     testWidgets('"Cancelar" sale sin cambiar nada ($platform, RF-35)', (
       tester,
     ) async {

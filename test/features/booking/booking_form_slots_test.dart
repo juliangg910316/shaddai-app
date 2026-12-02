@@ -9,6 +9,7 @@ import 'package:shaddai/features/booking/presentation/booking_view.dart';
 import 'package:shaddai/features/booking/providers/booking_provider.dart';
 import 'package:shaddai/features/landing/landing_content.dart';
 import 'package:shaddai/features/navigation/providers/tab_scroll_provider.dart';
+import 'package:shaddai/features/services/logic/price_list_view_logic.dart';
 import 'package:shaddai/features/services/providers/price_list_provider.dart';
 import 'package:table_calendar/table_calendar.dart';
 
@@ -219,7 +220,7 @@ void main() {
     final service = catalog.value.categories.first.services.first;
     appContainer(tester)
         .read(bookingSelectionProvider.notifier)
-        .selectItem(BookableRef(BookedKind.service, service.id));
+        .toggleItem(BookableRef(BookedKind.service, service.id));
     await settle(tester);
 
     expect(find.bySemanticsLabel('17:30, no disponible'), findsOneWidget);
@@ -228,14 +229,59 @@ void main() {
     await tapSlot(tester, '17:30');
     expect(selectedStart(tester), isNull);
     expect(
-      find.text(
-        'No hay tiempo suficiente a esta hora para un servicio de 1 h.',
-      ),
+      find.text('No hay tiempo suficiente a esta hora para un turno de 1 h.'),
       findsOneWidget,
     );
 
     await tapSlot(tester, '17:00');
     expect(selectedStart(tester), at(10, 17));
+  });
+
+  testWidgets('con dos servicios, las horas que no alcanzan la duración '
+      'total se ven desactivadas y avisan con ella (spec 014, RF-5)', (
+    tester,
+  ) async {
+    await pump(tester);
+    final catalog = appContainer(
+      tester,
+    ).read(bookableCatalogProvider) as PriceViewReady<BookableCatalog>;
+    final services = catalog.value.categories.first.services;
+    final selector = appContainer(tester)
+        .read(bookingSelectionProvider.notifier);
+    for (final service in services.take(2)) {
+      selector.toggleItem(BookableRef(BookedKind.service, service.id));
+    }
+    await settle(tester);
+    final total = services[0].durationMinutes + services[1].durationMinutes;
+    expect(total, greaterThan(60));
+
+    // Cierra a las 18:00 con horas cada 30 minutos: la última que alcanza
+    // empieza `total` minutos antes, redondeado a la media hora.
+    final lastFit = at(10, 18).subtract(Duration(minutes: total));
+    final last = DateTime.utc(
+      2026,
+      11,
+      10,
+      lastFit.hour,
+      lastFit.minute >= 30 ? 30 : 0,
+    );
+    final firstShort = last.add(const Duration(minutes: 30));
+    String hm(DateTime t) => '${t.hour}:${t.minute.toString().padLeft(2, '0')}';
+    expect(find.bySemanticsLabel(hm(last)), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('${hm(firstShort)}, no disponible'),
+      findsOneWidget,
+    );
+
+    await tapSlot(tester, hm(firstShort));
+    expect(selectedStart(tester), isNull);
+    expect(
+      find.text(
+        'No hay tiempo suficiente a esta hora para un turno de '
+        '${formatDuration(total)}.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('con un error de los turnos ocupados, el aviso con '

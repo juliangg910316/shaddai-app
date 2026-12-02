@@ -30,6 +30,7 @@ import '../../helpers/fake_agenda.dart';
 import '../../helpers/fake_booking.dart';
 import '../../helpers/fake_config.dart';
 import '../../helpers/fake_session.dart';
+import '../../helpers/selection_refs.dart';
 
 /// Abrir y cerrar la edición de la admin sin perder lo que tenía elegido
 /// para agendar (spec 008, RF-19, RF-23 a RF-25, RF-33, RF-35; plan § 5, D-2).
@@ -191,7 +192,7 @@ void main() {
     c.read(bookingRecipientProvider.notifier).chooseAccount(bea);
     selector().selectDay(dayOf(12));
     selector().selectSlot(slot(at(12, 9)));
-    selector().selectItem(s2);
+    selector().toggleItem(s2);
     await settle();
   }
 
@@ -302,7 +303,7 @@ void main() {
 
       expect(selection().day, dayOf(12));
       expect(selection().start, isNull);
-      expect(selection().item, s2);
+      expect(selection().refs, [s2]);
       expect(
         c.read(bookingSelectionProvider).notices.map((n) => n.kind),
         contains(BookingNoticeKind.slotGone),
@@ -316,7 +317,7 @@ void main() {
       editor().end();
       await settle();
       expect(selection().start, isNull);
-      expect(selection().item, isNull);
+      expect(selection().refs, isEmpty);
       expect(recipientState().recipient, isNull);
     });
 
@@ -559,7 +560,7 @@ void main() {
         expect((await save()).outcome, AdminEditOutcome.slotTaken);
         expect(bookings.adminEdits, isEmpty);
         expect(selection().start, isNull);
-        expect(selection().item, s1);
+        expect(selection().refs, [s1]);
         expect(c.read(adminEditProvider), 't1');
       },
     );
@@ -581,7 +582,7 @@ void main() {
 
     test('su propio turno ocupado no cuenta', () async {
       await edit();
-      selector().selectItem(s2);
+      selector().toggleItem(s2);
       // s2 dura 60 minutos: de 10:00 a 11:00 pisa su propio turno ocupado.
       expect((await save()).outcome, AdminEditOutcome.ok);
     });

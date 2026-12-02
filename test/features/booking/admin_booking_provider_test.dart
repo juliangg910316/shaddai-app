@@ -26,6 +26,7 @@ import '../../helpers/fake_agenda.dart';
 import '../../helpers/fake_booking.dart';
 import '../../helpers/fake_config.dart';
 import '../../helpers/fake_session.dart';
+import '../../helpers/selection_refs.dart';
 
 /// Providers de la reserva de la admin (spec 007, RF-6, RF-12, RF-14,
 /// RF-15, RF-18 a RF-20, RF-27; plan § 5).
@@ -184,7 +185,7 @@ void main() {
 
   void chooseSlotAndService() {
     selector().selectSlot(slot(at(10, 9)));
-    selector().selectItem(s1);
+    selector().toggleItem(s1);
   }
 
   group('ventana (RF-12)', () {
@@ -469,7 +470,7 @@ void main() {
       recipients().chooseAccount(ana);
       selector().selectDay(dayOf(12));
       selector().selectSlot(slot(at(12, 10)));
-      selector().selectItem(s1);
+      selector().toggleItem(s1);
 
       await confirm();
 
@@ -550,7 +551,7 @@ void main() {
       );
       expect((await confirm()).outcome, AdminBookingOutcome.slotTaken);
       expect(selection().start, isNull);
-      expect(selection().item, s1);
+      expect(selection().refs, [s1]);
 
       selector().selectSlot(slot(at(10, 9)));
       bookings.adminCheckData = (
@@ -668,7 +669,7 @@ void main() {
           expect(result.outcome, outcome);
           expect(bookings.created, isEmpty);
           expect(selection().start, dropsSlot ? isNull : at(10, 9));
-          expect(selection().item, s1);
+          expect(selection().refs, [s1]);
           expect(recipientState().recipient, AccountRecipient.of(ana));
         },
       );

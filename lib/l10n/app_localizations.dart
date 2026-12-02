@@ -1850,11 +1850,11 @@ abstract class AppLocalizations {
   /// **'Hora'**
   String get bookingStepTime;
 
-  /// Título del paso del servicio o combo (RF-10)
+  /// Título de la lista de servicios y combos, que se marcan varios (spec 014, RF-1)
   ///
   /// In es, this message translates to:
-  /// **'Servicio'**
-  String get bookingStepService;
+  /// **'Servicios'**
+  String get bookingServicesTitle;
 
   /// Título del paso de los adicionales (RF-18)
   ///
@@ -1889,13 +1889,13 @@ abstract class AppLocalizations {
   /// Se tocó un servicio que no cabe en la hora elegida (RF-13)
   ///
   /// In es, this message translates to:
-  /// **'Este servicio dura {duration}: elige una hora con más tiempo libre.'**
+  /// **'Con este servicio el turno dura {duration}: elige una hora con más tiempo libre.'**
   String bookingServiceNeedsLongerSlot(String duration);
 
   /// Se tocó una hora en la que no cabe el servicio elegido (RF-15)
   ///
   /// In es, this message translates to:
-  /// **'No hay tiempo suficiente a esta hora para un servicio de {duration}.'**
+  /// **'No hay tiempo suficiente a esta hora para un turno de {duration}.'**
   String bookingSlotTooShortFor(String duration);
 
   /// La hora elegida dejó de ser libre (RF-9)
@@ -1915,6 +1915,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'El servicio elegido ya no está disponible.'**
   String get bookingItemUnavailable;
+
+  /// Un servicio o combo elegido dejó de ofrecerse y se quitó; los demás se conservan (spec 014, RF-7)
+  ///
+  /// In es, this message translates to:
+  /// **'Se quitó {name}: ya no está disponible.'**
+  String bookingItemRemoved(String name);
 
   /// Al guardar, el servidor encontró el servicio cambiado en la lista de precios (spec 012, RF-12, RF-16)
   ///
@@ -2018,6 +2024,12 @@ abstract class AppLocalizations {
   /// **'Duración'**
   String get bookingDuration;
 
+  /// Etiqueta de la suma de las duraciones en el resumen (spec 014, RF-9)
+  ///
+  /// In es, this message translates to:
+  /// **'Duración total'**
+  String get bookingTotalDuration;
+
   /// Etiqueta del precio total en el resumen (RF-22)
   ///
   /// In es, this message translates to:
@@ -2030,16 +2042,16 @@ abstract class AppLocalizations {
   /// **'{start} – {end}'**
   String bookingTimeRange(String start, String end);
 
-  /// Encabezado del aviso al cambiar el servicio de la edición desde su detalle (spec 006, RF-28)
+  /// Encabezado del aviso al añadir un servicio a la edición desde su detalle (spec 006, RF-28; spec 014, D-5)
   ///
   /// In es, this message translates to:
-  /// **'Cambiaste el servicio:'**
+  /// **'Añadiste un servicio:'**
   String get bookingEditItemChanged;
 
   /// El servicio pedido desde el detalle no cabe en la hora de la edición (spec 006, RF-29)
   ///
   /// In es, this message translates to:
-  /// **'{service} dura {duration} y a esa hora solo hay {free} libres. Elige otra hora u otro servicio.'**
+  /// **'Con {service} el turno dura {duration} y a esa hora solo hay {free} libres. Elige otra hora u otro servicio.'**
   String bookingEditItemDoesNotFit(
     String service,
     String duration,

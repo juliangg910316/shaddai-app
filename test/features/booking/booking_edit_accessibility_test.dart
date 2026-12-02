@@ -215,7 +215,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.bySemanticsLabel('Servicio: Corto + Cromado'),
+        find.bySemanticsLabel('Servicios: Corto + Cromado'),
         findsOneWidget,
       );
       semantics.dispose();

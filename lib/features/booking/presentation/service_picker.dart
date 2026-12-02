@@ -10,12 +10,16 @@ import '../../services/providers/price_list_provider.dart';
 import '../logic/bookable_catalog.dart';
 import '../logic/free_slots.dart';
 import '../providers/booking_provider.dart';
+import 'addon_picker.dart';
 import 'booking_section_title.dart';
 
 /// Los servicios que se pueden reservar, por categoría y en el orden de la
-/// lista de precios, y después los combos (spec 005, RF-10, RF-11). Con una
-/// hora elegida, los que no caben se ven desactivados, pero se pueden tocar
-/// y avisan (RF-12, RF-13, D-11). Sin lista de precios, su aviso (RF-47).
+/// lista de precios, y después los combos (spec 005, RF-10, RF-11). Cada uno
+/// es una casilla: se marcan y desmarcan varios, y el servicio marcado
+/// muestra debajo sus adicionales (spec 014, RF-1 a RF-3). Con una hora
+/// elegida, los que con lo ya elegido no cabrían se ven desactivados, pero
+/// se pueden tocar y avisan (spec 014, RF-6; spec 005, D-11). Sin lista de
+/// precios, su aviso (RF-47).
 class ServicePicker extends ConsumerWidget {
   const ServicePicker({super.key});
 
@@ -34,18 +38,33 @@ class ServicePicker extends ConsumerWidget {
         content = const PriceListEmptyNotice();
       case PriceViewReady(value: final catalog):
         final locale = l10n.localeName;
-        final selected = ref.watch(
-          bookingSelectionProvider.select((state) => state.selection.item),
+        final items = ref.watch(
+          bookingSelectionProvider.select((state) => state.selection.items),
         );
         final slot = ref.watch(selectedFreeSlotProvider);
-        Widget tile(Bookable bookable) => _BookableTile(
-          bookable: bookable,
-          selected: bookable.ref == selected,
-          enabled: slot == null || fits(bookable.durationMinutes, slot),
-          onTap: () => ref
-              .read(bookingSelectionProvider.notifier)
-              .selectItem(bookable.ref),
-        );
+        // Lo que ya dura lo elegido: un elemento más cabe si la suma cabe.
+        final chosen = durationOfItems(availableSnapshotsOf(catalog, items));
+        Widget tile(Bookable bookable) {
+          final selected = items.any((item) => item.ref == bookable.ref);
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _BookableTile(
+                bookable: bookable,
+                selected: selected,
+                enabled:
+                    selected ||
+                    slot == null ||
+                    fits(chosen + bookable.durationMinutes, slot),
+                onTap: () => ref
+                    .read(bookingSelectionProvider.notifier)
+                    .toggleItem(bookable.ref),
+              ),
+              if (selected) AddonPicker(item: bookable.ref),
+            ],
+          );
+        }
         content = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
@@ -71,7 +90,7 @@ class ServicePicker extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        BookingSectionTitle(l10n.bookingStepService),
+        BookingSectionTitle(l10n.bookingServicesTitle),
         const SizedBox(height: 4),
         content,
       ],
@@ -110,10 +129,11 @@ class _BookableTile extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
+      // Una casilla: se anuncia marcada o no (spec 014, RF-1).
       child: Semantics(
-        button: true,
-        selected: selected,
+        checked: selected,
         enabled: enabled,
+        onTap: onTap,
         label: enabled
             ? '$name, $detail'
             : '$name, $detail, ${l10n.bookingUnavailableLabel}',
@@ -137,24 +157,41 @@ class _BookableTile extends StatelessWidget {
                   horizontal: 16,
                   vertical: 10,
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
+                child: Row(
                   children: [
-                    Text(
-                      name,
-                      style: AppText.sans(
-                        size: 15,
-                        weight: enabled ? FontWeight.w500 : FontWeight.w300,
-                        color: ink,
-                      ),
+                    Icon(
+                      selected
+                          ? Icons.check_box
+                          : Icons.check_box_outline_blank,
+                      color: ink,
                     ),
-                    Text(
-                      detail,
-                      style: AppText.sans(
-                        size: 13,
-                        color: selected ? brand.onBrandMuted : brand.inkMuted,
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            name,
+                            style: AppText.sans(
+                              size: 15,
+                              weight: enabled
+                                  ? FontWeight.w500
+                                  : FontWeight.w300,
+                              color: ink,
+                            ),
+                          ),
+                          Text(
+                            detail,
+                            style: AppText.sans(
+                              size: 13,
+                              color: selected
+                                  ? brand.onBrandMuted
+                                  : brand.inkMuted,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],

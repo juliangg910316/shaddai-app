@@ -160,7 +160,7 @@ String editFieldLabel(AppLocalizations l10n, EditField field) =>
       EditField.date => l10n.bookingStepDate,
       EditField.start => l10n.bookingEditStart,
       EditField.end => l10n.bookingEditEnd,
-      EditField.items => l10n.bookingStepService,
+      EditField.items => l10n.bookingServicesTitle,
       EditField.duration => l10n.bookingDuration,
       EditField.total => l10n.bookingTotal,
     };
@@ -181,8 +181,8 @@ String editFieldValue(
           : capitalizeFirst(DateFormat.yMMMMEEEEd(locale).format(day)),
     EditField.start => time(draft.start),
     EditField.end => time(draft.end),
-    // Cada servicio con sus adicionales unidos con « + ». Provisional hasta
-    // las pantallas con varios servicios (spec 014, T5).
+    // Cada servicio con sus adicionales unidos con « + », y los servicios
+    // separados por comas (spec 014, RF-11).
     EditField.items => [
       for (final item in draft.items)
         [item.name, ...item.addons].map((text) => text.of(locale)).join(' + '),

@@ -28,7 +28,7 @@ Future<void> openBookingConfirmation(
   final service = catalog.value.categories.first.services.first;
   container
       .read(bookingSelectionProvider.notifier)
-      .selectItem(BookableRef(BookedKind.service, service.id));
+      .toggleItem(BookableRef(BookedKind.service, service.id));
   await wait();
 
   // "Agendar turno" va al final de la lista: se baja hasta él.

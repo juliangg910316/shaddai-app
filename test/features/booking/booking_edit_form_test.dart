@@ -21,6 +21,7 @@ import '../../helpers/fake_booking.dart';
 import '../../helpers/fake_price_list.dart';
 import '../../helpers/fake_session.dart';
 import '../../helpers/pump_app.dart';
+import '../../helpers/selection_refs.dart';
 
 // Horas de pared del salón. "Ahora" es el martes 10/11/2026 a las 7:00; el
 // calendario por defecto abre de 9:00 a 18:00 y cierra los domingos. La
@@ -272,9 +273,9 @@ void main() {
       await openEdit(tester, start: at(10, 10));
       appContainer(tester)
           .read(bookingSelectionProvider.notifier)
-          .selectItem(s1);
+          .toggleItem(s1);
       await settle(tester);
-      expect(selection(tester).item, isNull);
+      expect(selection(tester).refs, isEmpty);
 
       await tap(tester, find.text('GUARDAR CAMBIOS'));
 
@@ -288,7 +289,7 @@ void main() {
       await tap(tester, find.text('10:00'));
       appContainer(tester)
           .read(bookingSelectionProvider.notifier)
-          .selectItem(s1);
+          .toggleItem(s1);
       await settle(tester);
 
       await tap(tester, find.text('GUARDAR CAMBIOS'));
@@ -342,7 +343,10 @@ void main() {
       expect(inDialog(find.text('45 min')), findsOneWidget);
       expect(inDialog(find.text('R\$ 40')), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp(r'^Fecha, cambia')), findsNothing);
-      expect(find.bySemanticsLabel(RegExp(r'^Servicio, cambia')), findsNothing);
+      expect(
+        find.bySemanticsLabel(RegExp(r'^Servicios, cambia')),
+        findsNothing,
+      );
       expect(
         inDialog(
           find.text('El turno volverá a esperar la confirmación de Beidis.'),
@@ -357,7 +361,7 @@ void main() {
       await tap(tester, find.text('10:00'));
       appContainer(tester)
           .read(bookingSelectionProvider.notifier)
-          .toggleAddon('a1');
+          .toggleAddon(s1, 'a1');
       await settle(tester);
       await save(tester);
 
@@ -370,7 +374,7 @@ void main() {
       );
       expect(
         find.bySemanticsLabel(
-          'Servicio, cambia. Antes: Manicura + Decoración. '
+          'Servicios, cambia. Antes: Manicura + Decoración. '
           'Después: Manicura.',
         ),
         findsOneWidget,

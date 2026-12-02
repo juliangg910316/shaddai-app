@@ -27,6 +27,7 @@ import '../../helpers/fake_booking.dart';
 import '../../helpers/fake_price_list.dart';
 import '../../helpers/fake_session.dart';
 import '../../helpers/pump_app.dart';
+import '../../helpers/selection_refs.dart';
 
 // Horas de pared del salón. "Ahora" es el martes 10/11/2026 a las 7:00
 // (bookingTestNow); el calendario por defecto abre de 9:00 a 18:00.
@@ -143,8 +144,8 @@ void main() {
   /// turno al abrir la edición.
   void choose(DateTime hour) {
     final selector = c.read(bookingSelectionProvider.notifier);
-    expect(selector.selection.item, s1);
-    expect(selector.selection.addonIds, {'a1'});
+    expect(selector.selection.refs, [s1]);
+    expect(selector.selection.allAddonIds, {'a1'});
     if (selector.selection.start == hour) return;
     selector.selectSlot(
       c
@@ -268,8 +269,8 @@ void main() {
         expect(bookings.edited, isEmpty);
         final selection = c.read(bookingSelectionProvider).selection;
         expect(selection.start, isNull);
-        expect(selection.item, s1);
-        expect(selection.addonIds, {'a1'});
+        expect(selection.refs, [s1]);
+        expect(selection.allAddonIds, {'a1'});
         expect(c.read(editTargetProvider), isNotNull);
       });
     }
@@ -412,7 +413,7 @@ void main() {
           } else {
             expect(c.read(editTargetProvider)?.id, 't1');
             expect(selector.selection.start, dropsSlot ? isNull : at(10));
-            expect(selector.selection.item, s1);
+            expect(selector.selection.refs, [s1]);
           }
         },
       );

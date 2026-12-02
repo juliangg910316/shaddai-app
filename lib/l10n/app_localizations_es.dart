@@ -929,7 +929,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get bookingStepTime => 'Hora';
 
   @override
-  String get bookingStepService => 'Servicio';
+  String get bookingServicesTitle => 'Servicios';
 
   @override
   String get bookingStepAddons => 'Adicionales';
@@ -950,12 +950,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String bookingServiceNeedsLongerSlot(String duration) {
-    return 'Este servicio dura $duration: elige una hora con más tiempo libre.';
+    return 'Con este servicio el turno dura $duration: elige una hora con más tiempo libre.';
   }
 
   @override
   String bookingSlotTooShortFor(String duration) {
-    return 'No hay tiempo suficiente a esta hora para un servicio de $duration.';
+    return 'No hay tiempo suficiente a esta hora para un turno de $duration.';
   }
 
   @override
@@ -969,6 +969,11 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get bookingItemUnavailable =>
       'El servicio elegido ya no está disponible.';
+
+  @override
+  String bookingItemRemoved(String name) {
+    return 'Se quitó $name: ya no está disponible.';
+  }
 
   @override
   String get bookingItemChangedOnSave =>
@@ -1027,6 +1032,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get bookingDuration => 'Duración';
 
   @override
+  String get bookingTotalDuration => 'Duración total';
+
+  @override
   String get bookingTotal => 'Total';
 
   @override
@@ -1035,7 +1043,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get bookingEditItemChanged => 'Cambiaste el servicio:';
+  String get bookingEditItemChanged => 'Añadiste un servicio:';
 
   @override
   String bookingEditItemDoesNotFit(
@@ -1043,7 +1051,7 @@ class AppLocalizationsEs extends AppLocalizations {
     String duration,
     String free,
   ) {
-    return '$service dura $duration y a esa hora solo hay $free libres. Elige otra hora u otro servicio.';
+    return 'Con $service el turno dura $duration y a esa hora solo hay $free libres. Elige otra hora u otro servicio.';
   }
 
   @override

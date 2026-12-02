@@ -287,6 +287,17 @@ void main() {
       );
     });
 
+    test('availableSnapshotsOf copia lo que sigue disponible y salta lo '
+        'demás, para pintarlo mientras se reconcilia (RF-9)', () {
+      final items = availableSnapshotsOf(catalog, const [
+        SelectedItem(s1, {'a1'}),
+        SelectedItem(BookableRef(BookedKind.service, 's2')),
+        SelectedItem(c1),
+      ]);
+      expect([for (final item in items) item.id], ['s1', 'c1']);
+      expect([for (final a in items[0].addons) a.id], ['a1']);
+    });
+
     test('snapshotsOf de una lista vacía es una lista vacía', () {
       expect(snapshotsOf(catalog, const []), isEmpty);
     });

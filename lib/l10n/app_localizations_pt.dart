@@ -929,7 +929,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get bookingStepTime => 'Horário';
 
   @override
-  String get bookingStepService => 'Serviço';
+  String get bookingServicesTitle => 'Serviços';
 
   @override
   String get bookingStepAddons => 'Adicionais';
@@ -950,12 +950,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String bookingServiceNeedsLongerSlot(String duration) {
-    return 'Este serviço dura $duration: escolha um horário com mais tempo livre.';
+    return 'Com este serviço o atendimento dura $duration: escolha um horário com mais tempo livre.';
   }
 
   @override
   String bookingSlotTooShortFor(String duration) {
-    return 'Não há tempo suficiente neste horário para um serviço de $duration.';
+    return 'Não há tempo suficiente neste horário para um atendimento de $duration.';
   }
 
   @override
@@ -969,6 +969,11 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get bookingItemUnavailable =>
       'O serviço escolhido não está mais disponível.';
+
+  @override
+  String bookingItemRemoved(String name) {
+    return '$name foi removido: não está mais disponível.';
+  }
 
   @override
   String get bookingItemChangedOnSave =>
@@ -1029,6 +1034,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get bookingDuration => 'Duração';
 
   @override
+  String get bookingTotalDuration => 'Duração total';
+
+  @override
   String get bookingTotal => 'Total';
 
   @override
@@ -1037,7 +1045,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get bookingEditItemChanged => 'Você trocou o serviço:';
+  String get bookingEditItemChanged => 'Você adicionou um serviço:';
 
   @override
   String bookingEditItemDoesNotFit(
@@ -1045,7 +1053,7 @@ class AppLocalizationsPt extends AppLocalizations {
     String duration,
     String free,
   ) {
-    return '$service dura $duration e nesse horário só há $free livres. Escolha outro horário ou outro serviço.';
+    return 'Com $service o atendimento dura $duration e nesse horário só há $free livres. Escolha outro horário ou outro serviço.';
   }
 
   @override

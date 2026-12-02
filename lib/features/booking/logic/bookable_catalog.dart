@@ -225,6 +225,16 @@ List<BookedServiceModel>? snapshotsOf(
   return snapshots;
 }
 
+/// La copia de cada elemento de [items] que sigue disponible, en orden; los
+/// que no, se saltan. Es lo que se pinta mientras la selección se reconcilia
+/// (spec 014, RF-9).
+List<BookedServiceModel> availableSnapshotsOf(
+  BookableCatalog catalog,
+  List<SelectedItem> items,
+) => [
+  for (final item in items) ...?snapshotsOf(catalog, [item]),
+];
+
 /// El precio de todo [items], en céntimos, y si es "desde": lo es si algún
 /// elemento lo es (spec 014, RF-4, RF-9).
 ({int cents, bool from}) totalOfItems(List<BookedServiceModel> items) => (

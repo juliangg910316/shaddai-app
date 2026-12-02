@@ -23,6 +23,7 @@ import '../../helpers/fake_agenda.dart';
 import '../../helpers/fake_booking.dart';
 import '../../helpers/fake_config.dart';
 import '../../helpers/fake_session.dart';
+import '../../helpers/selection_refs.dart';
 
 // Horas de pared del salón. "Ahora" es el martes 10/11/2026 a las 7:00
 // (bookingTestNow); el calendario por defecto abre de 9:00 a 18:00.
@@ -149,8 +150,8 @@ void main() {
 
     test('elige día, hora, servicio y adicionales', () {
       controller().selectSlot(slot(at(10, 9)));
-      controller().selectItem(s1);
-      controller().toggleAddon('a1');
+      controller().toggleItem(s1);
+      controller().toggleAddon(s1, 'a1');
       expect(
         selection(),
         BookingSelection(
@@ -164,13 +165,13 @@ void main() {
 
       controller().selectDay(dayOf(11));
       expect(selection().start, isNull);
-      expect(selection().item, s1);
+      expect(selection().refs, [s1]);
     });
 
     test('guarda los avisos de una acción rechazada (RF-13)', () {
       controller().selectSlot(slot(at(10, 17, 30))); // 30 min hasta el cierre
-      controller().selectItem(c1);
-      expect(selection().item, isNull);
+      controller().toggleItem(c1);
+      expect(selection().refs, isEmpty);
       expect(notices(), [
         const BookingNotice(BookingNoticeKind.needsLongerSlot, minutes: 90),
       ]);
@@ -178,7 +179,7 @@ void main() {
 
     test('consumeNotices los vacía', () {
       controller().selectSlot(slot(at(10, 17, 30)));
-      controller().selectItem(c1);
+      controller().toggleItem(c1);
       controller().consumeNotices();
       expect(notices(), isEmpty);
     });
@@ -204,8 +205,8 @@ void main() {
 
     test('al ocultarse el servicio elegido, lo quita y avisa con el nombre que '
         'tenía en la lista (RF-17; spec 014, RF-7)', () async {
-      controller().selectItem(s1);
-      controller().toggleAddon('a1');
+      controller().toggleItem(s1);
+      controller().toggleAddon(s1, 'a1');
       c.read(_priceState.notifier).state = PriceListReady(
         priceList(s1Visible: false),
       );
@@ -238,11 +239,11 @@ void main() {
       c.read(_priceState.notifier).state = const PriceListLoading();
       await settle();
       controller().requestItem(s1);
-      expect(selection().item, s1);
+      expect(selection().refs, [s1]);
 
       c.read(_priceState.notifier).state = PriceListReady(priceList());
       await settle();
-      expect(selection().item, s1);
+      expect(selection().refs, [s1]);
       expect(notices(), isEmpty);
     });
 
@@ -253,7 +254,7 @@ void main() {
 
       c.read(_priceState.notifier).state = PriceListReady(priceList());
       await settle();
-      expect(selection().item, isNull);
+      expect(selection().refs, isEmpty);
       expect(notices(), [
         const BookingNotice(BookingNoticeKind.itemUnavailable),
       ]);
@@ -262,11 +263,11 @@ void main() {
     test(
       'lo elegido se conserva al volver a leer el provider (RF-45)',
       () async {
-        controller().selectItem(s1);
+        controller().toggleItem(s1);
         final sub = c.listen(bookingSelectionProvider, (_, _) {});
         sub.close();
         await settle();
-        expect(selection().item, s1);
+        expect(selection().refs, [s1]);
       },
     );
   });
@@ -274,8 +275,8 @@ void main() {
   group('bookingSubmitProvider', () {
     void choose() {
       controller().selectSlot(slot(at(10, 9)));
-      controller().selectItem(s1);
-      controller().toggleAddon('a1');
+      controller().toggleItem(s1);
+      controller().toggleAddon(s1, 'a1');
     }
 
     group('con dos servicios (spec 014, RF-12)', () {
@@ -382,7 +383,7 @@ void main() {
       choose();
       await c.read(bookingSubmitProvider).confirm();
       expect(selection().start, isNull);
-      expect(selection().item, isNull);
+      expect(selection().refs, isEmpty);
       expect(selection().day, dayOf(10));
     });
 
@@ -397,8 +398,8 @@ void main() {
       expect(result, BookingSubmitResult.slotTaken);
       expect(bookings.created, isEmpty);
       expect(selection().start, isNull);
-      expect(selection().item, s1);
-      expect(selection().addonIds, {'a1'});
+      expect(selection().refs, [s1]);
+      expect(selection().allAddonIds, {'a1'});
       expect(selection().day, dayOf(10));
     });
 
@@ -412,7 +413,7 @@ void main() {
       expect(result, BookingSubmitResult.doesNotFit);
       expect(bookings.created, isEmpty);
       expect(selection().start, isNull);
-      expect(selection().item, s1);
+      expect(selection().refs, [s1]);
     });
 
     test(
@@ -513,8 +514,8 @@ void main() {
         expect(bookings.created, isEmpty);
         if (dropsSlot) {
           expect(selection().start, isNull);
-          expect(selection().item, s1);
-          expect(selection().addonIds, {'a1'});
+          expect(selection().refs, [s1]);
+          expect(selection().allAddonIds, {'a1'});
         } else {
           expect(selection(), before);
         }
@@ -536,7 +537,7 @@ void main() {
     );
 
     test('sin hora o sin servicio no guarda: failed (RF-24)', () async {
-      controller().selectItem(s1);
+      controller().toggleItem(s1);
       final result = await c.read(bookingSubmitProvider).confirm();
       expect(result, BookingSubmitResult.failed);
       expect(bookings.checkRequests, isEmpty);

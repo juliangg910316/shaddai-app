@@ -24,6 +24,7 @@ import 'package:shaddai/features/services/providers/price_list_provider.dart';
 import '../../helpers/fake_booking.dart';
 import '../../helpers/fake_config.dart';
 import '../../helpers/fake_session.dart';
+import '../../helpers/selection_refs.dart';
 
 /// Martes 10 de noviembre de 2026 a las 10:00 en Curitiba.
 final nowInstant = DateTime.utc(2026, 11, 10, 13);
@@ -541,8 +542,8 @@ void main() {
       c.read(editTargetProvider.notifier).end();
       await settle();
       expect(selection(c).start, isNull);
-      expect(selection(c).item, isNull);
-      expect(selection(c).addonIds, isEmpty);
+      expect(selection(c).refs, isEmpty);
+      expect(selection(c).allAddonIds, isEmpty);
     });
 
     test('el propio turno no cuenta como ocupado, y su hora sale libre '
@@ -706,7 +707,11 @@ void main() {
           BookingSelection(
             day: today,
             start: at(9),
-            items: [SelectedItem(short)],
+            // Se añade a lo que tenía (spec 014, D-5).
+            items: [
+              SelectedItem(s1, {'a1'}),
+              SelectedItem(short),
+            ],
           ),
         );
         expect(
@@ -727,11 +732,11 @@ void main() {
       c.read(bookingSelectionProvider.notifier).consumeNotices();
 
       c.read(bookingSelectionProvider.notifier).requestItem(short);
-      expect(selection(c).item, s1);
+      expect(selection(c).refs, [s1]);
 
       c.read(priceState.notifier).state = PriceListReady(list);
       await settle();
-      expect(selection(c).item, short);
+      expect(selection(c).refs, [s1, short]);
       expect(
         c.read(bookingSelectionProvider).notices.map((n) => n.kind),
         contains(BookingNoticeKind.editItemChanged),

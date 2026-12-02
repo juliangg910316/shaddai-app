@@ -30,11 +30,6 @@ class BookingSelection {
   /// Lo elegido, en el orden en que se marcó; cada elemento, una sola vez.
   final List<SelectedItem> items;
 
-  /// El primer elemento y sus adicionales. Provisional: las pantallas y el
-  /// envío aún trabajan con uno solo (spec 014, hasta T4 y T5).
-  BookableRef? get item => items.firstOrNull?.ref;
-  Set<String> get addonIds => items.firstOrNull?.addonIds ?? const {};
-
   /// Si [ref] está elegido.
   bool contains(BookableRef ref) => items.any((item) => item.ref == ref);
 
