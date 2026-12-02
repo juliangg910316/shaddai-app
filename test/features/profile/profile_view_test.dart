@@ -61,7 +61,7 @@ AppointmentModel appointment({
     endTime: from.add(const Duration(minutes: 45)),
     status: status,
     createdAt: bookingTestNow,
-    booked: noBooked ? null : (withBooked ?? booked),
+    bookedItems: noBooked ? const [] : [withBooked ?? booked],
   );
 }
 
@@ -303,7 +303,7 @@ void main() {
         endTime: from.add(const Duration(minutes: 45)),
         status: status,
         createdAt: bookingTestNow,
-        booked: booked,
+        bookedItems: [booked],
         cancelledByClient: byClient,
       );
     }

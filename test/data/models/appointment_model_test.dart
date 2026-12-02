@@ -25,26 +25,37 @@ void main() {
     ],
   );
 
-  AppointmentModel appointment({BookedServiceModel? booked}) =>
-      AppointmentModel(
-        id: 'ap1',
-        clientId: 'u1',
-        clientName: 'Ana',
-        clientPhone: '+55 41 99999-0000',
-        clientPhotoUrl: 'https://example.com/ana.png',
-        startTime: start,
-        endTime: end,
-        status: 'waiting_confirmation',
-        createdAt: created,
-        booked: booked,
-      );
+  const pedicure = BookedServiceModel(
+    kind: BookedKind.combo,
+    id: 'c1',
+    name: BilingualText(es: 'Spa de pies', pt: 'Spa dos pés'),
+    priceCents: 7000,
+    durationMinutes: 90,
+  );
 
-  test('ida y vuelta con lo reservado (RF-27)', () {
-    final map = appointment(booked: booked).toMap();
+  AppointmentModel appointment({
+    List<BookedServiceModel> bookedItems = const [],
+  }) => AppointmentModel(
+    id: 'ap1',
+    clientId: 'u1',
+    clientName: 'Ana',
+    clientPhone: '+55 41 99999-0000',
+    clientPhotoUrl: 'https://example.com/ana.png',
+    startTime: start,
+    endTime: end,
+    status: 'waiting_confirmation',
+    createdAt: created,
+    bookedItems: bookedItems,
+  );
+
+  test('ida y vuelta con lo reservado (spec 005, RF-27)', () {
+    final map = appointment(bookedItems: [booked]).toMap();
     expect(map['startTime'], start);
     expect(map['endTime'], end);
     expect(map['createdAt'], created);
+    // Como escriben hoy las funciones (spec 012); pasa a bookedItems en T3.
     expect(map['booked'], booked.toMap());
+    expect(map.containsKey('bookedItems'), isFalse);
 
     final read = AppointmentModel.fromMap(map, 'ap1');
     expect(read.id, 'ap1');
@@ -56,18 +67,82 @@ void main() {
     expect(read.endTime, end);
     expect(read.createdAt, created);
     expect(read.status, 'waiting_confirmation');
-    expect(read.booked!.toMap(), booked.toMap());
+    expect(read.bookedItems, [booked]);
   });
 
-  test('un turno sin lo reservado se lee con booked == null (RF-51)', () {
+  test('lee bookedItems con varios elementos, en orden (spec 014, RF-10)', () {
+    final map = {
+      ...appointment().toMap(),
+      'bookedItems': [booked.toMap(), pedicure.toMap()],
+    };
+    expect(AppointmentModel.fromMap(map, 'ap1').bookedItems, [
+      booked,
+      pedicure,
+    ]);
+  });
+
+  test('un turno antiguo con un solo booked se lee como lista de uno '
+      '(spec 014, RF-10)', () {
+    final map = {...appointment().toMap(), 'booked': booked.toMap()};
+    expect(AppointmentModel.fromMap(map, 'ap1').bookedItems, [booked]);
+  });
+
+  test('bookedItems manda sobre el booked antiguo', () {
+    final map = {
+      ...appointment().toMap(),
+      'booked': booked.toMap(),
+      'bookedItems': [pedicure.toMap()],
+    };
+    expect(AppointmentModel.fromMap(map, 'ap1').bookedItems, [pedicure]);
+  });
+
+  test('un turno sin lo reservado se lee con la lista vacía (spec 005, '
+      'RF-51)', () {
     final map = appointment().toMap();
+    expect(map.containsKey('bookedItems'), isFalse);
     expect(map.containsKey('booked'), isFalse);
-    expect(AppointmentModel.fromMap(map, 'ap1').booked, isNull);
+    expect(AppointmentModel.fromMap(map, 'ap1').bookedItems, isEmpty);
   });
 
-  test('lo reservado que no se puede leer queda en null', () {
-    final map = {...appointment().toMap(), 'booked': 'texto'};
-    expect(AppointmentModel.fromMap(map, 'ap1').booked, isNull);
+  test('lo reservado que no se puede leer se omite', () {
+    expect(
+      AppointmentModel.fromMap({
+        ...appointment().toMap(),
+        'booked': 'texto',
+      }, 'ap1').bookedItems,
+      isEmpty,
+    );
+    expect(
+      AppointmentModel.fromMap({
+        ...appointment().toMap(),
+        'bookedItems': ['texto', booked.toMap(), 3],
+      }, 'ap1').bookedItems,
+      [booked],
+    );
+    // Una lista que no es lista vuelve al booked antiguo.
+    expect(
+      AppointmentModel.fromMap({
+        ...appointment().toMap(),
+        'bookedItems': 'texto',
+        'booked': booked.toMap(),
+      }, 'ap1').bookedItems,
+      [booked],
+    );
+  });
+
+  test('el total y la duración suman todos los elementos (spec 014, RF-4)', () {
+    final read = appointment(bookedItems: [booked, pedicure]);
+    expect(read.totalCents, 3000 + 1500 + 7000);
+    expect(read.bookedMinutes, 45 + 90);
+    expect(appointment().totalCents, 0);
+    expect(appointment().bookedMinutes, 0);
+  });
+
+  test('sameBookedItems compara en orden y por valor', () {
+    expect(sameBookedItems([booked, pedicure], [booked, pedicure]), isTrue);
+    expect(sameBookedItems([booked, pedicure], [pedicure, booked]), isFalse);
+    expect(sameBookedItems([booked], [booked, pedicure]), isFalse);
+    expect(sameBookedItems(const [], const []), isTrue);
   });
 
   test('los campos que faltan toman su valor por defecto', () {
@@ -131,7 +206,7 @@ void main() {
         status: 'confirmed',
         createdAt: created,
         createdByAdmin: true,
-        booked: booked,
+        bookedItems: [booked],
       );
       final map = guest.toMap();
       expect(map.containsKey('clientId'), isTrue);
@@ -242,7 +317,7 @@ void main() {
         'endTime': end,
         'status': 'confirmed',
       }, 'ap1');
-      expect(read.booked, isNull);
+      expect(read.bookedItems, isEmpty);
       expect(read.cancelledByClient, isFalse);
       expect(read.accountDeleted, isFalse);
     });

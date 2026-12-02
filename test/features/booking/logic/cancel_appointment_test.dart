@@ -44,7 +44,7 @@ AppointmentModel stored({
   endTime: fromSalon(end ?? at(11)),
   status: status,
   createdAt: DateTime.utc(2026, 11, 1),
-  booked: booked,
+  bookedItems: [?booked],
 );
 
 void main() {

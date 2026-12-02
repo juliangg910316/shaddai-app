@@ -4,6 +4,7 @@
 library;
 
 import '../../../data/models/appointment_model.dart';
+import '../../../data/models/booked_service_model.dart';
 import '../../../data/models/calendar_settings_model.dart';
 import '../../../data/models/user_model.dart';
 import 'admin_booking.dart';
@@ -130,7 +131,7 @@ bool _changedSince(EditOriginal original, AppointmentModel current) {
   return now.start != original.start ||
       now.end != original.end ||
       now.status != original.status ||
-      now.booked != original.booked ||
+      !sameBookedItems(now.bookedItems, original.bookedItems) ||
       now.clientId != original.clientId ||
       now.clientName != original.clientName ||
       now.clientPhone != original.clientPhone ||

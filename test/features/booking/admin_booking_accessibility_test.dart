@@ -62,13 +62,15 @@ AppointmentModel anaActive() => AppointmentModel(
   endTime: fromSalon(DateTime.utc(2026, 11, 20, 10, 30)),
   status: 'confirmed',
   createdAt: DateTime.utc(2026, 11, 1),
-  booked: const BookedServiceModel(
-    kind: BookedKind.service,
-    id: 'gel-short',
-    name: BilingualText(es: 'Corto', pt: 'Curto'),
-    priceCents: 15000,
-    durationMinutes: 120,
-  ),
+  bookedItems: [
+    const BookedServiceModel(
+      kind: BookedKind.service,
+      id: 'gel-short',
+      name: BilingualText(es: 'Corto', pt: 'Curto'),
+      priceCents: 15000,
+      durationMinutes: 120,
+    ),
+  ],
 );
 
 /// Un turno de una persona sin cuenta que agendó la admin.

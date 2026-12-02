@@ -45,13 +45,15 @@ AppointmentModel anaAppointment() => AppointmentModel(
   endTime: fromSalon(at(10, 10, 15)),
   status: 'confirmed',
   createdAt: DateTime.utc(2026, 11, 1),
-  booked: const BookedServiceModel(
-    kind: BookedKind.service,
-    id: 'spa',
-    name: BilingualText(es: 'Spa de manos', pt: 'Spa das mãos'),
-    priceCents: 5500,
-    durationMinutes: 45,
-  ),
+  bookedItems: [
+    const BookedServiceModel(
+      kind: BookedKind.service,
+      id: 'spa',
+      name: BilingualText(es: 'Spa de manos', pt: 'Spa das mãos'),
+      priceCents: 5500,
+      durationMinutes: 45,
+    ),
+  ],
 );
 
 void main() {

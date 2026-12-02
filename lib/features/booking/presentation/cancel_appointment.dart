@@ -83,7 +83,7 @@ class _CancelAppointmentDialogState
     final start = toSalon(widget.appointment.startTime);
     final end = toSalon(widget.appointment.endTime);
     final hm = DateFormat.Hm(locale);
-    final service = widget.appointment.booked?.name.of(locale);
+    final service = widget.appointment.bookedItems.firstOrNull?.name.of(locale);
     final body = AppText.sans(size: 15, color: brand.ink, height: 1.5);
 
     return PopScope(

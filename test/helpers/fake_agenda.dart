@@ -178,7 +178,7 @@ class FakeAgendaFunctions implements AgendaFunctions {
           status: _admin ? 'confirmed' : 'waiting_confirmation',
           createdAt: _clock(),
           createdByAdmin: _admin,
-          booked: booked,
+          bookedItems: [booked],
         ),
       );
     }
@@ -210,7 +210,7 @@ class FakeAgendaFunctions implements AgendaFunctions {
         current.startTime == expected.startTime &&
         current.endTime == expected.endTime &&
         current.status == expected.status &&
-        current.booked == expected.booked;
+        sameBookedItems(current.bookedItems, expected.bookedItems);
     final end = start.add(Duration(minutes: booked.durationMinutes));
     final person = _person(recipient);
     // Como el servidor (`personChanged`): con cuenta, si es otra; sin

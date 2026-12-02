@@ -48,7 +48,7 @@ AppointmentModel appointment({
     endTime: fromSalon(end ?? from.add(const Duration(minutes: 45))),
     status: status,
     createdAt: fromSalon(wall(1, 9)),
-    booked: booked,
+    bookedItems: [?booked],
   );
 }
 

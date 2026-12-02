@@ -87,7 +87,7 @@ String _verdict(Map<String, Object?> c) {
     start: range.start,
     end: range.end,
     status: 'confirmed',
-    booked: null,
+    bookedItems: const [],
   );
   if (!isEditDaySelectable(
     day,
@@ -189,13 +189,15 @@ void main() {
       status: 'confirmed',
       createdAt: DateTime.utc(2026, 11, 23, 13),
       createdByAdmin: true,
-      booked: const BookedServiceModel(
-        kind: BookedKind.service,
-        id: 'mani',
-        name: BilingualText(es: 'Manicura', pt: 'Manicure'),
-        priceCents: 3000,
-        durationMinutes: 60,
-      ),
+      bookedItems: [
+        const BookedServiceModel(
+          kind: BookedKind.service,
+          id: 'mani',
+          name: BilingualText(es: 'Manicura', pt: 'Manicure'),
+          priceCents: 3000,
+          durationMinutes: 60,
+        ),
+      ],
     );
     expect(
       appointment.toMap().keys.toList()..sort(),

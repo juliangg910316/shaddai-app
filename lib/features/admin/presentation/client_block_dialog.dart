@@ -114,7 +114,7 @@ class _ClientBlockDialogState extends ConsumerState<_ClientBlockDialog> {
                   ),
                   style: body,
                 ),
-                if (appointment.booked case final booked?)
+                if (appointment.bookedItems.firstOrNull case final booked?)
                   Text(
                     bookedLabel(booked, locale),
                     style: AppText.serif(size: 18, color: brand.inkStrong),

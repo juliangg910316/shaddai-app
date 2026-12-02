@@ -105,13 +105,15 @@ AppointmentModel anaAppointment({String? clientId = 'ana'}) => AppointmentModel(
   endTime: fromSalon(at(20, 10, 45)),
   status: 'confirmed',
   createdAt: DateTime.utc(2026, 11, 1),
-  booked: BookedServiceModel(
-    kind: BookedKind.service,
-    id: 's1',
-    name: text('Manicura'),
-    priceCents: 3000,
-    durationMinutes: 45,
-  ),
+  bookedItems: [
+    BookedServiceModel(
+      kind: BookedKind.service,
+      id: 's1',
+      name: text('Manicura'),
+      priceCents: 3000,
+      durationMinutes: 45,
+    ),
+  ],
 );
 
 Future<void> settle() async {
@@ -458,7 +460,7 @@ void main() {
           endTime: fromSalon(at(20, 10, 45)),
           status: 'waiting_confirmation',
           createdAt: DateTime.utc(2026, 11, 1),
-          booked: anaAppointment().booked,
+          bookedItems: anaAppointment().bookedItems,
         ),
       );
       selector().selectSlot(slot(at(20, 11)));
@@ -520,7 +522,7 @@ void main() {
           status: 'confirmed',
           createdAt: DateTime.utc(2026, 11, 1),
           createdByAdmin: true,
-          booked: anaAppointment().booked,
+          bookedItems: anaAppointment().bookedItems,
         ),
       );
       selector().selectSlot(slot(at(20, 11)));
@@ -643,7 +645,7 @@ void main() {
           endTime: fromSalon(at(20, 10, 45)),
           status: 'cancelled',
           createdAt: DateTime.utc(2026, 11, 1),
-          booked: anaAppointment().booked,
+          bookedItems: anaAppointment().bookedItems,
         ),
       );
       expect((await save()).outcome, AdminEditOutcome.notActive);
@@ -664,7 +666,7 @@ void main() {
           endTime: fromSalon(at(20, 14, 45)),
           status: 'waiting_confirmation',
           createdAt: DateTime.utc(2026, 11, 1),
-          booked: anaAppointment().booked,
+          bookedItems: anaAppointment().bookedItems,
         ),
       );
       expect((await save()).outcome, AdminEditOutcome.changed);
@@ -846,7 +848,7 @@ void main() {
           endTime: fromSalon(at(20, 10, 45)),
           status: 'confirmed',
           createdAt: DateTime.utc(2026, 11, 1),
-          booked: anaAppointment().booked,
+          bookedItems: anaAppointment().bookedItems,
         ),
       );
       await settle();

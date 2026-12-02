@@ -40,7 +40,7 @@ EditOriginal original(DateTime start, DateTime end) => EditOriginal(
   start: start,
   end: end,
   status: 'confirmed',
-  booked: booked,
+  bookedItems: [booked],
 );
 
 BusyRange busy(DateTime start, DateTime end) => (start: start, end: end);
@@ -174,14 +174,14 @@ void main() {
         endTime: fromSalon(at(10)),
         status: 'confirmed',
         createdAt: fromSalon(at(7)),
-        booked: booked,
+        bookedItems: [booked],
       );
       final o = EditOriginal.of(appointment);
       expect(o.id, 't1');
       expect(o.start, at(9));
       expect(o.end, at(10));
       expect(o.status, 'confirmed');
-      expect(o.booked, booked);
+      expect(o.bookedItems, [booked]);
     });
   });
 
@@ -394,20 +394,22 @@ void main() {
       start: at(9),
       end: at(10),
       status: 'confirmed',
-      booked: const BookedServiceModel(
-        kind: BookedKind.service,
-        id: 's1',
-        name: BilingualText(es: 'Manicura', pt: 'Manicure'),
-        priceCents: 5000,
-        durationMinutes: 60,
-        addons: [
-          BookedAddonModel(
-            id: 'a1',
-            name: BilingualText(es: 'Decoración', pt: 'Decoração'),
-            priceCents: 1000,
-          ),
-        ],
-      ),
+      bookedItems: [
+        const BookedServiceModel(
+          kind: BookedKind.service,
+          id: 's1',
+          name: BilingualText(es: 'Manicura', pt: 'Manicure'),
+          priceCents: 5000,
+          durationMinutes: 60,
+          addons: [
+            BookedAddonModel(
+              id: 'a1',
+              name: BilingualText(es: 'Decoración', pt: 'Decoração'),
+              priceCents: 1000,
+            ),
+          ],
+        ),
+      ],
     );
 
     BookingDraft after({
@@ -528,7 +530,7 @@ void main() {
       endTime: fromSalon(end ?? at(10)),
       status: status,
       createdAt: fromSalon(at(7)),
-      booked: bookedNow,
+      bookedItems: [?bookedNow],
     );
 
     EditCheck check({
@@ -627,7 +629,7 @@ void main() {
       endTime: fromSalon(at(10)),
       status: 'confirmed',
       createdAt: fromSalon(at(7)),
-      booked: booked,
+      bookedItems: [booked],
     );
 
     EditCheck check(DateTime start, int duration, List<BusyRange> closures) =>

@@ -416,7 +416,7 @@ class _ConflictCard extends StatelessWidget {
               color: brand.inkStrong,
             ),
           ),
-          if (appointment.booked case final booked?) ...[
+          if (appointment.bookedItems.firstOrNull case final booked?) ...[
             const SizedBox(height: 4),
             Text(
               bookedLabel(booked, locale),

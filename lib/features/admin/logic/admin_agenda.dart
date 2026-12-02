@@ -6,6 +6,7 @@
 library;
 
 import '../../../data/models/appointment_model.dart';
+import '../../../data/models/booked_service_model.dart';
 import '../../booking/logic/booking_edit.dart';
 import '../../booking/logic/booking_rules.dart';
 import '../../booking/logic/salon_time.dart';
@@ -125,7 +126,7 @@ AdminCancelCheck checkAdminCancelBeforeSave({
   final now = EditOriginal.of(current);
   if (now.start != shown.start ||
       now.end != shown.end ||
-      now.booked != shown.booked) {
+      !sameBookedItems(now.bookedItems, shown.bookedItems)) {
     return AdminCancelCheck.changed;
   }
   return AdminCancelCheck.ok;

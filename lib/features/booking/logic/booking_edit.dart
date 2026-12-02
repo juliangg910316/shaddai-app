@@ -88,7 +88,7 @@ class EditOriginal {
     required this.start,
     required this.end,
     required this.status,
-    required this.booked,
+    this.bookedItems = const [],
     this.clientId,
     this.clientName = '',
     this.clientPhone = '',
@@ -102,7 +102,7 @@ class EditOriginal {
     start: toSalon(appointment.startTime),
     end: toSalon(appointment.endTime),
     status: appointment.status,
-    booked: appointment.booked,
+    bookedItems: appointment.bookedItems,
     clientId: appointment.clientId,
     clientName: appointment.clientName,
     clientPhone: appointment.clientPhone,
@@ -117,9 +117,10 @@ class EditOriginal {
   final DateTime end;
   final String status;
 
-  /// Lo reservado. Todo turno de la spec 005 lo tiene; es `null` solo si el
-  /// documento no se pudo leer bien.
-  final BookedServiceModel? booked;
+  /// Lo reservado, en el orden elegido (spec 014, RF-10). Todo turno de la
+  /// spec 005 tiene algo; está vacío solo si el documento no se pudo leer
+  /// bien.
+  final List<BookedServiceModel> bookedItems;
 
   /// La persona del turno y si lo agendó la admin. Solo los usa la edición
   /// de la admin (spec 008, plan § 4.3): `clientId` es `null` sin cuenta.
@@ -256,7 +257,9 @@ class BookingDraft {
 
 /// Lo guardado en el turno original.
 BookingDraft draftOfOriginal(EditOriginal original) {
-  final booked = original.booked;
+  // Hasta que el antes y el después admitan varios servicios (spec 014,
+  // T2), el primero.
+  final booked = original.bookedItems.firstOrNull;
   return BookingDraft(
     day: salonDay(original.start),
     start: original.start,
@@ -379,7 +382,7 @@ EditCheck checkEditBeforeSave({
   if (now.start != original.start ||
       now.end != original.end ||
       now.status != original.status ||
-      now.booked != original.booked) {
+      !sameBookedItems(now.bookedItems, original.bookedItems)) {
     return EditCheck.changed;
   }
   if (!isEditable(

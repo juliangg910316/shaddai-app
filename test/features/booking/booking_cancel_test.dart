@@ -66,7 +66,7 @@ AppointmentModel appointment({
     endTime: from.add(const Duration(hours: 1)),
     status: status,
     createdAt: bookingTestNow,
-    booked: booked,
+    bookedItems: [booked],
   );
 }
 

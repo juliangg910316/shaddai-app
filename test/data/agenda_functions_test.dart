@@ -77,7 +77,7 @@ final _current = AppointmentModel(
   endTime: DateTime.utc(2026, 11, 24, 14),
   status: 'waiting_confirmation',
   createdAt: DateTime.utc(2026, 11, 20),
-  booked: _mani,
+  bookedItems: [_mani],
 );
 
 /// Llamar a las funciones de la agenda desde la app (spec 012, RF-16,

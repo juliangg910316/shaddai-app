@@ -37,13 +37,15 @@ final appointment = AppointmentModel(
   endTime: fromSalon(at(9, 45)),
   status: 'confirmed',
   createdAt: bookingTestNow,
-  booked: const BookedServiceModel(
-    kind: BookedKind.service,
-    id: 's1',
-    name: BilingualText(es: 'Manicura', pt: 'Manicure'),
-    priceCents: 3000,
-    durationMinutes: 45,
-  ),
+  bookedItems: [
+    const BookedServiceModel(
+      kind: BookedKind.service,
+      id: 's1',
+      name: BilingualText(es: 'Manicura', pt: 'Manicure'),
+      priceCents: 3000,
+      durationMinutes: 45,
+    ),
+  ],
 );
 
 /// El calendario por defecto con un margen de edición de [minutes].
@@ -91,20 +93,22 @@ final withAddon = AppointmentModel(
   endTime: fromSalon(at(9, 45)),
   status: 'confirmed',
   createdAt: bookingTestNow,
-  booked: BookedServiceModel(
-    kind: BookedKind.service,
-    id: 's1',
-    name: text('Manicura', 'Manicure'),
-    priceCents: 3000,
-    durationMinutes: 45,
-    addons: [
-      BookedAddonModel(
-        id: 'a1',
-        name: text('Decoración', 'Decoração'),
-        priceCents: 1000,
-      ),
-    ],
-  ),
+  bookedItems: [
+    BookedServiceModel(
+      kind: BookedKind.service,
+      id: 's1',
+      name: text('Manicura', 'Manicure'),
+      priceCents: 3000,
+      durationMinutes: 45,
+      addons: [
+        BookedAddonModel(
+          id: 'a1',
+          name: text('Decoración', 'Decoração'),
+          priceCents: 1000,
+        ),
+      ],
+    ),
+  ],
 );
 
 Future<void> settle(WidgetTester tester) async {

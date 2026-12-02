@@ -354,13 +354,15 @@ void main() {
           endTime: fromSalon(at(10, 9, 45)),
           status: 'confirmed',
           createdAt: bookingTestNow,
-          booked: BookedServiceModel(
-            kind: BookedKind.service,
-            id: 's1',
-            name: text('Manicura'),
-            priceCents: 3000,
-            durationMinutes: 45,
-          ),
+          bookedItems: [
+            BookedServiceModel(
+              kind: BookedKind.service,
+              id: 's1',
+              name: text('Manicura'),
+              priceCents: 3000,
+              durationMinutes: 45,
+            ),
+          ],
         );
         final own = BusySlot(
           id: 't1',

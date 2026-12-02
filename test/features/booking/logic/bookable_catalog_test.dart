@@ -229,6 +229,92 @@ void main() {
     });
   });
 
+  group('varios servicios (spec 014)', () {
+    const s1 = BookableRef(BookedKind.service, 's1');
+    const s3 = BookableRef(BookedKind.service, 's3');
+    const c1 = BookableRef(BookedKind.combo, 'c1');
+
+    test(
+      'SelectedItem se compara por valor, con los adicionales sin orden',
+      () {
+        expect(
+          const SelectedItem(s1, {'a1', 'a3'}),
+          const SelectedItem(s1, {'a3', 'a1'}),
+        );
+        expect(
+          const SelectedItem(s1, {'a1'}).hashCode,
+          const SelectedItem(s1, {'a1'}).hashCode,
+        );
+        expect(const SelectedItem(s1), isNot(const SelectedItem(s1, {'a1'})));
+        expect(const SelectedItem(s1), isNot(const SelectedItem(s3)));
+      },
+    );
+
+    test('snapshotsOf copia cada elemento en el orden elegido, con sus '
+        'adicionales en el orden del catálogo (RF-10)', () {
+      final items = snapshotsOf(catalog, const [
+        SelectedItem(c1),
+        SelectedItem(s1, {'a3', 'a1'}),
+        SelectedItem(s3, {'a4'}),
+      ])!;
+      expect([for (final item in items) item.id], ['c1', 's1', 's3']);
+      expect(items[0].kind, BookedKind.combo);
+      expect([for (final a in items[1].addons) a.id], ['a1', 'a3']);
+      expect([for (final a in items[2].addons) a.id], ['a4']);
+      expect(
+        items[1],
+        snapshotOf(findBookable(catalog, s1)!, [
+          for (final a in availableAddons(catalog, s1))
+            if (a.id == 'a1' || a.id == 'a3') a,
+        ]),
+      );
+    });
+
+    test('snapshotsOf da null si algo ya no se puede reservar (RF-7)', () {
+      expect(
+        snapshotsOf(catalog, const [
+          SelectedItem(s1),
+          SelectedItem(BookableRef(BookedKind.service, 's2')),
+        ]),
+        isNull,
+      );
+      // Un adicional que no es de la categoría del servicio.
+      expect(
+        snapshotsOf(catalog, const [
+          SelectedItem(s1, {'a4'}),
+        ]),
+        isNull,
+      );
+    });
+
+    test('snapshotsOf de una lista vacía es una lista vacía', () {
+      expect(snapshotsOf(catalog, const []), isEmpty);
+    });
+
+    test('totalOfItems suma precios y adicionales; "desde" si alguno lo '
+        'es (RF-4, RF-9)', () {
+      final items = snapshotsOf(catalog, const [
+        SelectedItem(s1, {'a1'}),
+        SelectedItem(c1),
+      ])!;
+      expect(totalOfItems(items), (cents: 3000 + 1500 + 7000, from: true));
+      final plain = snapshotsOf(catalog, const [SelectedItem(s3)])!;
+      expect(totalOfItems(plain), (cents: 3000, from: false));
+      expect(totalOfItems(const []), (cents: 0, from: false));
+    });
+
+    test('durationOfItems suma servicios y combos; los adicionales cuentan '
+        '0 min (RF-4, D-6)', () {
+      final items = snapshotsOf(catalog, const [
+        SelectedItem(s1, {'a1', 'a3'}),
+        SelectedItem(c1),
+        SelectedItem(s3, {'a4'}),
+      ])!;
+      expect(durationOfItems(items), 45 + 90 + 45);
+      expect(durationOfItems(const []), 0);
+    });
+  });
+
   test('BookableRef se compara por valor', () {
     expect(
       const BookableRef(BookedKind.service, 's1'),

@@ -332,7 +332,7 @@ String activeAppointmentMessage(
 ) {
   final locale = l10n.localeName;
   final start = toSalon(appointment.startTime);
-  final booked = appointment.booked;
+  final booked = appointment.bookedItems.firstOrNull;
   return l10n.bookingRecipientActive(
     DateFormat.yMMMMEEEEd(locale).format(start),
     DateFormat.Hm(locale).format(start),

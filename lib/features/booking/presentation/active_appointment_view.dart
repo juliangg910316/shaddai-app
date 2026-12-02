@@ -42,7 +42,7 @@ class ActiveAppointmentView extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final brand = context.brand;
     final locale = l10n.localeName;
-    final booked = appointment.booked;
+    final booked = appointment.bookedItems.firstOrNull;
     final start = toSalon(appointment.startTime);
     final end = toSalon(appointment.endTime);
     final hm = DateFormat.Hm(locale);

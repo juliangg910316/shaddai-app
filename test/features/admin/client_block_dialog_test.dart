@@ -47,13 +47,15 @@ AppointmentModel appointment({
     endTime: start.add(const Duration(minutes: 45)),
     status: status,
     createdAt: start,
-    booked: const BookedServiceModel(
-      kind: BookedKind.service,
-      id: 's1',
-      name: BilingualText(es: 'Manicura', pt: 'Manicure'),
-      priceCents: 3000,
-      durationMinutes: 45,
-    ),
+    bookedItems: [
+      const BookedServiceModel(
+        kind: BookedKind.service,
+        id: 's1',
+        name: BilingualText(es: 'Manicura', pt: 'Manicure'),
+        priceCents: 3000,
+        durationMinutes: 45,
+      ),
+    ],
   );
 }
 

@@ -84,7 +84,7 @@ AppointmentModel appointment({String status = 'confirmed', DateTime? start}) =>
       endTime: fromSalon(start ?? at(9)).add(const Duration(minutes: 45)),
       status: status,
       createdAt: bookingTestNow,
-      booked: booked,
+      bookedItems: [booked],
     );
 
 BusySlot busy(String id, DateTime start, DateTime end) =>
@@ -329,7 +329,7 @@ void main() {
       expect(call.start, fromSalon(at(10)));
       expect(call.booked, booked);
       expect(call.expected!.startTime, appointment().startTime);
-      expect(call.expected!.booked, booked);
+      expect(call.expected!.bookedItems, [booked]);
       expect(call.recipient, isNull);
     });
 

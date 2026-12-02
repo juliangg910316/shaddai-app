@@ -41,20 +41,22 @@ AppointmentModel active({
   endTime: fromSalon(end ?? at(20, 10, 30)),
   status: status,
   createdAt: bookingTestNow,
-  booked: const BookedServiceModel(
-    kind: BookedKind.service,
-    id: 's1',
-    name: BilingualText(es: 'Manicura rusa', pt: 'Manicure russa'),
-    priceCents: 7000,
-    durationMinutes: 90,
-    addons: [
-      BookedAddonModel(
-        id: 'a1',
-        name: BilingualText(es: 'Decoración', pt: 'Decoração'),
-        priceCents: 1000,
-      ),
-    ],
-  ),
+  bookedItems: [
+    const BookedServiceModel(
+      kind: BookedKind.service,
+      id: 's1',
+      name: BilingualText(es: 'Manicura rusa', pt: 'Manicure russa'),
+      priceCents: 7000,
+      durationMinutes: 90,
+      addons: [
+        BookedAddonModel(
+          id: 'a1',
+          name: BilingualText(es: 'Decoración', pt: 'Decoração'),
+          priceCents: 1000,
+        ),
+      ],
+    ),
+  ],
 );
 
 final blocked = testClient.copyWith(isBlocked: true);

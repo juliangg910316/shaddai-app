@@ -596,7 +596,7 @@ class _AppointmentCard extends ConsumerWidget {
           ),
           // Lo reservado y sus adicionales, en el idioma activo (spec 005,
           // RF-52). Los turnos sin esa copia no la muestran.
-          if (appointment.booked case final booked?) ...[
+          if (appointment.bookedItems.firstOrNull case final booked?) ...[
             const SizedBox(height: 12),
             Text(
               bookedLabel(booked, l10n.localeName),

@@ -32,13 +32,15 @@ final appointment = AppointmentModel(
   endTime: fromSalon(at(10, 45)),
   status: 'confirmed',
   createdAt: bookingTestNow,
-  booked: const BookedServiceModel(
-    kind: BookedKind.service,
-    id: 'spa',
-    name: BilingualText(es: 'Spa de manos', pt: 'Spa das mãos'),
-    priceCents: 5500,
-    durationMinutes: 45,
-  ),
+  bookedItems: [
+    const BookedServiceModel(
+      kind: BookedKind.service,
+      id: 'spa',
+      name: BilingualText(es: 'Spa de manos', pt: 'Spa das mãos'),
+      priceCents: 5500,
+      durationMinutes: 45,
+    ),
+  ],
 );
 
 Finder _inTopBar(String text) =>

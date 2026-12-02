@@ -452,16 +452,18 @@ void main() {
       endTime: fromSalon(at(9, 45)),
       status: status,
       createdAt: DateTime.utc(2026, 11, 1),
-      booked: BookedServiceModel(
-        kind: BookedKind.service,
-        id: 's1',
-        name: text('s1'),
-        priceCents: 3000,
-        durationMinutes: 45,
-        addons: [
-          BookedAddonModel(id: 'a1', name: text('a1'), priceCents: 1000),
-        ],
-      ),
+      bookedItems: [
+        BookedServiceModel(
+          kind: BookedKind.service,
+          id: 's1',
+          name: text('s1'),
+          priceCents: 3000,
+          durationMinutes: 45,
+          addons: [
+            BookedAddonModel(id: 'a1', name: text('a1'), priceCents: 1000),
+          ],
+        ),
+      ],
     );
 
     BusySlot slot(String id, DateTime start, DateTime end) =>

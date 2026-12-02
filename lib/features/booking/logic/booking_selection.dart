@@ -422,8 +422,8 @@ BookingUpdate reconcile(BookingSelection selection, BookingContext context) {
       if (!available.containsAll(addonIds)) {
         final removed = addonIds.where((id) => !available.contains(id));
         final originalIds = {
-          for (final addon in context.original?.booked?.addons ?? const [])
-            addon.id,
+          for (final booked in context.original?.bookedItems ?? const [])
+            for (final addon in booked.addons) addon.id,
         };
         if (removed.any(originalIds.contains)) {
           notices.add(
@@ -483,7 +483,9 @@ Set<BookingPart> missingParts(
 /// disponible se quita y se avisa; si el catálogo aún carga, lo hace
 /// [reconcile] cuando llega.
 BookingUpdate selectionOf(EditOriginal original, BookingContext context) {
-  final booked = original.booked;
+  // Hasta que la selección admita varios servicios (spec 014, T2), el
+  // primero.
+  final booked = original.bookedItems.firstOrNull;
   return reconcile(
     BookingSelection(
       day: salonDay(original.start),

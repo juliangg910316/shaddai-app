@@ -225,7 +225,7 @@ class FakeBookingRepository implements BookingRepository {
         status: 'confirmed',
         createdAt: current.createdAt,
         createdByAdmin: person != null || current.createdByAdmin,
-        booked: booked,
+        bookedItems: [booked],
       );
       AppointmentModel replace(AppointmentModel a) => a.id == id ? updated : a;
       if (active.any((a) => a.id == id)) {
@@ -397,7 +397,7 @@ class FakeBookingRepository implements BookingRepository {
                 // Como el `update` de Firestore: los demás campos no cambian
                 // (spec 007, RF-30).
                 createdByAdmin: a.createdByAdmin,
-                booked: booked,
+                bookedItems: [booked],
               )
             : a,
     ]);
@@ -443,7 +443,7 @@ class FakeBookingRepository implements BookingRepository {
         endTime: current.endTime,
         status: 'cancelled',
         createdAt: current.createdAt,
-        booked: current.booked,
+        bookedItems: current.bookedItems,
         createdByAdmin: current.createdByAdmin,
         cancelledByClient: true,
         accountDeleted: current.accountDeleted,
@@ -554,7 +554,7 @@ class FakeBookingRepository implements BookingRepository {
       endTime: current.endTime,
       status: status,
       createdAt: current.createdAt,
-      booked: current.booked,
+      bookedItems: current.bookedItems,
       createdByAdmin: current.createdByAdmin,
       cancelledByClient: current.cancelledByClient,
       accountDeleted: current.accountDeleted,

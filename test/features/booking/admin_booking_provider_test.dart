@@ -402,7 +402,7 @@ void main() {
           saved.endTime.isAtSameMomentAs(fromSalon(at(10, 9, 45))),
           isTrue,
         );
-        expect(saved.booked!.id, 's1');
+        expect(saved.bookedItems.single.id, 's1');
         expect(saved.id, hasLength(36));
         expect(users.fetchRequests, ['ana']);
       },

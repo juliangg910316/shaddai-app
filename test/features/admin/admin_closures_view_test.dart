@@ -299,13 +299,15 @@ void main() {
       endTime: fromSalon(at(10, 10, 15)),
       status: 'confirmed',
       createdAt: DateTime.utc(2026, 11, 1),
-      booked: const BookedServiceModel(
-        kind: BookedKind.service,
-        id: 's1',
-        name: BilingualText(es: 'Manicura', pt: 'Manicure'),
-        priceCents: 3000,
-        durationMinutes: 45,
-      ),
+      bookedItems: [
+        const BookedServiceModel(
+          kind: BookedKind.service,
+          id: 's1',
+          name: BilingualText(es: 'Manicura', pt: 'Manicure'),
+          priceCents: 3000,
+          durationMinutes: 45,
+        ),
+      ],
     );
 
     /// La lista de cierres, con "Nuevo cierre" ya abierto.
@@ -612,7 +614,7 @@ void main() {
           endTime: ana.endTime,
           status: 'cancelled',
           createdAt: ana.createdAt,
-          booked: ana.booked,
+          bookedItems: ana.bookedItems,
           cancelledByClient: true,
         ),
       );

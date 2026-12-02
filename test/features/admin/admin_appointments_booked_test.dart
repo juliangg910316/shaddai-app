@@ -42,27 +42,29 @@ AppointmentModel appointment({
   endTime: end ?? DateTime(2026, 11, 20, 10, 30),
   status: status,
   createdAt: DateTime(2026, 11, 10),
-  booked: booked
-      ? const BookedServiceModel(
-          kind: BookedKind.service,
-          id: 's1',
-          name: BilingualText(es: 'Manicura rusa', pt: 'Manicure russa'),
-          priceCents: 7000,
-          durationMinutes: 90,
-          addons: [
-            BookedAddonModel(
-              id: 'a1',
-              name: BilingualText(es: 'Decoración', pt: 'Decoração'),
-              priceCents: 1000,
-            ),
-            BookedAddonModel(
-              id: 'a2',
-              name: BilingualText(es: 'Brillo', pt: 'Brilho'),
-              priceCents: 500,
-            ),
-          ],
-        )
-      : null,
+  bookedItems: [
+    ?booked
+        ? const BookedServiceModel(
+            kind: BookedKind.service,
+            id: 's1',
+            name: BilingualText(es: 'Manicura rusa', pt: 'Manicure russa'),
+            priceCents: 7000,
+            durationMinutes: 90,
+            addons: [
+              BookedAddonModel(
+                id: 'a1',
+                name: BilingualText(es: 'Decoración', pt: 'Decoração'),
+                priceCents: 1000,
+              ),
+              BookedAddonModel(
+                id: 'a2',
+                name: BilingualText(es: 'Brillo', pt: 'Brilho'),
+                priceCents: 500,
+              ),
+            ],
+          )
+        : null,
+  ],
 );
 
 /// Hora de pared del salón del viernes 20/11/2026 (o del día [day]).
@@ -420,7 +422,7 @@ void main() {
         endTime: base.endTime,
         status: base.status,
         createdAt: base.createdAt,
-        booked: base.booked,
+        bookedItems: base.bookedItems,
         cancelledByClient: byClient,
       );
     }
@@ -462,7 +464,7 @@ void main() {
         endTime: base.endTime,
         status: base.status,
         createdAt: base.createdAt,
-        booked: base.booked,
+        bookedItems: base.bookedItems,
         accountDeleted: true,
       );
     }

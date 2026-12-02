@@ -37,13 +37,15 @@ AppointmentModel appointment({
     status: status,
     createdAt: start,
     createdByAdmin: createdByAdmin,
-    booked: const BookedServiceModel(
-      kind: BookedKind.service,
-      id: 's1',
-      name: BilingualText(es: 'Manicura', pt: 'Manicure'),
-      priceCents: 3000,
-      durationMinutes: 45,
-    ),
+    bookedItems: [
+      const BookedServiceModel(
+        kind: BookedKind.service,
+        id: 's1',
+        name: BilingualText(es: 'Manicura', pt: 'Manicure'),
+        priceCents: 3000,
+        durationMinutes: 45,
+      ),
+    ],
   );
 }
 

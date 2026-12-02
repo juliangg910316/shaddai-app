@@ -33,7 +33,7 @@ class ProfileActiveCard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final brand = context.brand;
     final locale = l10n.localeName;
-    final booked = appointment.booked;
+    final booked = appointment.bookedItems.firstOrNull;
     final start = toSalon(appointment.startTime);
     final end = toSalon(appointment.endTime);
     final hm = DateFormat.Hm(locale);
@@ -173,7 +173,7 @@ class ProfileHistoryCard extends StatelessWidget {
         label == HistoryLabel.cancelledByYou ||
         label == HistoryLabel.cancelledBySalon;
     final dateInk = faded ? brand.inkMuted : brand.inkStrong;
-    final service = appointment.booked?.name.of(locale);
+    final service = appointment.bookedItems.firstOrNull?.name.of(locale);
 
     return MergeSemantics(
       child: FlatCard(

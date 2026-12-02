@@ -194,7 +194,8 @@ class AgendaFunctions {
       'startTime': _instant(expected.startTime),
       'endTime': _instant(expected.endTime),
       'status': expected.status,
-      'booked': expected.booked?.toMap(),
+      // Las funciones aún esperan un solo `booked` (spec 014, T4).
+      'booked': expected.bookedItems.firstOrNull?.toMap(),
       'clientId': expected.clientId,
       'clientName': expected.clientName,
       'clientPhone': expected.clientPhone,

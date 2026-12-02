@@ -613,14 +613,16 @@ void main() {
       start: at(day, hour, minute),
       end: at(day, hour, minute).add(const Duration(minutes: 45)),
       status: 'confirmed',
-      booked: BookedServiceModel(
-        kind: BookedKind.service,
-        id: 's1',
-        name: text('s1'),
-        priceCents: 3000,
-        durationMinutes: 45,
-        addons: [for (final id in addons) bookedAddon(id)],
-      ),
+      bookedItems: [
+        BookedServiceModel(
+          kind: BookedKind.service,
+          id: 's1',
+          name: text('s1'),
+          priceCents: 3000,
+          durationMinutes: 45,
+          addons: [for (final id in addons) bookedAddon(id)],
+        ),
+      ],
     );
 
     group('selectionOf (RF-4 a RF-6)', () {

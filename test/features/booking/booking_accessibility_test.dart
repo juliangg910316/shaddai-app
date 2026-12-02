@@ -31,20 +31,22 @@ AppointmentModel active() => AppointmentModel(
   endTime: fromSalon(at(20, 11)),
   status: 'waiting_confirmation',
   createdAt: bookingTestNow,
-  booked: const BookedServiceModel(
-    kind: BookedKind.service,
-    id: 'gel-short',
-    name: BilingualText(es: 'Corto', pt: 'Curto'),
-    priceCents: 15000,
-    durationMinutes: 120,
-    addons: [
-      BookedAddonModel(
-        id: 'chrome',
-        name: BilingualText(es: 'Cromado', pt: 'Cromado'),
-        priceCents: 2000,
-      ),
-    ],
-  ),
+  bookedItems: [
+    const BookedServiceModel(
+      kind: BookedKind.service,
+      id: 'gel-short',
+      name: BilingualText(es: 'Corto', pt: 'Curto'),
+      priceCents: 15000,
+      durationMinutes: 120,
+      addons: [
+        BookedAddonModel(
+          id: 'chrome',
+          name: BilingualText(es: 'Cromado', pt: 'Cromado'),
+          priceCents: 2000,
+        ),
+      ],
+    ),
+  ],
 );
 
 Future<void> settle(WidgetTester tester) async {

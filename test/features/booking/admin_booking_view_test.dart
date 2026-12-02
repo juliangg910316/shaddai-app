@@ -63,20 +63,22 @@ AppointmentModel anaActive() => AppointmentModel(
   endTime: fromSalon(DateTime.utc(2026, 11, 20, 10, 30)),
   status: 'confirmed',
   createdAt: DateTime.utc(2026, 11, 1),
-  booked: const BookedServiceModel(
-    kind: BookedKind.service,
-    id: 's1',
-    name: BilingualText(es: 'Manicura rusa', pt: 'Manicure russa'),
-    priceCents: 7000,
-    durationMinutes: 90,
-    addons: [
-      BookedAddonModel(
-        id: 'a1',
-        name: BilingualText(es: 'Decoración', pt: 'Decoração'),
-        priceCents: 1000,
-      ),
-    ],
-  ),
+  bookedItems: [
+    const BookedServiceModel(
+      kind: BookedKind.service,
+      id: 's1',
+      name: BilingualText(es: 'Manicura rusa', pt: 'Manicure russa'),
+      priceCents: 7000,
+      durationMinutes: 90,
+      addons: [
+        BookedAddonModel(
+          id: 'a1',
+          name: BilingualText(es: 'Decoración', pt: 'Decoração'),
+          priceCents: 1000,
+        ),
+      ],
+    ),
+  ],
 );
 
 /// Deja llegar los streams: sesión, turnos, fichas y "ahora".

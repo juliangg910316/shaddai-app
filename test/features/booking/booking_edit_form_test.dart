@@ -67,16 +67,18 @@ AppointmentModel appointmentAt(DateTime start) => AppointmentModel(
   endTime: fromSalon(start).add(const Duration(minutes: 45)),
   status: 'waiting_confirmation',
   createdAt: bookingTestNow,
-  booked: BookedServiceModel(
-    kind: BookedKind.service,
-    id: 's1',
-    name: text('Manicura'),
-    priceCents: 3000,
-    durationMinutes: 45,
-    addons: [
-      BookedAddonModel(id: 'a1', name: text('Decoración'), priceCents: 1000),
-    ],
-  ),
+  bookedItems: [
+    BookedServiceModel(
+      kind: BookedKind.service,
+      id: 's1',
+      name: text('Manicura'),
+      priceCents: 3000,
+      durationMinutes: 45,
+      addons: [
+        BookedAddonModel(id: 'a1', name: text('Decoración'), priceCents: 1000),
+      ],
+    ),
+  ],
 );
 
 BusySlot busy(String id, DateTime start, DateTime end) =>

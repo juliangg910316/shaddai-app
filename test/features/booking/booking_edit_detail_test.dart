@@ -39,20 +39,22 @@ final appointment = AppointmentModel(
   endTime: fromSalon(at(10, 45)),
   status: 'confirmed',
   createdAt: bookingTestNow,
-  booked: BookedServiceModel(
-    kind: BookedKind.service,
-    id: 'spa',
-    name: text('Spa de manos', 'Spa das mãos'),
-    priceCents: 5500,
-    durationMinutes: 45,
-    addons: [
-      BookedAddonModel(
-        id: 'chrome',
-        name: text('Cromado', 'Cromado'),
-        priceCents: 1500,
-      ),
-    ],
-  ),
+  bookedItems: [
+    BookedServiceModel(
+      kind: BookedKind.service,
+      id: 'spa',
+      name: text('Spa de manos', 'Spa das mãos'),
+      priceCents: 5500,
+      durationMinutes: 45,
+      addons: [
+        BookedAddonModel(
+          id: 'chrome',
+          name: text('Cromado', 'Cromado'),
+          priceCents: 1500,
+        ),
+      ],
+    ),
+  ],
 );
 
 BusySlot busy(String id, DateTime start, DateTime end) =>

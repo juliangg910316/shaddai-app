@@ -295,7 +295,7 @@ void main() {
           isTrue,
         );
         expect(saved.createdAt.isAtSameMomentAs(bookingTestNow), isTrue);
-        expect(saved.booked!.toMap(), {
+        expect(saved.bookedItems.single.toMap(), {
           'kind': 'service',
           'id': 's1',
           'name': {'es': 'Manicura', 'pt': 'Manicura (pt)'},
@@ -424,7 +424,7 @@ void main() {
         final call = agenda().books.single;
         expect(call.id, bookings.created.single.id);
         expect(call.start.isAtSameMomentAs(fromSalon(at(10, 9))), isTrue);
-        expect(call.booked, bookings.created.single.booked);
+        expect(call.booked, bookings.created.single.bookedItems.single);
         expect(call.recipient, isNull);
       },
     );

@@ -92,7 +92,7 @@ AppointmentModel appt({
   status: status,
   createdAt: fromSalon(at(7)),
   createdByAdmin: createdByAdmin,
-  booked: booked,
+  bookedItems: [booked],
 );
 
 UserModel user(

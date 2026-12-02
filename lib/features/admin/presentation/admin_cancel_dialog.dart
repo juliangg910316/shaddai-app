@@ -63,7 +63,7 @@ class _AdminCancelDialogState extends ConsumerState<_AdminCancelDialog> {
     final start = toSalon(widget.appointment.startTime);
     final end = toSalon(widget.appointment.endTime);
     final hm = DateFormat.Hm(locale);
-    final booked = widget.appointment.booked;
+    final booked = widget.appointment.bookedItems.firstOrNull;
     final body = AppText.sans(size: 15, color: brand.ink, height: 1.5);
 
     return PopScope(

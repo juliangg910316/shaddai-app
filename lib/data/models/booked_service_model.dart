@@ -177,3 +177,25 @@ class BookedServiceModel {
     Object.hashAll(addons),
   );
 }
+
+/// Si [a] y [b] tienen los mismos elementos, en el mismo orden y por valor
+/// (spec 014, RF-10): para saber si lo reservado de un turno cambió.
+bool sameBookedItems(List<BookedServiceModel> a, List<BookedServiceModel> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
+}
+
+/// Lo reservado de un turno (spec 014, RF-10): la lista `bookedItems`; sin
+/// ella (o si no es una lista), el `booked` antiguo como lista de uno; sin
+/// nada, vacía (turnos anteriores a la spec 005). Lo que no se puede leer se
+/// omite.
+List<BookedServiceModel> readBookedItems(Map<String, dynamic> data) {
+  final items = data['bookedItems'];
+  if (items is List) {
+    return [for (final raw in items) ?BookedServiceModel.fromMap(raw)];
+  }
+  return [?BookedServiceModel.fromMap(data['booked'])];
+}

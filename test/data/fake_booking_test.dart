@@ -38,7 +38,7 @@ AppointmentModel appt({String status = 'waiting_confirmation'}) =>
       endTime: end,
       status: status,
       createdAt: DateTime.utc(2026, 11, 1),
-      booked: booked,
+      bookedItems: [booked],
     );
 
 void main() {
@@ -132,7 +132,7 @@ void main() {
       final saved = bookings.active.single;
       expect(saved.startTime, newStart);
       expect(saved.endTime, newEnd);
-      expect(saved.booked, pedicure);
+      expect(saved.bookedItems, [pedicure]);
       expect(saved.status, 'confirmed');
       expect(saved.clientId, 'ana');
       expect(saved.clientName, 'Ana');
@@ -256,7 +256,7 @@ void main() {
         expect(saved.cancelledByClient, isTrue);
         expect(saved.startTime, start);
         expect(saved.endTime, end);
-        expect(saved.booked, booked);
+        expect(saved.bookedItems, [booked]);
         expect(saved.clientName, 'Ana');
         expect(saved.clientPhotoUrl, 'ana.png');
         expect(saved.createdAt, DateTime.utc(2026, 11, 1));
