@@ -398,6 +398,27 @@ describe('leer el turno del documento (lectura tolerante)', () => {
     assert.equal(readNoticeAppointment(withoutBooked)!.serviceName, null);
   });
 
+  test('varios servicios: los nombres unidos con « + », en su orden (spec 014, RF-11)', () => {
+    const { booked: _, ...rest } = doc;
+    const two = readNoticeAppointment({
+      ...rest,
+      bookedItems: [doc.booked, { kind: 'combo', id: 'c1', name: { es: '', pt: 'Pés' } }, { name: {} }],
+    })!;
+    assert.equal(two.serviceName, 'Manicura + Pés');
+    assert.equal(readNoticeAppointment({ ...rest, bookedItems: [] })!.serviceName, null);
+  });
+
+  test('bookedItems manda sobre booked; el booked antiguo y la lista de uno igual se comparan igual (spec 014)', () => {
+    const { booked: _, ...rest } = doc;
+    const asList = readNoticeAppointment({ ...rest, bookedItems: [doc.booked] })!;
+    assert.equal(asList.bookedKey, readNoticeAppointment(doc)!.bookedKey);
+    const both = readNoticeAppointment({
+      ...doc,
+      bookedItems: [{ name: { es: 'Pedicura', pt: 'Pedicure' } }],
+    })!;
+    assert.equal(both.serviceName, 'Pedicura');
+  });
+
   test('campos que faltan o con otro tipo: valores por defecto', () => {
     const appointment = readNoticeAppointment({})!;
     assert.equal(appointment.clientId, null);

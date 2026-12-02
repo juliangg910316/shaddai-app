@@ -24,7 +24,8 @@ import type {
   ExpectedAppointment,
   Recipient,
 } from './agenda_write.ts';
-import type { BookableRef } from './booked_catalog.ts';
+import { readBookedItems } from './booked_catalog.ts';
+import type { BookableRef, ItemRequest } from './booked_catalog.ts';
 
 /** Lo que importa de una llamada: la sesión y los datos. */
 export interface AgendaCall {
@@ -95,6 +96,23 @@ function booked(value: unknown): Data {
   return record(value, [], Object.keys((value ?? {}) as Data));
 }
 
+/** Una lista de copias de lo reservado (spec 014). */
+function bookedList(value: unknown): Data[] {
+  if (!Array.isArray(value)) throw new InvalidData();
+  return value.map(booked);
+}
+
+/** Un elemento de la petición nueva: `{kind, id, addonIds}` (spec 014). */
+function selectedItem(value: unknown): ItemRequest {
+  const data = record(value, ['kind', 'id', 'addonIds']);
+  return { ref: item({ kind: data.kind, id: data.id }), addonIds: addonIds(data.addonIds) };
+}
+
+function itemList(value: unknown): ItemRequest[] {
+  if (!Array.isArray(value)) throw new InvalidData();
+  return value.map(selectedItem);
+}
+
 function recipient(value: unknown): Recipient | undefined {
   if (value === undefined) return undefined;
   if (typeof value === 'object' && value !== null && 'clientId' in value) {
@@ -105,41 +123,62 @@ function recipient(value: unknown): Recipient | undefined {
   return { name: text(data.name), phone: text(data.phone) };
 }
 
-const SELECTION_KEYS = ['id', 'start', 'item', 'addonIds', 'booked'];
-
+/**
+ * La petición nueva, con la lista `items` y una copia por elemento en
+ * `booked` (spec 014), o la antigua de un solo servicio, que se sigue
+ * aceptando mientras haya apps sin actualizar (D-3).
+ */
 function bookRequest(value: unknown): BookRequest {
-  const data = record(value, SELECTION_KEYS, ['recipient']);
+  const several =
+    typeof value === 'object' && value !== null && 'items' in value;
+  const data = several
+    ? record(value, ['id', 'start', 'items', 'booked'], ['recipient'])
+    : record(value, ['id', 'start', 'item', 'addonIds', 'booked'], ['recipient']);
   const request: BookRequest = {
     id: docId(data.id),
     start: instant(data.start),
-    item: item(data.item),
-    addonIds: addonIds(data.addonIds),
-    booked: booked(data.booked),
+    ...(several
+      ? { items: itemList(data.items), booked: bookedList(data.booked) }
+      : {
+          items: [{ ref: item(data.item), addonIds: addonIds(data.addonIds) }],
+          booked: [booked(data.booked)],
+        }),
   };
   const person = recipient(data.recipient);
   if (person !== undefined) request.recipient = person;
   return request;
 }
 
+/**
+ * Lo que tenía el turno al abrir la edición: con `bookedItems` (spec 014) o,
+ * desde una app antigua, con `booked` (D-3); uno de los dos.
+ */
 function expected(value: unknown): ExpectedAppointment {
-  const data = record(value, [
-    'startTime',
-    'endTime',
-    'status',
-    'booked',
-    'clientId',
-    'clientName',
-    'clientPhone',
-    'clientPhotoUrl',
-    'createdByAdmin',
-  ]);
+  const data = record(
+    value,
+    [
+      'startTime',
+      'endTime',
+      'status',
+      'clientId',
+      'clientName',
+      'clientPhone',
+      'clientPhotoUrl',
+      'createdByAdmin',
+    ],
+    ['booked', 'bookedItems'],
+  );
   if (typeof data.createdByAdmin !== 'boolean') throw new InvalidData();
+  const hasList = data.bookedItems !== undefined;
+  if (hasList === (data.booked !== undefined)) throw new InvalidData();
   return {
     startTime: instant(data.startTime),
     endTime: instant(data.endTime),
     status: text(data.status),
     // Los turnos de antes de la spec 005 no tienen copia de lo reservado.
-    booked: data.booked === null ? null : booked(data.booked),
+    bookedItems: hasList
+      ? readBookedItems({ bookedItems: bookedList(data.bookedItems) })
+      : readBookedItems({ booked: data.booked === null ? null : booked(data.booked) }),
     clientId: nullableText(data.clientId),
     clientName: text(data.clientName),
     clientPhone: text(data.clientPhone),
@@ -149,11 +188,11 @@ function expected(value: unknown): ExpectedAppointment {
 }
 
 function editRequest(value: unknown): EditRequest {
-  const { expected: sent, ...selection } = record(
-    value,
-    [...SELECTION_KEYS, 'expected'],
-    ['recipient'],
-  );
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    throw new InvalidData();
+  }
+  const { expected: sent, ...selection } = value as Data;
+  if (sent === undefined) throw new InvalidData();
   return { ...bookRequest(selection), expected: expected(sent) };
 }
 

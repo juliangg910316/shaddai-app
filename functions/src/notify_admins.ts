@@ -192,12 +192,29 @@ function stableJson(value: unknown): string {
   return JSON.stringify(value ?? null);
 }
 
-/** El nombre de lo reservado en español, o en portugués si falta (RF-11). */
-function readServiceName(booked: unknown): string | null {
+/**
+ * Lo reservado tal cual: la lista `bookedItems` o, en un turno antiguo, su
+ * único `booked` como lista de uno (spec 014, RF-10); sin nada, `null`.
+ */
+function rawBookedItems(data: Data): unknown[] | null {
+  if (Array.isArray(data.bookedItems)) return data.bookedItems;
+  return data.booked === undefined ? null : [data.booked];
+}
+
+/** El nombre de un elemento en español, o en portugués si falta (RF-11). */
+function readItemName(booked: unknown): string | null {
   if (!isRecord(booked) || !isRecord(booked.name)) return null;
   const es = readString(booked.name.es).trim();
   const pt = readString(booked.name.pt).trim();
   return es || pt || null;
+}
+
+/** Los nombres de todo lo reservado, en su orden, unidos con « + » (spec 014, RF-11). */
+function readServiceName(items: unknown[] | null): string | null {
+  const names = (items ?? [])
+    .map(readItemName)
+    .filter((name): name is string => name !== null);
+  return names.length === 0 ? null : names.join(' + ');
 }
 
 /**
@@ -217,8 +234,8 @@ export function readNoticeAppointment(
     status: readString(data.status),
     start: readDate(data.startTime),
     end: readDate(data.endTime),
-    bookedKey: stableJson(data.booked),
-    serviceName: readServiceName(data.booked),
+    bookedKey: stableJson(rawBookedItems(data)),
+    serviceName: readServiceName(rawBookedItems(data)),
     createdByAdmin: data.createdByAdmin === true,
     cancelledByClient: data.cancelledBy === 'client',
     accountDeleted: data.accountDeleted === true,

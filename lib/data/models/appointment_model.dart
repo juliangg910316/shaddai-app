@@ -92,8 +92,8 @@ class AppointmentModel {
   /// No escribe `cancelledBy` ni `accountDeleted`: un turno nace sin ellos, y
   /// solo los escriben la cancelación de la clienta y el borrado de la cuenta
   /// (spec 009, plan § 3). La app no escribe turnos (spec 012): este mapa
-  /// tiene la forma que guardan hoy las funciones, con un solo `booked`; las
-  /// funciones y este mapa pasan juntos a `bookedItems` (spec 014, T3).
+  /// tiene la forma que guardan las funciones, con la lista `bookedItems` y
+  /// sin el `booked` antiguo (spec 014, RF-10).
   Map<String, dynamic> toMap() {
     return {
       'clientId': clientId,
@@ -105,7 +105,8 @@ class AppointmentModel {
       'status': status,
       'createdAt': createdAt,
       'createdByAdmin': createdByAdmin,
-      if (bookedItems.firstOrNull case final booked?) 'booked': booked.toMap(),
+      if (bookedItems.isNotEmpty)
+        'bookedItems': [for (final booked in bookedItems) booked.toMap()],
     };
   }
 }

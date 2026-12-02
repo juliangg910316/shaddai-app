@@ -23,8 +23,14 @@ import {
   toSalon,
 } from './agenda_rules.ts';
 import type { Person, Range } from './agenda_rules.ts';
-import { bookedKey, checkBooked, readBooked, readPriceList } from './booked_catalog.ts';
-import type { Booked, BookableRef } from './booked_catalog.ts';
+import {
+  bookedKey,
+  checkBookedItems,
+  durationOfBooked,
+  readBooked,
+  readPriceList,
+} from './booked_catalog.ts';
+import type { Booked, ItemRequest } from './booked_catalog.ts';
 
 /** Por qué no se escribe (`details.reason`, plan § 6). */
 export type AgendaReason =
@@ -101,7 +107,8 @@ export interface AppointmentWrite {
   status: 'waiting_confirmation' | 'confirmed' | 'cancelled';
   createdAt: Date;
   createdByAdmin: boolean;
-  booked: Booked;
+  /** Lo reservado, en el orden elegido (spec 014, RF-10). */
+  bookedItems: Booked[];
 }
 
 /** Un turno guardado, con todo lo que compara la edición. */
@@ -115,8 +122,11 @@ export interface AppointmentRecord {
   endTime: Date;
   status: string;
   createdByAdmin: boolean;
-  /** La copia guardada, tal cual (RF-13). */
-  booked: unknown;
+  /**
+   * Lo reservado como lo lee la app (`readBookedItems`): la lista o, en un
+   * turno antiguo, su único `booked` (spec 014, RF-10).
+   */
+  bookedItems: Booked[];
 }
 
 /** Lo que cambia una edición: solo esos campos se escriben. */
@@ -124,7 +134,11 @@ export interface AppointmentUpdate {
   startTime: Date;
   endTime: Date;
   status: 'waiting_confirmation' | 'confirmed';
-  booked: unknown;
+  /**
+   * Lo reservado nuevo, solo si cambió (RF-13). Al escribirlo, el almacén
+   * borra el `booked` de un turno antiguo (spec 014).
+   */
+  bookedItems?: Booked[];
   clientId?: string | null;
   clientName?: string;
   clientPhone?: string;
@@ -171,10 +185,10 @@ export interface BookRequest {
   /** El id del turno (UUID generado en la app). */
   id: string;
   start: Date;
-  item: BookableRef;
-  addonIds: string[];
-  /** La copia de lo reservado que mostraba la app (RF-12). */
-  booked: unknown;
+  /** Los servicios y combos, en el orden elegido (spec 014). */
+  items: ItemRequest[];
+  /** La copia de cada elemento que mostraba la app, en el mismo orden (RF-12). */
+  booked: unknown[];
   /** Solo la admin: para quién es. */
   recipient?: Recipient;
 }
@@ -265,15 +279,16 @@ export async function bookAppointment(
       };
     }
 
-    const booked = checkBooked(readPriceList(priceList), request.item, request.addonIds, request.booked);
+    const booked = checkBookedItems(readPriceList(priceList), request.items, request.booked);
     if (!booked.ok) throw new AgendaError(booked.reason);
+    const durationMinutes = durationOfBooked(booked.booked);
 
     const verdict = checkSlotRules({
       settings: readCalendarSettings(calendar ?? {}),
       appointments,
       closures,
       start: request.start,
-      durationMinutes: booked.booked.durationMinutes,
+      durationMinutes,
       now,
       admin,
     });
@@ -284,11 +299,11 @@ export async function bookAppointment(
     tx.createAppointment(request.id, {
       ...holder.fields,
       startTime: request.start,
-      endTime: new Date(request.start.getTime() + booked.booked.durationMinutes * 60_000),
+      endTime: new Date(request.start.getTime() + durationMinutes * 60_000),
       status: admin ? 'confirmed' : 'waiting_confirmation',
       createdAt: now,
       createdByAdmin: admin,
-      booked: booked.booked,
+      bookedItems: booked.booked,
     });
     tx.touchLock(now);
     return { id: request.id };
@@ -304,9 +319,8 @@ export type ExpectedAppointment = Omit<AppointmentRecord, 'id'>;
 export interface EditRequest {
   id: string;
   start: Date;
-  item: BookableRef;
-  addonIds: string[];
-  booked: unknown;
+  items: ItemRequest[];
+  booked: unknown[];
   expected: ExpectedAppointment;
   /** Solo la admin: la persona elegida; sin ella, la del turno. */
   recipient?: Recipient;
@@ -321,7 +335,7 @@ function sameTimesAndBooked(current: AppointmentRecord, expected: ExpectedAppoin
     current.startTime.getTime() === expected.startTime.getTime() &&
     current.endTime.getTime() === expected.endTime.getTime() &&
     current.status === expected.status &&
-    bookedKey(readBooked(current.booked)) === bookedKey(readBooked(expected.booked))
+    bookedKey(current.bookedItems) === bookedKey(expected.bookedItems)
   );
 }
 
@@ -354,32 +368,38 @@ function editMarginOf(calendar: Record<string, unknown> | null): number {
 }
 
 /**
- * Lo reservado tras la edición (RF-12, RF-13): si no cambia (mismo
- * servicio, mismos adicionales y la copia guardada), la copia guardada,
- * aunque la lista haya cambiado; si cambia, la de la lista vigente.
+ * Lo reservado tras la edición (RF-12, RF-13; spec 014): si no cambia (los
+ * mismos elementos en el mismo orden, con los mismos adicionales y las
+ * copias guardadas), nada que escribir, aunque la lista haya cambiado; si
+ * cambia, las copias de la lista vigente.
  */
 function bookedAfterEdit(
   current: AppointmentRecord,
   request: EditRequest,
   priceList: unknown,
-): { booked: unknown; durationMinutes: number } {
-  const stored = readBooked(current.booked);
-  const shown = readBooked(request.booked);
+): { bookedItems?: Booked[]; durationMinutes: number } {
+  const stored = current.bookedItems;
   const sameAddons = (a: string[], b: string[]) =>
     new Set(a).size === new Set(b).size && a.every((id) => b.includes(id));
-  if (
-    stored !== null &&
-    shown !== null &&
-    bookedKey(stored) === bookedKey(shown) &&
-    request.item.kind === stored.kind &&
-    request.item.id === stored.id &&
-    sameAddons(request.addonIds, stored.addons.map((a) => a.id))
-  ) {
-    return { booked: current.booked, durationMinutes: stored.durationMinutes };
-  }
-  const checked = checkBooked(readPriceList(priceList), request.item, request.addonIds, request.booked);
+  const unchanged =
+    stored.length > 0 &&
+    stored.length === request.items.length &&
+    stored.length === request.booked.length &&
+    stored.every((saved, index) => {
+      const item = request.items[index];
+      const shown = readBooked(request.booked[index]);
+      return (
+        shown !== null &&
+        bookedKey(shown) === bookedKey(saved) &&
+        item.ref.kind === saved.kind &&
+        item.ref.id === saved.id &&
+        sameAddons(item.addonIds, saved.addons.map((a) => a.id))
+      );
+    });
+  if (unchanged) return { durationMinutes: durationOfBooked(stored) };
+  const checked = checkBookedItems(readPriceList(priceList), request.items, request.booked);
   if (!checked.ok) throw new AgendaError(checked.reason);
-  return { booked: checked.booked, durationMinutes: checked.booked.durationMinutes };
+  return { bookedItems: checked.booked, durationMinutes: durationOfBooked(checked.booked) };
 }
 
 /**
@@ -413,7 +433,6 @@ export async function editAppointment(
       startTime: request.start,
       endTime: request.start,
       status: admin ? 'confirmed' : 'waiting_confirmation',
-      booked: null,
     };
     if (admin) {
       if (!isActive(current, now)) throw new AgendaError('not_active');
@@ -434,7 +453,7 @@ export async function editAppointment(
       if (caller.isBlocked || !(now.getTime() < limit)) throw new AgendaError('not_editable');
     }
 
-    const { booked, durationMinutes } = bookedAfterEdit(current, request, priceList);
+    const { bookedItems, durationMinutes } = bookedAfterEdit(current, request, priceList);
     const verdict = editTimesRules({
       settings: readCalendarSettings(calendar ?? {}),
       appointments,
@@ -447,7 +466,7 @@ export async function editAppointment(
     });
     if (verdict !== 'ok') throw new AgendaError(verdict);
 
-    update.booked = booked;
+    if (bookedItems !== undefined) update.bookedItems = bookedItems;
     update.endTime = new Date(request.start.getTime() + durationMinutes * 60_000);
     tx.updateAppointment(current.id, update);
     tx.touchLock(now);

@@ -12,7 +12,9 @@ import {
   editAppointment,
   saveClosure,
 } from '../src/agenda_write.ts';
-import type { BookRequest, EditRequest } from '../src/agenda_write.ts';
+import type { BookRequest, EditRequest, ExpectedAppointment } from '../src/agenda_write.ts';
+import { readBookedItems } from '../src/booked_catalog.ts';
+import type { BookableRef } from '../src/booked_catalog.ts';
 import { MemoryAgendaStore } from './memory_agenda_store.ts';
 import type { MemoryAppointment } from './memory_agenda_store.ts';
 
@@ -87,13 +89,23 @@ function salon() {
   return store;
 }
 
-const request = (overrides: Partial<BookRequest> = {}): BookRequest => ({
+/** Un elemento: el servicio, sus adicionales y la copia que mostraba la app. */
+type OneItem = { item?: BookableRef; addonIds?: string[]; booked?: unknown };
+
+const MANI_REF: BookableRef = { kind: 'service', id: 'mani' };
+
+/** Una reserva de un solo elemento (por defecto, la manicura sin adicionales). */
+const request = ({
+  item = MANI_REF,
+  addonIds = [],
+  booked = MANI,
+  ...rest
+}: Partial<Omit<BookRequest, 'booked'>> & OneItem = {}): BookRequest => ({
   id: 't1',
   start: TUESDAY_10,
-  item: { kind: 'service', id: 'mani' },
-  addonIds: [],
-  booked: MANI,
-  ...overrides,
+  items: [{ ref: item, addonIds }],
+  booked: [booked],
+  ...rest,
 });
 
 /** Un turno que ya existe, confirmado, de [clientId]. */
@@ -146,7 +158,7 @@ describe('la clienta reserva (spec 005)', () => {
       status: 'waiting_confirmation',
       createdAt: NOW,
       createdByAdmin: false,
-      booked: { ...MANI, addons: [DECO] },
+      bookedItems: [{ ...MANI, addons: [DECO] }],
     });
     assert.deepEqual(store.busySlots.get('t1'), {
       start: TUESDAY_10,
@@ -446,26 +458,44 @@ function withAnaAppointment(fields: Partial<MemoryAppointment> = {}) {
   return store;
 }
 
-/** Lo que tenía el turno al abrir la edición. */
-function expectedOf(store: MemoryAgendaStore, id = 'ana1') {
+/** Lo guardado del turno, sin su id. */
+function storedOf(store: MemoryAgendaStore, id = 'ana1') {
   const { id: _, ...current } = store.appointments.get(id)!;
   return current;
 }
 
-const edit = (store: MemoryAgendaStore, overrides: Partial<EditRequest> = {}): EditRequest => ({
+/** Lo que tenía el turno al abrir la edición, como lo manda la app. */
+function expectedOf(store: MemoryAgendaStore, id = 'ana1'): ExpectedAppointment {
+  const { id: _, createdAt: __, booked, bookedItems, ...current } = store.appointments.get(id)!;
+  return { ...current, bookedItems: readBookedItems({ booked, bookedItems }) };
+}
+
+const edit = (
+  store: MemoryAgendaStore,
+  {
+    item = MANI_REF,
+    addonIds = [],
+    booked = MANI,
+    ...rest
+  }: Partial<Omit<EditRequest, 'booked'>> & OneItem = {},
+): EditRequest => ({
   id: 'ana1',
   start: new Date('2026-11-24T17:00:00Z'), // 14:00 en el salón
-  item: { kind: 'service', id: 'mani' },
-  addonIds: [],
-  booked: MANI,
+  items: [{ ref: item, addonIds }],
+  booked: [booked],
   expected: expectedOf(store),
-  ...overrides,
+  ...rest,
 });
 
 describe('la clienta edita su turno (spec 006)', () => {
   test('cambia horas, servicio y estado, y su turno ocupado; nada más', async () => {
-    const store = withAnaAppointment({ status: 'confirmed', createdAt: new Date('2026-11-01T12:00:00Z') });
-    const before = expectedOf(store);
+    const store = withAnaAppointment({
+      status: 'confirmed',
+      createdAt: new Date('2026-11-01T12:00:00Z'),
+      booked: undefined,
+      bookedItems: [MANI],
+    });
+    const { booked: _, ...before } = storedOf(store);
     const result = await editAppointment(store, 'ana', edit(store, { item: { kind: 'service', id: 'gel' }, booked: GEL }), NOW);
 
     assert.deepEqual(result, { id: 'ana1' });
@@ -475,7 +505,7 @@ describe('la clienta edita su turno (spec 006)', () => {
       startTime: new Date('2026-11-24T17:00:00Z'),
       endTime: new Date('2026-11-24T19:00:00Z'),
       status: 'waiting_confirmation',
-      booked: GEL,
+      bookedItems: [GEL],
       createdAt: new Date('2026-11-01T12:00:00Z'),
       clientName: 'Ana',
     });
@@ -520,7 +550,7 @@ describe('la clienta edita su turno (spec 006)', () => {
     const store = withAnaAppointment();
     const expected = { ...expectedOf(store), startTime: new Date('2026-11-24T12:00:00Z') };
     assert.equal(await rejection(editAppointment(store, 'ana', edit(store, { expected }), NOW)), 'changed');
-    const otherBooked = { ...expectedOf(store), booked: GEL };
+    const otherBooked = { ...expectedOf(store), bookedItems: readBookedItems({ booked: GEL }) };
     assert.equal(await rejection(editAppointment(store, 'ana', edit(store, { expected: otherBooked }), NOW)), 'changed');
   });
 
@@ -606,7 +636,9 @@ describe('los turnos existentes (RF-13, RF-15)', () => {
     };
     await editAppointment(store, 'ana', edit(store), NOW);
     const saved = store.appointments.get('ana1')!;
+    // El turno antiguo conserva su booked y no gana bookedItems.
     assert.deepEqual(saved.booked, MANI);
+    assert.equal('bookedItems' in saved, false);
     assert.deepEqual(saved.endTime, new Date('2026-11-24T18:00:00Z'));
   });
 
@@ -726,5 +758,172 @@ describe('la admin guarda un cierre (spec 008, RF-5)', () => {
       assert.equal(results.filter((r) => r.status === 'fulfilled').length, 1);
       assert.equal(store.appointments.size + store.closures.length, 1);
     }
+  });
+});
+
+// Varios servicios (spec 014, RF-10, RF-13) --------------------------------
+
+/** Lo que muestra la app de la manicura con decoración. */
+const MANI_DECO = { ...MANI, addons: [DECO] };
+
+describe('varios servicios (spec 014)', () => {
+  test('reservar: escribe bookedItems en el orden elegido y la duración total', async () => {
+    const store = salon();
+    await bookAppointment(
+      store,
+      'ana',
+      {
+        ...request(),
+        items: [
+          { ref: { kind: 'service', id: 'gel' }, addonIds: [] },
+          { ref: MANI_REF, addonIds: ['deco'] },
+        ],
+        booked: [GEL, MANI_DECO],
+      },
+      NOW,
+    );
+    const saved = store.appointments.get('t1')!;
+    assert.deepEqual(saved.bookedItems, [GEL, MANI_DECO]);
+    assert.equal('booked' in saved, false);
+    // 120 + 60 min desde las 10:00.
+    assert.deepEqual(saved.endTime, new Date('2026-11-24T16:00:00Z'));
+    assert.deepEqual(store.busySlots.get('t1')?.end, new Date('2026-11-24T16:00:00Z'));
+  });
+
+  test('reservar: la duración total que no cabe → does_not_fit', async () => {
+    const store = salon();
+    // De 17:00 a 18:00 cabe la manicura sola, no con el gel.
+    const late = new Date('2026-11-24T20:00:00Z');
+    await bookAppointment(store, 'ana', request({ start: late }), NOW);
+    const other = salon();
+    assert.equal(
+      await rejection(
+        bookAppointment(
+          other,
+          'ana',
+          {
+            ...request({ start: late }),
+            items: [
+              { ref: MANI_REF, addonIds: [] },
+              { ref: { kind: 'service', id: 'gel' }, addonIds: [] },
+            ],
+            booked: [MANI, GEL],
+          },
+          NOW,
+        ),
+      ),
+      'does_not_fit',
+    );
+  });
+
+  test('reservar: sin elementos o con uno repetido → invalid', async () => {
+    assert.equal(
+      await rejection(bookAppointment(salon(), 'ana', { ...request(), items: [], booked: [] }, NOW)),
+      'invalid',
+    );
+    assert.equal(
+      await rejection(
+        bookAppointment(
+          salon(),
+          'ana',
+          { ...request(), items: [{ ref: MANI_REF, addonIds: [] }, { ref: MANI_REF, addonIds: ['deco'] }], booked: [MANI, MANI_DECO] },
+          NOW,
+        ),
+      ),
+      'invalid',
+    );
+  });
+
+  test('reservar: un elemento cambiado en la lista → item_changed', async () => {
+    assert.equal(
+      await rejection(
+        bookAppointment(
+          salon(),
+          'ana',
+          {
+            ...request(),
+            items: [
+              { ref: MANI_REF, addonIds: [] },
+              { ref: { kind: 'service', id: 'gel' }, addonIds: [] },
+            ],
+            booked: [MANI, { ...GEL, priceCents: 1 }],
+          },
+          NOW,
+        ),
+      ),
+      'item_changed',
+    );
+  });
+
+  test('editar: añadir un servicio escribe bookedItems con la duración total y borra el booked antiguo', async () => {
+    const store = withAnaAppointment();
+    await editAppointment(
+      store,
+      'ana',
+      {
+        ...edit(store),
+        items: [
+          { ref: MANI_REF, addonIds: [] },
+          { ref: { kind: 'service', id: 'gel' }, addonIds: [] },
+        ],
+        booked: [MANI, GEL],
+      },
+      NOW,
+    );
+    const saved = store.appointments.get('ana1')!;
+    assert.deepEqual(saved.bookedItems, [MANI, GEL]);
+    assert.equal('booked' in saved, false);
+    // 14:00 + 180 min.
+    assert.deepEqual(saved.endTime, new Date('2026-11-24T20:00:00Z'));
+  });
+
+  test('editar sin cambiar lo reservado conserva la lista guardada aunque la lista de precios cambie', async () => {
+    const store = withAnaAppointment({ booked: undefined, bookedItems: [MANI, GEL] });
+    store.priceList = { categories: [], combos: [] };
+    await editAppointment(
+      store,
+      'ana',
+      {
+        ...edit(store),
+        items: [
+          { ref: MANI_REF, addonIds: [] },
+          { ref: { kind: 'service', id: 'gel' }, addonIds: [] },
+        ],
+        booked: [MANI, GEL],
+      },
+      NOW,
+    );
+    const saved = store.appointments.get('ana1')!;
+    assert.deepEqual(saved.bookedItems, [MANI, GEL]);
+    assert.deepEqual(saved.endTime, new Date('2026-11-24T20:00:00Z'));
+  });
+
+  test('editar cambiando el orden cuenta como cambio y exige la lista vigente', async () => {
+    const store = withAnaAppointment({ booked: undefined, bookedItems: [MANI, GEL] });
+    store.priceList = { categories: [], combos: [] };
+    assert.equal(
+      await rejection(
+        editAppointment(
+          store,
+          'ana',
+          {
+            ...edit(store),
+            items: [
+              { ref: { kind: 'service', id: 'gel' }, addonIds: [] },
+              { ref: MANI_REF, addonIds: [] },
+            ],
+            booked: [GEL, MANI],
+          },
+          NOW,
+        ),
+      ),
+      'item_unavailable',
+    );
+  });
+
+  test('expected con bookedItems: otra lista → changed', async () => {
+    const store = withAnaAppointment({ booked: undefined, bookedItems: [MANI, GEL] });
+    const expected = { ...expectedOf(store), bookedItems: readBookedItems({ bookedItems: [MANI] }) };
+    assert.equal(await rejection(editAppointment(store, 'ana', edit(store, { expected }), NOW)), 'changed');
   });
 });

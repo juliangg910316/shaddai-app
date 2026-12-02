@@ -7,7 +7,9 @@ import { describe, test } from 'node:test';
 import {
   bookedKey,
   checkBooked,
+  checkBookedItems,
   readBooked,
+  readBookedItems,
   readPriceList,
 } from '../src/booked_catalog.ts';
 
@@ -324,5 +326,82 @@ describe('bookedKey (RF-13)', () => {
     };
     assert.equal(bookedKey(a), bookedKey(b));
     assert.notEqual(bookedKey(a), bookedKey({ ...a, priceCents: 1 }));
+  });
+});
+
+// Varios servicios (spec 014, RF-10, RF-13) --------------------------------
+
+/** Lo que guarda la app para el combo (`snapshotOf`). */
+const combo = () => ({
+  kind: 'combo',
+  id: 'combo1',
+  name: { es: 'Manos y pies', pt: 'Mãos e pés' },
+  priceCents: 6000,
+  priceFrom: false,
+  durationMinutes: 120,
+  addons: [],
+});
+
+describe('readBookedItems (spec 014, RF-10)', () => {
+  test('lee bookedItems, en su orden, sin las copias que no se pueden leer', () => {
+    assert.deepEqual(readBookedItems({ bookedItems: [mani(), 'x', { name: {} }, combo()] }), [
+      readBooked(mani()),
+      readBooked(combo()),
+    ]);
+  });
+
+  test('un turno antiguo con un solo booked se lee como lista de uno', () => {
+    assert.deepEqual(readBookedItems({ booked: mani() }), [readBooked(mani())]);
+  });
+
+  test('bookedItems manda sobre booked; si no es una lista, cuenta booked', () => {
+    assert.deepEqual(readBookedItems({ bookedItems: [combo()], booked: mani() }), [readBooked(combo())]);
+    assert.deepEqual(readBookedItems({ bookedItems: 'x', booked: mani() }), [readBooked(mani())]);
+  });
+
+  test('sin nada, o sin una copia legible, una lista vacía', () => {
+    assert.deepEqual(readBookedItems({}), []);
+    assert.deepEqual(readBookedItems({ booked: null }), []);
+    assert.deepEqual(readBookedItems(undefined), []);
+  });
+});
+
+describe('checkBookedItems (spec 014, RF-13)', () => {
+  const maniRef = { ref: { kind: 'service' as const, id: 'mani' }, addonIds: ['deco'] };
+  const comboRef = { ref: { kind: 'combo' as const, id: 'combo1' }, addonIds: [] };
+
+  test('varios elementos que coinciden: las copias de la lista, en el orden elegido', () => {
+    const result = checkBookedItems(prices(), [comboRef, maniRef], [combo(), mani()]);
+    assert.deepEqual(result, { ok: true, booked: [readBooked(combo()), readBooked(mani())] });
+  });
+
+  test('sin elementos, o con uno repetido → invalid', () => {
+    assert.deepEqual(checkBookedItems(prices(), [], []), { ok: false, reason: 'invalid' });
+    assert.deepEqual(
+      checkBookedItems(prices(), [maniRef, { ...maniRef, addonIds: [] }], [mani(), { ...mani(), addons: [] }]),
+      { ok: false, reason: 'invalid' },
+    );
+  });
+
+  test('un elemento que ya no se ofrece → item_unavailable', () => {
+    assert.deepEqual(
+      checkBookedItems(prices(), [maniRef, { ref: { kind: 'combo', id: 'combo-oculto' }, addonIds: [] }], [mani(), combo()]),
+      { ok: false, reason: 'item_unavailable' },
+    );
+  });
+
+  test('un elemento cambiado, o copias que no son una por elemento → item_changed', () => {
+    assert.deepEqual(checkBookedItems(prices(), [maniRef, comboRef], [mani(), { ...combo(), priceCents: 1 }]), {
+      ok: false,
+      reason: 'item_changed',
+    });
+    assert.deepEqual(checkBookedItems(prices(), [maniRef, comboRef], [mani()]), {
+      ok: false,
+      reason: 'item_changed',
+    });
+    assert.deepEqual(checkBookedItems(prices(), [maniRef, comboRef], [combo(), mani()]), {
+      ok: false,
+      reason: 'item_changed',
+    });
   });
 });

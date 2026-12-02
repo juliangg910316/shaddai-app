@@ -53,9 +53,9 @@ void main() {
     expect(map['startTime'], start);
     expect(map['endTime'], end);
     expect(map['createdAt'], created);
-    // Como escriben hoy las funciones (spec 012); pasa a bookedItems en T3.
-    expect(map['booked'], booked.toMap());
-    expect(map.containsKey('bookedItems'), isFalse);
+    // Como escriben las funciones desde la spec 014: la lista, sin booked.
+    expect(map['bookedItems'], [booked.toMap()]);
+    expect(map.containsKey('booked'), isFalse);
 
     final read = AppointmentModel.fromMap(map, 'ap1');
     expect(read.id, 'ap1');

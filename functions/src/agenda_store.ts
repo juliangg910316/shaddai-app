@@ -5,10 +5,11 @@
 // chocan en él, y Firestore repite la segunda, que entonces lee lo que
 // guardó la primera (RF-3, RF-5, RF-8). Las consultas filtran un solo
 // campo (`endTime >= now`, `end >= now`): no hacen falta índices nuevos.
-import { Timestamp } from 'firebase-admin/firestore';
+import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import type { DocumentData, Firestore, Transaction } from 'firebase-admin/firestore';
 
 import { sameWhatsApp } from './agenda_rules.ts';
+import { readBookedItems } from './booked_catalog.ts';
 import type { Range } from './agenda_rules.ts';
 import type {
   AgendaStore,
@@ -53,7 +54,7 @@ function recordOf(id: string, data: DocumentData): AppointmentRecord {
     endTime: dateOf(data.endTime),
     status: textOr(data.status, ''),
     createdByAdmin: data.createdByAdmin === true,
-    booked: data.booked,
+    bookedItems: readBookedItems(data),
   };
 }
 
@@ -145,7 +146,13 @@ class FirestoreAgendaTransaction implements AgendaTransaction {
   }
 
   updateAppointment(id: string, fields: AppointmentUpdate) {
-    this.tx.update(this.db.collection('appointments').doc(id), { ...fields });
+    // Con lo reservado nuevo, el `booked` de un turno antiguo sobra (spec 014).
+    this.tx.update(
+      this.db.collection('appointments').doc(id),
+      fields.bookedItems === undefined
+        ? { ...fields }
+        : { ...fields, booked: FieldValue.delete() },
+    );
     this.tx.set(this.db.collection('busySlots').doc(id), {
       start: fields.startTime,
       end: fields.endTime,
