@@ -3503,6 +3503,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'QR de Pix por {amount}'**
   String pixQrLabel(String amount);
+
+  /// No description provided for @depositViewPayment.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver datos de pago'**
+  String get depositViewPayment;
+
+  /// Marca de la agenda de un turno con seña que espera confirmación (spec 014, RF-34)
+  ///
+  /// In es, this message translates to:
+  /// **'Seña pendiente · {amount}'**
+  String depositPendingChip(String amount);
+
+  /// Marca de la agenda de un turno con seña confirmado o cancelado (spec 014, RF-35)
+  ///
+  /// In es, this message translates to:
+  /// **'Seña {amount}'**
+  String depositChip(String amount);
 }
 
 class _AppLocalizationsDelegate

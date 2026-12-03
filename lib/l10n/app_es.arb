@@ -1028,5 +1028,10 @@
   "pixCopyAction": "Copiar código Pix",
   "pixCopied": "Código copiado",
   "pixQrLabel": "QR de Pix por {amount}",
-  "@pixQrLabel": {"description": "Nombre del QR para el lector de pantalla (spec 014, RNF-2)", "placeholders": {"amount": {"type": "String"}}}
+  "@pixQrLabel": {"description": "Nombre del QR para el lector de pantalla (spec 014, RNF-2)", "placeholders": {"amount": {"type": "String"}}},
+  "depositViewPayment": "Ver datos de pago",
+  "depositPendingChip": "Seña pendiente · {amount}",
+  "@depositPendingChip": {"description": "Marca de la agenda de un turno con seña que espera confirmación (spec 014, RF-34)", "placeholders": {"amount": {"type": "String"}}},
+  "depositChip": "Seña {amount}",
+  "@depositChip": {"description": "Marca de la agenda de un turno con seña confirmado o cancelado (spec 014, RF-35)", "placeholders": {"amount": {"type": "String"}}}
 }

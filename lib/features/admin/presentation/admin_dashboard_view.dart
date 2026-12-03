@@ -17,6 +17,7 @@ import '../../booking/logic/whatsapp.dart';
 import '../../booking/logic/closures.dart';
 import '../../booking/presentation/booking_notices.dart';
 import '../../booking/providers/booking_provider.dart';
+import '../../services/logic/price_list_view_logic.dart';
 import '../../services/presentation/price_list_notices.dart';
 import '../logic/admin_agenda.dart';
 import '../providers/admin_appointment_actions_provider.dart';
@@ -500,6 +501,9 @@ class _AppointmentCard extends ConsumerWidget {
       if (appointment.status == 'cancelled' && appointment.cancelledByClient)
         l10n.adminAppointmentCancelledByClient,
     ];
+    // La seña pedida, pendiente mientras espera confirmación (spec 014,
+    // RF-34, RF-35).
+    final depositMark = agendaDepositMark(appointment);
 
     return FlatCard(
       key: ValueKey('agenda-appointment-${appointment.id}'),
@@ -594,6 +598,41 @@ class _AppointmentCard extends ConsumerWidget {
               ),
             ],
           ),
+          if (depositMark != null) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Icon(
+                  depositMark.pending
+                      ? Icons.hourglass_top
+                      : Icons.payments_outlined,
+                  size: 18,
+                  color: depositMark.pending
+                      ? brand.accentIcon
+                      : brand.inkMuted,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    depositMark.pending
+                        ? l10n.depositPendingChip(
+                            formatPrice(depositMark.cents),
+                          )
+                        : l10n.depositChip(formatPrice(depositMark.cents)),
+                    style: AppText.sans(
+                      size: 14,
+                      weight: depositMark.pending
+                          ? FontWeight.w600
+                          : FontWeight.w400,
+                      color: depositMark.pending
+                          ? brand.accentText
+                          : brand.inkMuted,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
           // Lo reservado y sus adicionales, en el idioma activo (spec 005,
           // RF-52; spec 014, RF-11). Los turnos sin esa copia no la muestran.
           if (appointment.bookedItems.isNotEmpty) ...[

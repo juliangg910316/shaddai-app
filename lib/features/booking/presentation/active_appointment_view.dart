@@ -12,10 +12,13 @@ import '../../services/logic/price_list_view_logic.dart';
 import '../../services/presentation/price_list_notices.dart';
 import '../logic/bookable_catalog.dart';
 import '../logic/booking_edit.dart';
+import '../logic/deposit.dart';
 import '../logic/salon_time.dart';
 import '../providers/booking_edit_provider.dart';
+import '../providers/booking_provider.dart';
 import 'booking_notices.dart';
 import 'cancel_appointment.dart';
+import 'deposit_payment_dialog.dart';
 
 /// El turno activo de la clienta, en lugar del formulario: lo reservado con
 /// sus adicionales, el día, la franja en hora del salón, el total y el
@@ -137,7 +140,8 @@ class ActiveAppointmentView extends ConsumerWidget {
 }
 
 /// Lo que va bajo el turno activo, en Reservas y en el perfil (spec 009,
-/// D-13): el aviso de bloqueo; "Editar turno", la explicación de que ya no se
+/// D-13): el aviso de bloqueo; "Ver datos de pago" (spec 014, RF-19);
+/// "Editar turno", la explicación de que ya no se
 /// puede cambiar con WhatsApp, o el error del calendario con "Reintentar"
 /// (spec 006, RF-1 a RF-3, RF-22); y "Cancelar turno" mientras se puede
 /// cancelar, también bloqueada (spec 009, RF-8, D-5).
@@ -159,12 +163,26 @@ class ActiveAppointmentActions extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
+    final payment = ref.watch(paymentSettingsProvider).value;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
         if (isBlocked) const BookingBlockedNotice(),
+        // Los datos de pago, mientras espera confirmación y tiene algo que
+        // pagar (spec 014, RF-19, RF-20).
+        if (payment != null && canShowPayment(appointment, payment))
+          Padding(
+            padding: const EdgeInsets.only(top: 20),
+            child: OutlinePillButton(
+              label: l10n.depositViewPayment.toUpperCase(),
+              onPressed: () => showDepositPayment(
+                context,
+                DepositPaymentData.of(appointment),
+              ),
+            ),
+          ),
         switch (ref.watch(editAvailabilityProvider)) {
           EditAvailability.editable => Padding(
             padding: const EdgeInsets.only(top: 20),

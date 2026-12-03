@@ -598,5 +598,8 @@
   "depositPaymentHelp": "Pague com Pix escaneando o QR ou copiando o código. Beidis confirmará o horário quando receber o pagamento.",
   "pixCopyAction": "Copiar código Pix",
   "pixCopied": "Código copiado",
-  "pixQrLabel": "QR do Pix de {amount}"
+  "pixQrLabel": "QR do Pix de {amount}",
+  "depositViewPayment": "Ver dados de pagamento",
+  "depositPendingChip": "Sinal pendente · {amount}",
+  "depositChip": "Sinal {amount}"
 }

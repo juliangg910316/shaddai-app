@@ -54,7 +54,7 @@ Puerta de cada tarea: tests primero (rojo → verde), `dart format lib test` sin
   - Tests: en `booking_deposit_confirm_test`: la confirmación muestra la seña o no según la marca, el porcentaje y los datos de Pix; tras guardar se abren los datos de pago con el importe devuelto por el servidor. En `deposit_payment_dialog_test`: detalles del turno, importe, QR con su semántica «QR de Pix por R$ X», copiar con aviso. La edición que sube muestra «Diferencia» y la que no sube no abre nada. La admin no ve la seña. `PixQr` añadido a las excepciones de `no_hardcoded_style_test`. Contraste y texto al 200 % en los dos temas.
   - Hecho cuando: el flujo de la clienta reserva y edita con seña en Web y Android/iOS, y los tests pasan.
 
-- [ ] **T12. Volver a ver el pago y la seña en la agenda.** RF-19, RF-20, RF-34 a RF-36
+- [x] **T12. Volver a ver el pago y la seña en la agenda.** RF-19, RF-20, RF-34 a RF-36
   - Tests: «Ver datos de pago» en el turno activo de Reservas y en el Perfil solo mientras espera confirmación, tiene `dueCents > 0` y hay datos de Pix; desaparece al confirmarlo. En la agenda: «Seña pendiente · R$ X» mientras espera confirmación y «Seña R$ X» si está confirmado o cancelado; sin chip si no tiene seña.
   - Hecho cuando: los tests pasan y los estados del turno siguen siendo tres.
 

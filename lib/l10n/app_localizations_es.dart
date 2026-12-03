@@ -1905,4 +1905,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String pixQrLabel(String amount) {
     return 'QR de Pix por $amount';
   }
+
+  @override
+  String get depositViewPayment => 'Ver datos de pago';
+
+  @override
+  String depositPendingChip(String amount) {
+    return 'Seña pendiente · $amount';
+  }
+
+  @override
+  String depositChip(String amount) {
+    return 'Seña $amount';
+  }
 }
