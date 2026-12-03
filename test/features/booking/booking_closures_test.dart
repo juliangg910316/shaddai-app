@@ -325,7 +325,7 @@ void main() {
         // Llega al servidor, todavía no a la vista.
         config.closures = [closure('c1', at(10, 10), at(10, 11))];
 
-        final result = await c.read(bookingSubmitProvider).confirm();
+        final result = (await c.read(bookingSubmitProvider).confirm()).result;
 
         expect(result, BookingSubmitResult.slotTaken);
         expect(bookings.created, isEmpty);
@@ -337,7 +337,7 @@ void main() {
         choose(at(10, 10));
         config.fetchClosuresError = Exception('unavailable');
 
-        final result = await c.read(bookingSubmitProvider).confirm();
+        final result = (await c.read(bookingSubmitProvider).confirm()).result;
 
         expect(result, BookingSubmitResult.failed);
         expect(bookings.created, isEmpty);

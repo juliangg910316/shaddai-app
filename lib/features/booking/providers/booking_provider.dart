@@ -28,6 +28,7 @@ import '../logic/booking_selection.dart'
     as pick
     show selectDay, selectSlot, toggleItem, toggleAddon, requestItem;
 import '../logic/booking_window.dart';
+import '../logic/deposit.dart';
 import '../logic/free_slots.dart';
 import '../logic/salon_time.dart';
 import 'agenda_functions_provider.dart';
@@ -525,6 +526,37 @@ BookingSubmitResult bookingResultOf(AgendaRejection? rejection) =>
       _ => BookingSubmitResult.failed,
     };
 
+/// La seña que se pediría con lo elegido, en céntimos (spec 014, RF-14,
+/// RF-15, RF-21): `null` para la admin, con la seña desactivada, con el
+/// porcentaje en 0, sin datos de Pix o sin nada elegido. Solo avisa: la
+/// seña la calcula el servidor al guardar (RF-18, D-4).
+final selectionDepositProvider = Provider<int?>((ref) {
+  final user = ref.watch(currentUserProvider).value;
+  final payment = ref.watch(paymentSettingsProvider).value;
+  if (user == null || payment == null) return null;
+  final refs = ref.watch(bookingSelectionProvider).selection.items;
+  final items = switch (ref.watch(bookableCatalogProvider)) {
+    PriceViewReady(:final value) => availableSnapshotsOf(value, refs),
+    _ => const <BookedServiceModel>[],
+  };
+  if (items.isEmpty) return null;
+  return newDeposit(
+    admin: user.role == 'admin',
+    clientRequired: user.depositRequired,
+    settings: payment,
+    totalCents: totalOfItems(items).cents,
+  )?.cents;
+});
+
+/// Cómo terminó "Agendar turno" y, si el servidor pide seña, los datos de
+/// pago que se abren después (spec 014, RF-16, D-4).
+class BookingSubmitOutcome {
+  const BookingSubmitOutcome(this.result, {this.payment});
+
+  final BookingSubmitResult result;
+  final DepositPaymentData? payment;
+}
+
 /// Guarda el turno elegido tras comprobarlo en el servidor (plan D-4): la
 /// app comprueba primero y, si está bien, lo guarda la función
 /// `bookAppointment` (spec 012).
@@ -533,7 +565,16 @@ class BookingSubmitter {
 
   final Ref _ref;
 
-  Future<BookingSubmitResult> confirm() async {
+  Future<BookingSubmitOutcome> confirm() async {
+    DepositPaymentData? payment;
+    final result = await _save((value) => payment = value);
+    return BookingSubmitOutcome(result, payment: payment);
+  }
+
+  /// Guarda y, con seña que pagar, la pasa a [onPayment].
+  Future<BookingSubmitResult> _save(
+    void Function(DepositPaymentData payment) onPayment,
+  ) async {
     final selection = _ref.read(bookingSelectionProvider).selection;
     final start = selection.start;
     final settings = _ref.read(calendarSettingsProvider).value;
@@ -587,8 +628,9 @@ class BookingSubmitter {
 
       // Guarda el servidor, que vuelve a comprobarlo todo (spec 012, D-1).
       final agenda = _ref.read(agendaFunctionsProvider);
+      final id = const Uuid().v4();
       final saved = await agenda
-          .book(id: const Uuid().v4(), start: fromSalon(start), items: items)
+          .book(id: id, start: fromSalon(start), items: items)
           .timeout(agenda.timeout);
       final result = bookingResultOf(saved.rejection);
       if (result == BookingSubmitResult.slotTaken ||
@@ -596,6 +638,16 @@ class BookingSubmitter {
         selector.dropSlot();
       }
       if (result != BookingSubmitResult.ok) return result;
+      // La seña que guardó el servidor, no la que calculó la app (RF-18).
+      final payment = paymentAfterSave(
+        deposit: saved.deposit,
+        settings: _ref.read(paymentSettingsProvider).value,
+        appointmentId: id,
+        start: fromSalon(start),
+        end: fromSalon(start).add(Duration(minutes: durationOfItems(items))),
+        items: items,
+      );
+      if (payment != null) onPayment(payment);
     } catch (error) {
       debugPrint('No se pudo agendar el turno: $error');
       return BookingSubmitResult.failed;

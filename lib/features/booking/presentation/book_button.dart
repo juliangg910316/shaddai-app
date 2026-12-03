@@ -123,12 +123,7 @@ class BookButton extends ConsumerWidget {
             children: [
               BookingSummary(showTitle: false, admin: admin),
               const SizedBox(height: 16),
-              Text(
-                admin
-                    ? l10n.bookingAdminConfirmNote
-                    : l10n.bookingConfirmPending,
-                style: AppText.sans(size: 14, color: brand.inkMuted),
-              ),
+              _ConfirmNote(admin: admin),
               BookingMarginWarning(admin: admin),
             ],
           ),
@@ -163,6 +158,31 @@ class BookButton extends ConsumerWidget {
       );
     },
   );
+}
+
+/// Lo que pasa tras confirmar: la admin lo deja confirmado (spec 007,
+/// RF-29); con seña, la clienta ve su importe y que se cobra para asegurar
+/// el horario (spec 014, RF-14); sin ella, que esperará la confirmación
+/// (RF-15).
+class _ConfirmNote extends ConsumerWidget {
+  const _ConfirmNote({required this.admin});
+
+  final bool admin;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final cents = admin ? null : ref.watch(selectionDepositProvider);
+    final percent = ref.watch(paymentSettingsProvider).value?.depositPercent;
+    return Text(
+      admin
+          ? l10n.bookingAdminConfirmNote
+          : cents != null && percent != null
+          ? l10n.depositConfirmNote(percent, formatPrice(cents))
+          : l10n.bookingConfirmPending,
+      style: AppText.sans(size: 14, color: context.brand.inkMuted),
+    );
+  }
 }
 
 /// Lo que falta, traducido en su `build` (RF-50).

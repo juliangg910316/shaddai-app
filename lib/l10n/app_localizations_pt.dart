@@ -1877,4 +1877,37 @@ class AppLocalizationsPt extends AppLocalizations {
   String adminClientDepositError(String name) {
     return 'Não foi possível alterar o sinal de $name. Tente novamente.';
   }
+
+  @override
+  String depositConfirmNote(int percent, String amount) {
+    return 'Para garantir o horário, é cobrado um sinal de $percent% do total: $amount. Depois de agendar, você verá o QR do Pix.';
+  }
+
+  @override
+  String get depositPaymentTitle => 'Dados de pagamento';
+
+  @override
+  String depositAmount(String amount) {
+    return 'Sinal: $amount';
+  }
+
+  @override
+  String depositDifference(String amount) {
+    return 'Diferença do sinal: $amount';
+  }
+
+  @override
+  String get depositPaymentHelp =>
+      'Pague com Pix escaneando o QR ou copiando o código. Beidis confirmará o horário quando receber o pagamento.';
+
+  @override
+  String get pixCopyAction => 'Copiar código Pix';
+
+  @override
+  String get pixCopied => 'Código copiado';
+
+  @override
+  String pixQrLabel(String amount) {
+    return 'QR do Pix de $amount';
+  }
 }

@@ -1016,5 +1016,17 @@
   "adminClientDepositSwitch": "Seña al reservar de {name}",
   "@adminClientDepositSwitch": {"description": "Nombre del interruptor de la seña de una clienta para el lector de pantalla (spec 014, RNF-2)", "placeholders": {"name": {"type": "String"}}},
   "adminClientDepositError": "No se pudo cambiar la seña de {name}. Inténtalo de nuevo.",
-  "@adminClientDepositError": {"placeholders": {"name": {"type": "String"}}}
+  "@adminClientDepositError": {"placeholders": {"name": {"type": "String"}}},
+  "depositConfirmNote": "Para asegurar el horario se cobra una seña del {percent} % del total: {amount}. Después de agendar verás el QR de Pix.",
+  "@depositConfirmNote": {"description": "Seña en la confirmación de la reserva (spec 014, RF-14)", "placeholders": {"percent": {"type": "int"}, "amount": {"type": "String"}}},
+  "depositPaymentTitle": "Datos de pago",
+  "depositAmount": "Seña: {amount}",
+  "@depositAmount": {"placeholders": {"amount": {"type": "String"}}},
+  "depositDifference": "Diferencia de la seña: {amount}",
+  "@depositDifference": {"placeholders": {"amount": {"type": "String"}}},
+  "depositPaymentHelp": "Paga con Pix escaneando el QR o copiando el código. Beidis confirmará el turno cuando reciba el pago.",
+  "pixCopyAction": "Copiar código Pix",
+  "pixCopied": "Código copiado",
+  "pixQrLabel": "QR de Pix por {amount}",
+  "@pixQrLabel": {"description": "Nombre del QR para el lector de pantalla (spec 014, RNF-2)", "placeholders": {"amount": {"type": "String"}}}
 }

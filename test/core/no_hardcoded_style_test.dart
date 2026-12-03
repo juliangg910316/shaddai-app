@@ -12,6 +12,9 @@ const _colorExceptions = {
   'lib/features/auth/presentation/widgets/google_brand_button.dart',
   // Guía de Apple: negro o blanco según el tema (spec 013, RNF-6).
   'lib/features/auth/presentation/widgets/apple_brand_button.dart',
+  // QR de Pix: módulos negros sobre blanco en los dos temas, porque los
+  // lectores de QR necesitan ese contraste (spec 014, RNF-2).
+  'lib/features/booking/presentation/pix_qr.dart',
 };
 
 /// Usos de color o fuente fuera del tema.

@@ -590,5 +590,13 @@
   "adminDepositSaveError": "Não foi possível salvar o sinal. Tente novamente.",
   "adminClientDeposit": "Sinal ao agendar",
   "adminClientDepositSwitch": "Sinal ao agendar de {name}",
-  "adminClientDepositError": "Não foi possível alterar o sinal de {name}. Tente novamente."
+  "adminClientDepositError": "Não foi possível alterar o sinal de {name}. Tente novamente.",
+  "depositConfirmNote": "Para garantir o horário, é cobrado um sinal de {percent}% do total: {amount}. Depois de agendar, você verá o QR do Pix.",
+  "depositPaymentTitle": "Dados de pagamento",
+  "depositAmount": "Sinal: {amount}",
+  "depositDifference": "Diferença do sinal: {amount}",
+  "depositPaymentHelp": "Pague com Pix escaneando o QR ou copiando o código. Beidis confirmará o horário quando receber o pagamento.",
+  "pixCopyAction": "Copiar código Pix",
+  "pixCopied": "Código copiado",
+  "pixQrLabel": "QR do Pix de {amount}"
 }

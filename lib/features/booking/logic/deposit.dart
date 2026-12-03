@@ -4,6 +4,7 @@
 // `test/fixtures/deposit_cases.json`: el servidor la calcula y la guarda; la
 // app, para avisar antes de agendar y para saber si ofrece los datos de pago.
 import '../../../data/models/appointment_model.dart';
+import '../../../data/models/booked_service_model.dart';
 import '../../../data/models/deposit_model.dart';
 import '../../../data/models/payment_settings_model.dart';
 
@@ -91,4 +92,59 @@ bool canShowPayment(
       deposit.dueCents > 0 &&
       appointment.status == 'waiting_confirmation' &&
       settings.pixReady;
+}
+
+/// Lo que muestran los datos de pago (RF-16, RF-19, RF-22): el turno, lo
+/// reservado y la seña, de la que se pide [DepositModel.dueCents]. Con
+/// [difference], es lo que falta tras una edición que la subió.
+class DepositPaymentData {
+  const DepositPaymentData({
+    required this.appointmentId,
+    required this.start,
+    required this.end,
+    required this.items,
+    required this.deposit,
+    this.difference = false,
+  });
+
+  /// Los datos de pago de [appointment], con su seña guardada.
+  DepositPaymentData.of(AppointmentModel appointment)
+    : appointmentId = appointment.id,
+      start = appointment.startTime,
+      end = appointment.endTime,
+      items = appointment.bookedItems,
+      deposit = appointment.deposit!,
+      difference = false;
+
+  final String appointmentId;
+
+  /// El comienzo y el final, como instantes (no en hora del salón).
+  final DateTime start;
+  final DateTime end;
+  final List<BookedServiceModel> items;
+  final DepositModel deposit;
+  final bool difference;
+}
+
+/// Los datos de pago que se abren tras guardar: solo si el servidor pide
+/// algo ([deposit] con `dueCents > 0`) y hay datos de Pix para el QR (D-9).
+DepositPaymentData? paymentAfterSave({
+  required DepositModel? deposit,
+  required PaymentSettingsModel? settings,
+  required String appointmentId,
+  required DateTime start,
+  required DateTime end,
+  required List<BookedServiceModel> items,
+  bool difference = false,
+}) {
+  if (deposit == null || deposit.dueCents <= 0) return null;
+  if (settings == null || !settings.pixReady) return null;
+  return DepositPaymentData(
+    appointmentId: appointmentId,
+    start: start,
+    end: end,
+    items: items,
+    deposit: deposit,
+    difference: difference,
+  );
 }

@@ -1872,4 +1872,37 @@ class AppLocalizationsEs extends AppLocalizations {
   String adminClientDepositError(String name) {
     return 'No se pudo cambiar la seña de $name. Inténtalo de nuevo.';
   }
+
+  @override
+  String depositConfirmNote(int percent, String amount) {
+    return 'Para asegurar el horario se cobra una seña del $percent % del total: $amount. Después de agendar verás el QR de Pix.';
+  }
+
+  @override
+  String get depositPaymentTitle => 'Datos de pago';
+
+  @override
+  String depositAmount(String amount) {
+    return 'Seña: $amount';
+  }
+
+  @override
+  String depositDifference(String amount) {
+    return 'Diferencia de la seña: $amount';
+  }
+
+  @override
+  String get depositPaymentHelp =>
+      'Paga con Pix escaneando el QR o copiando el código. Beidis confirmará el turno cuando reciba el pago.';
+
+  @override
+  String get pixCopyAction => 'Copiar código Pix';
+
+  @override
+  String get pixCopied => 'Código copiado';
+
+  @override
+  String pixQrLabel(String amount) {
+    return 'QR de Pix por $amount';
+  }
 }

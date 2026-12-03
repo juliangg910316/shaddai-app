@@ -20,6 +20,7 @@ import 'active_appointment_view.dart';
 import 'booking_form.dart';
 import 'booking_notices.dart';
 import 'booking_sign_in_prompt.dart';
+import 'deposit_payment_dialog.dart';
 import 'edit_changes_dialog.dart';
 import 'recipient_picker.dart';
 
@@ -114,11 +115,23 @@ class _BookingViewState extends ConsumerState<BookingView> {
   /// turnos de la clienta llegan en vivo.
   Future<void> _submit() async {
     setState(() => _isBooking = true);
-    final result = await ref.read(bookingSubmitProvider).confirm();
+    final outcome = await ref.read(bookingSubmitProvider).confirm();
     if (!mounted) return;
     setState(() => _isBooking = false);
+    final result = outcome.result;
+    final payment = outcome.payment;
+    final web = ref.read(isWebProvider);
     switch (result) {
-      case BookingSubmitResult.ok when ref.read(isWebProvider):
+      // Con seña, los datos de pago (spec 014, RF-16). En Web, en lugar del
+      // diálogo de reserva creada, con su "Volver al inicio".
+      case BookingSubmitResult.ok when payment != null:
+        if (!web) showBookingSubmitResult(context, result);
+        await showDepositPayment(
+          context,
+          payment,
+          onBackToLanding: web ? () => context.go('/') : null,
+        );
+      case BookingSubmitResult.ok when web:
         await _showBookedDialog();
       case BookingSubmitResult.alreadyActive:
         // Reservado desde otro dispositivo: se vuelven a pedir sus turnos
@@ -177,6 +190,10 @@ class _BookingViewState extends ConsumerState<BookingView> {
 
   @override
   Widget build(BuildContext context) {
+    // Los datos de Pix, al día para avisar de la seña y abrir los datos de
+    // pago al guardar (spec 014, RF-14, RF-16).
+    ref.watch(paymentSettingsProvider);
+
     // La clienta elegida se bloqueó y se quitó de "Para quién" (spec 007,
     // RF-15).
     ref.listen(bookingRecipientProvider.select((state) => state.notices), (
@@ -265,6 +282,11 @@ class _BookingViewState extends ConsumerState<BookingView> {
         after: after,
         changes: result.changes,
       );
+      // Si la seña subió, la diferencia (spec 014, RF-22, RF-23).
+      final payment = result.payment;
+      if (payment != null && mounted) {
+        await showDepositPayment(context, payment);
+      }
     } else {
       showEditSaveResult(context, result.outcome);
     }

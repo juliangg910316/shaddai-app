@@ -294,7 +294,7 @@ void main() {
       test('guarda los dos en su orden con la duración total', () async {
         chooseTwo();
         expect(selection().items, hasLength(2));
-        final result = await c.read(bookingSubmitProvider).confirm();
+        final result = (await c.read(bookingSubmitProvider).confirm()).result;
 
         expect(result, BookingSubmitResult.ok);
         final saved = bookings.created.single;
@@ -315,7 +315,7 @@ void main() {
           busy: [busy('x', at(10, 10, 30), at(10, 11))],
           mine: const <AppointmentModel>[],
         );
-        final result = await c.read(bookingSubmitProvider).confirm();
+        final result = (await c.read(bookingSubmitProvider).confirm()).result;
         expect(result, BookingSubmitResult.doesNotFit);
         expect(agenda().books, isEmpty);
       });
@@ -325,7 +325,7 @@ void main() {
       'con ok, guarda el turno con la copia de lo reservado (RF-27)',
       () async {
         choose();
-        final result = await c.read(bookingSubmitProvider).confirm();
+        final result = (await c.read(bookingSubmitProvider).confirm()).result;
 
         expect(result, BookingSubmitResult.ok);
         final saved = bookings.created.single;
@@ -362,7 +362,7 @@ void main() {
       'comprueba en el servidor el día de la hora elegida (RF-26)',
       () async {
         choose();
-        await c.read(bookingSubmitProvider).confirm();
+        (await c.read(bookingSubmitProvider).confirm()).result;
         expect(bookings.checkRequests.single.clientId, testClient.uid);
         expect(
           bookings.checkRequests.single.from.isAtSameMomentAs(
@@ -381,7 +381,7 @@ void main() {
 
     test('tras guardar, vacía la hora y lo reservado', () async {
       choose();
-      await c.read(bookingSubmitProvider).confirm();
+      (await c.read(bookingSubmitProvider).confirm()).result;
       expect(selection().start, isNull);
       expect(selection().refs, isEmpty);
       expect(selection().day, dayOf(10));
@@ -394,7 +394,7 @@ void main() {
         busy: [busy('x', at(10, 9), at(10, 10))],
         mine: const <AppointmentModel>[],
       );
-      final result = await c.read(bookingSubmitProvider).confirm();
+      final result = (await c.read(bookingSubmitProvider).confirm()).result;
       expect(result, BookingSubmitResult.slotTaken);
       expect(bookings.created, isEmpty);
       expect(selection().start, isNull);
@@ -409,7 +409,7 @@ void main() {
         busy: [busy('x', at(10, 9, 30), at(10, 10))],
         mine: const <AppointmentModel>[],
       );
-      final result = await c.read(bookingSubmitProvider).confirm();
+      final result = (await c.read(bookingSubmitProvider).confirm()).result;
       expect(result, BookingSubmitResult.doesNotFit);
       expect(bookings.created, isEmpty);
       expect(selection().start, isNull);
@@ -435,7 +435,7 @@ void main() {
             ),
           ],
         );
-        final result = await c.read(bookingSubmitProvider).confirm();
+        final result = (await c.read(bookingSubmitProvider).confirm()).result;
         expect(result, BookingSubmitResult.alreadyActive);
         expect(bookings.created, isEmpty);
       },
@@ -453,7 +453,7 @@ void main() {
         choose();
         fail(bookings);
         final before = selection();
-        final result = await c.read(bookingSubmitProvider).confirm();
+        final result = (await c.read(bookingSubmitProvider).confirm()).result;
         expect(result, BookingSubmitResult.failed);
         expect(bookings.created, isEmpty);
         expect(selection(), before);
@@ -464,7 +464,7 @@ void main() {
       'tras la comprobación, guarda llamando a la función (spec 012)',
       () async {
         choose();
-        await c.read(bookingSubmitProvider).confirm();
+        (await c.read(bookingSubmitProvider).confirm()).result;
         final call = agenda().books.single;
         expect(call.id, bookings.created.single.id);
         expect(call.start.isAtSameMomentAs(fromSalon(at(10, 9))), isTrue);
@@ -479,7 +479,7 @@ void main() {
         busy: [busy('x', at(10, 9), at(10, 10))],
         mine: const <AppointmentModel>[],
       );
-      await c.read(bookingSubmitProvider).confirm();
+      (await c.read(bookingSubmitProvider).confirm()).result;
       expect(agenda().books, isEmpty);
     });
 
@@ -509,7 +509,7 @@ void main() {
         choose();
         agenda().rejection = rejection;
         final before = selection();
-        final result = await c.read(bookingSubmitProvider).confirm();
+        final result = (await c.read(bookingSubmitProvider).confirm()).result;
         expect(result, outcome);
         expect(bookings.created, isEmpty);
         if (dropsSlot) {
@@ -529,7 +529,7 @@ void main() {
         agenda().error = TimeoutException('15 s');
         final before = selection();
         expect(
-          await c.read(bookingSubmitProvider).confirm(),
+          (await c.read(bookingSubmitProvider).confirm()).result,
           BookingSubmitResult.failed,
         );
         expect(selection(), before);
@@ -538,7 +538,7 @@ void main() {
 
     test('sin hora o sin servicio no guarda: failed (RF-24)', () async {
       controller().toggleItem(s1);
-      final result = await c.read(bookingSubmitProvider).confirm();
+      final result = (await c.read(bookingSubmitProvider).confirm()).result;
       expect(result, BookingSubmitResult.failed);
       expect(bookings.checkRequests, isEmpty);
     });

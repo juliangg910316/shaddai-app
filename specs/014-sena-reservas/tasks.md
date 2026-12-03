@@ -50,7 +50,7 @@ Puerta de cada tarea: tests primero (rojo → verde), `dart format lib test` sin
   - Tests: en `admin_settings_deposit_test`: el porcentaje (0–100, error si no), el tipo de clave, la clave, el beneficiario y la ciudad con sus errores, guardar y el aviso si faltan los datos de Pix. En `admin_clients_view_test`: el interruptor «Seña al reservar» por clienta, activado sin marca, que guarda y se pinta desde la ficha en vivo. Accesibilidad en los dos temas.
   - Hecho cuando: la sección «Seña» y el interruptor funcionan en Web y Android/iOS y los tests pasan.
 
-- [ ] **T11. La seña al agendar y los datos de pago.** RF-14 a RF-17, RF-21, RF-22, RF-23, RF-25; RNF-2, RNF-5
+- [x] **T11. La seña al agendar y los datos de pago.** RF-14 a RF-17, RF-21, RF-22, RF-23, RF-25; RNF-2, RNF-5
   - Tests: en `booking_deposit_confirm_test`: la confirmación muestra la seña o no según la marca, el porcentaje y los datos de Pix; tras guardar se abren los datos de pago con el importe devuelto por el servidor. En `deposit_payment_dialog_test`: detalles del turno, importe, QR con su semántica «QR de Pix por R$ X», copiar con aviso. La edición que sube muestra «Diferencia» y la que no sube no abre nada. La admin no ve la seña. `PixQr` añadido a las excepciones de `no_hardcoded_style_test`. Contraste y texto al 200 % en los dos temas.
   - Hecho cuando: el flujo de la clienta reserva y edita con seña en Web y Android/iOS, y los tests pasan.
 

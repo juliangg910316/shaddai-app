@@ -3455,6 +3455,54 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No se pudo cambiar la seña de {name}. Inténtalo de nuevo.'**
   String adminClientDepositError(String name);
+
+  /// Seña en la confirmación de la reserva (spec 014, RF-14)
+  ///
+  /// In es, this message translates to:
+  /// **'Para asegurar el horario se cobra una seña del {percent} % del total: {amount}. Después de agendar verás el QR de Pix.'**
+  String depositConfirmNote(int percent, String amount);
+
+  /// No description provided for @depositPaymentTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos de pago'**
+  String get depositPaymentTitle;
+
+  /// No description provided for @depositAmount.
+  ///
+  /// In es, this message translates to:
+  /// **'Seña: {amount}'**
+  String depositAmount(String amount);
+
+  /// No description provided for @depositDifference.
+  ///
+  /// In es, this message translates to:
+  /// **'Diferencia de la seña: {amount}'**
+  String depositDifference(String amount);
+
+  /// No description provided for @depositPaymentHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Paga con Pix escaneando el QR o copiando el código. Beidis confirmará el turno cuando reciba el pago.'**
+  String get depositPaymentHelp;
+
+  /// No description provided for @pixCopyAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar código Pix'**
+  String get pixCopyAction;
+
+  /// No description provided for @pixCopied.
+  ///
+  /// In es, this message translates to:
+  /// **'Código copiado'**
+  String get pixCopied;
+
+  /// Nombre del QR para el lector de pantalla (spec 014, RNF-2)
+  ///
+  /// In es, this message translates to:
+  /// **'QR de Pix por {amount}'**
+  String pixQrLabel(String amount);
 }
 
 class _AppLocalizationsDelegate
