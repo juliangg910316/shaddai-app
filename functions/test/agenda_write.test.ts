@@ -146,7 +146,7 @@ describe('la clienta reserva (spec 005)', () => {
     const store = salon();
     const result = await bookAppointment(store, 'ana', request({ addonIds: ['deco'], booked: { ...MANI, addons: [DECO] } }), NOW);
 
-    assert.deepEqual(result, { id: 't1' });
+    assert.deepEqual(result, { id: 't1', deposit: null });
     assert.deepEqual(store.appointments.get('t1'), {
       id: 't1',
       clientId: 'ana',
@@ -498,7 +498,7 @@ describe('la clienta edita su turno (spec 006)', () => {
     const { booked: _, ...before } = storedOf(store);
     const result = await editAppointment(store, 'ana', edit(store, { item: { kind: 'service', id: 'gel' }, booked: GEL }), NOW);
 
-    assert.deepEqual(result, { id: 'ana1' });
+    assert.deepEqual(result, { id: 'ana1', deposit: null });
     assert.deepEqual(store.appointments.get('ana1'), {
       ...before,
       id: 'ana1',
@@ -925,5 +925,126 @@ describe('varios servicios (spec 014)', () => {
     const store = withAnaAppointment({ booked: undefined, bookedItems: [MANI, GEL] });
     const expected = { ...expectedOf(store), bookedItems: readBookedItems({ bookedItems: [MANI] }) };
     assert.equal(await rejection(editAppointment(store, 'ana', edit(store, { expected }), NOW)), 'changed');
+  });
+});
+
+// La seña (spec 014, RF-18, RF-21 a RF-25, RF-28, RF-29, RF-32) -------------
+
+/** `settings/payment` con los datos de Pix completos. */
+const PAYMENT = {
+  depositPercent: 30,
+  pixKeyType: 'cnpj',
+  pixKey: '12345678000195',
+  pixName: 'Studio Shaddai',
+  pixCity: 'Curitiba',
+};
+
+describe('la seña al reservar (spec 014)', () => {
+  test('la clienta con la seña activada: el porcentaje vigente, guardado y en la respuesta (RF-18)', async () => {
+    const store = salon();
+    store.payment = { ...PAYMENT, depositPercent: 40 };
+    const result = await bookAppointment(store, 'ana', request({ addonIds: ['deco'], booked: { ...MANI, addons: [DECO] } }), NOW);
+
+    // (3000 + 500) × 40 % = 1400
+    const deposit = { percent: 40, cents: 1400, dueCents: 1400 };
+    assert.deepEqual(result, { id: 't1', deposit });
+    assert.deepEqual(store.appointments.get('t1')?.deposit, deposit);
+  });
+
+  test('sin el campo en la ficha, la seña está activada (RF-30)', async () => {
+    const store = salon();
+    store.payment = PAYMENT;
+    const result = await bookAppointment(store, 'ana', request(), NOW);
+    assert.deepEqual(result.deposit, { percent: 30, cents: 900, dueCents: 900 });
+  });
+
+  for (const [why, prepare] of [
+    ['con la seña desactivada (RF-32)', (s: MemoryAgendaStore) => { s.users.get('ana')!.depositRequired = false; }],
+    ['con el porcentaje en 0 (RF-15)', (s: MemoryAgendaStore) => { s.payment = { ...PAYMENT, depositPercent: 0 }; }],
+    ['sin datos de Pix (RF-28)', (s: MemoryAgendaStore) => { s.payment = { depositPercent: 30 }; }],
+    ['sin settings/payment (RF-28)', (s: MemoryAgendaStore) => { s.payment = null; }],
+  ] as const) {
+    test(`sin seña ${why}: no la guarda y responde deposit null`, async () => {
+      const store = salon();
+      store.payment = PAYMENT;
+      prepare(store);
+      const result = await bookAppointment(store, 'ana', request(), NOW);
+      assert.deepEqual(result, { id: 't1', deposit: null });
+      assert.equal('deposit' in store.appointments.get('t1')!, false);
+    });
+  }
+
+  test('la admin reserva para otra persona: sin seña (RF-21)', async () => {
+    const store = salon();
+    store.payment = PAYMENT;
+    const result = await bookAppointment(store, 'admin', request({ recipient: { clientId: 'bea' } }), NOW);
+    assert.deepEqual(result, { id: 't1', deposit: null });
+    assert.equal('deposit' in store.appointments.get('t1')!, false);
+  });
+});
+
+describe('la seña al editar (spec 014)', () => {
+  /** El turno de Ana con la manicura (3000) y la seña [deposit]. */
+  const withDeposit = (deposit: unknown) => {
+    const store = withAnaAppointment({ booked: undefined, bookedItems: [MANI], deposit });
+    store.payment = PAYMENT;
+    return store;
+  };
+  const withDeco = { addonIds: ['deco'], booked: { ...MANI, addons: [DECO] } };
+
+  test('sube: guarda la nueva y pide solo la diferencia (RF-22)', async () => {
+    const store = withDeposit({ percent: 30, cents: 900, dueCents: 900 });
+    const result = await editAppointment(store, 'ana', edit(store, withDeco), NOW);
+
+    // (3000 + 500) × 30 % = 1050; ya pedidos 900.
+    const deposit = { percent: 30, cents: 1050, dueCents: 150 };
+    assert.deepEqual(result, { id: 'ana1', deposit });
+    assert.deepEqual(store.appointments.get('ana1')?.deposit, deposit);
+  });
+
+  test('con el porcentaje guardado en el turno, no el vigente (RF-24, RF-29)', async () => {
+    const store = withDeposit({ percent: 20, cents: 600, dueCents: 600 });
+    store.payment = { ...PAYMENT, depositPercent: 50 };
+    const result = await editAppointment(store, 'ana', edit(store, withDeco), NOW);
+    assert.deepEqual(result.deposit, { percent: 20, cents: 700, dueCents: 100 });
+  });
+
+  test('no sube (solo otra hora, o baja): no la cambia y no pide nada (RF-23)', async () => {
+    const saved = { percent: 30, cents: 1050, dueCents: 150 };
+    const store = withDeposit(saved);
+    const result = await editAppointment(store, 'ana', edit(store), NOW);
+    assert.deepEqual(result, { id: 'ana1', deposit: { percent: 30, cents: 1050, dueCents: 0 } });
+    assert.deepEqual(store.appointments.get('ana1')?.deposit, saved);
+  });
+
+  test('un turno sin seña sigue sin ella, aunque ahora esté activada (RF-25)', async () => {
+    const store = withAnaAppointment({ booked: undefined, bookedItems: [MANI] });
+    store.payment = PAYMENT;
+    const result = await editAppointment(store, 'ana', edit(store, withDeco), NOW);
+    assert.deepEqual(result, { id: 'ana1', deposit: null });
+    assert.equal('deposit' in store.appointments.get('ana1')!, false);
+  });
+
+  test('sube pero faltan los datos de Pix: queda como estaba y no pide nada', async () => {
+    const saved = { percent: 30, cents: 900, dueCents: 900 };
+    const store = withDeposit(saved);
+    store.payment = { depositPercent: 30 };
+    const result = await editAppointment(store, 'ana', edit(store, withDeco), NOW);
+    assert.deepEqual(result.deposit, { ...saved, dueCents: 0 });
+    assert.deepEqual(store.appointments.get('ana1')?.deposit, saved);
+  });
+
+  test('la admin edita sin tocar la seña y no pide nada', async () => {
+    const saved = { percent: 30, cents: 900, dueCents: 900 };
+    const store = withDeposit(saved);
+    const result = await editAppointment(store, 'admin', edit(store, withDeco), NOW);
+    assert.deepEqual(result, { id: 'ana1', deposit: null });
+    assert.deepEqual(store.appointments.get('ana1')?.deposit, saved);
+  });
+
+  test('una seña ilegible cuenta como sin seña', async () => {
+    const store = withDeposit({ percent: 'treinta' });
+    const result = await editAppointment(store, 'ana', edit(store, withDeco), NOW);
+    assert.equal(result.deposit, null);
   });
 });

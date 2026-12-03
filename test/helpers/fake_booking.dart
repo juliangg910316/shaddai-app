@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:shaddai/data/models/appointment_model.dart';
 import 'package:shaddai/data/models/booked_service_model.dart';
+import 'package:shaddai/data/models/deposit_model.dart';
 import 'package:shaddai/data/models/busy_slot_model.dart';
 import 'package:shaddai/data/repositories/booking_repository.dart';
 
@@ -226,6 +227,8 @@ class FakeBookingRepository implements BookingRepository {
         createdAt: current.createdAt,
         createdByAdmin: person != null || current.createdByAdmin,
         bookedItems: items,
+        // La admin no toca la seña (spec 014).
+        deposit: current.deposit,
       );
       AppointmentModel replace(AppointmentModel a) => a.id == id ? updated : a;
       if (active.any((a) => a.id == id)) {
@@ -374,12 +377,15 @@ class FakeBookingRepository implements BookingRepository {
 
   /// Lo que escribe `editAppointment` para la clienta (spec 012): lo usa
   /// `FakeAgendaFunctions`.
+  ///
+  /// Con [deposit], la seña nueva (spec 014, RF-22); sin ella, la de antes.
   Future<bool> updateEditedAppointment({
     required String id,
     required bool Function(AppointmentModel? current) expected,
     required DateTime start,
     required DateTime end,
     required List<BookedServiceModel> items,
+    DepositModel? deposit,
   }) async {
     final error = updateError;
     if (error != null) throw error;
@@ -403,6 +409,7 @@ class FakeBookingRepository implements BookingRepository {
                 // (spec 007, RF-30).
                 createdByAdmin: a.createdByAdmin,
                 bookedItems: items,
+                deposit: deposit ?? a.deposit,
               )
             : a,
     ]);
@@ -452,6 +459,7 @@ class FakeBookingRepository implements BookingRepository {
         createdByAdmin: current.createdByAdmin,
         cancelledByClient: true,
         accountDeleted: current.accountDeleted,
+        deposit: current.deposit,
       );
       AppointmentModel replace(AppointmentModel a) => a.id == id ? updated : a;
       if (mine.any((a) => a.id == id)) {
@@ -563,6 +571,7 @@ class FakeBookingRepository implements BookingRepository {
       createdByAdmin: current.createdByAdmin,
       cancelledByClient: current.cancelledByClient,
       accountDeleted: current.accountDeleted,
+      deposit: current.deposit,
     );
     AppointmentModel replace(AppointmentModel a) => a.id == id ? updated : a;
     if (day.any((a) => a.id == id)) emitDay([for (final a in day) replace(a)]);

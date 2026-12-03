@@ -10,6 +10,7 @@ import type { DocumentData, Firestore, Transaction } from 'firebase-admin/firest
 
 import { sameWhatsApp } from './agenda_rules.ts';
 import { readBookedItems } from './booked_catalog.ts';
+import { readDeposit } from './deposit.ts';
 import type { Range } from './agenda_rules.ts';
 import type {
   AgendaStore,
@@ -39,6 +40,7 @@ function profileOf(uid: string, data: DocumentData): UserProfile {
     photoUrl: textOrNull(data.photoUrl),
     role: textOr(data.role, 'cliente'),
     isBlocked: data.isBlocked === true,
+    depositRequired: data.depositRequired !== false,
   };
 }
 
@@ -55,6 +57,7 @@ function recordOf(id: string, data: DocumentData): AppointmentRecord {
     status: textOr(data.status, ''),
     createdByAdmin: data.createdByAdmin === true,
     bookedItems: readBookedItems(data),
+    deposit: readDeposit(data.deposit),
   };
 }
 
@@ -97,6 +100,11 @@ class FirestoreAgendaTransaction implements AgendaTransaction {
 
   async priceList() {
     const doc = await this.tx.get(this.db.collection('settings').doc('priceList'));
+    return doc.data() ?? null;
+  }
+
+  async payment() {
+    const doc = await this.tx.get(this.db.collection('settings').doc('payment'));
     return doc.data() ?? null;
   }
 

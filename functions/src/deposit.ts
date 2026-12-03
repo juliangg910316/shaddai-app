@@ -106,3 +106,18 @@ export function editDeposit(input: {
   const due = cents - current.cents;
   return { deposit: { percent: current.percent, cents, dueCents: due }, chargeCents: due };
 }
+
+const isWhole = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isInteger(value);
+
+/**
+ * La seña guardada en un turno, como la lee la app (`DepositModel.fromMap`):
+ * `null` si no es un mapa con los tres enteros ≥ 0 y el porcentaje ≤ 100.
+ */
+export function readDeposit(value: unknown): Deposit | null {
+  if (!isRecord(value)) return null;
+  const { percent, cents, dueCents } = value;
+  if (!isWhole(percent) || !isWhole(cents) || !isWhole(dueCents)) return null;
+  if (percent < 0 || percent > 100 || cents < 0 || dueCents < 0) return null;
+  return { percent, cents, dueCents };
+}

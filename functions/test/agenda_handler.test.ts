@@ -78,7 +78,7 @@ describe('la sesión', () => {
       NOW,
       new MemoryLog(),
     );
-    assert.deepEqual(result, { id: 't1' });
+    assert.deepEqual(result, { id: 't1', deposit: null });
     assert.equal(store.appointments.get('t1')?.clientId, 'ana');
   });
 
@@ -223,7 +223,7 @@ describe('los rechazos de la agenda', () => {
       NOW,
       log,
     );
-    assert.deepEqual(edited, { id: 't1' });
+    assert.deepEqual(edited, { id: 't1', deposit: null });
     assert.deepEqual(store.appointments.get('t1')?.startTime, new Date('2026-11-24T17:00:00.000Z'));
 
     const closure = await handleSaveClosure(
@@ -276,7 +276,7 @@ describe('turnos de antes de la spec 005', () => {
       NOW,
       new MemoryLog(),
     );
-    assert.deepEqual(result, { id: 'viejo' });
+    assert.deepEqual(result, { id: 'viejo', deposit: null });
     assert.deepEqual(store.appointments.get('viejo')?.bookedItems, [MANI]);
   });
 });
@@ -294,7 +294,7 @@ describe('varios servicios (spec 014)', () => {
   test('la petición con items y la lista de copias reserva', async () => {
     const store = salon();
     const result = await handleBookAppointment({ auth: { uid: 'ana' }, data: itemsData() }, store, NOW, new MemoryLog());
-    assert.deepEqual(result, { id: 't1' });
+    assert.deepEqual(result, { id: 't1', deposit: null });
     assert.deepEqual(store.appointments.get('t1')?.bookedItems, [MANI]);
   });
 
@@ -347,7 +347,7 @@ describe('varios servicios (spec 014)', () => {
         NOW,
         new MemoryLog(),
       );
-      assert.deepEqual(result, { id: 't1' });
+      assert.deepEqual(result, { id: 't1', deposit: null });
     }
   });
 
@@ -400,5 +400,23 @@ describe('index.ts', () => {
         name,
       );
     }
+  });
+});
+
+describe('la seña en la respuesta (spec 014, T9)', () => {
+  const PAYMENT = {
+    depositPercent: 30,
+    pixKeyType: 'cnpj',
+    pixKey: '12345678000195',
+    pixName: 'Studio Shaddai',
+    pixCity: 'Curitiba',
+  };
+
+  test('la petición antigua de un solo servicio también calcula la seña (D-3)', async () => {
+    const store = salon();
+    store.payment = PAYMENT;
+    const result = await handleBookAppointment({ auth: { uid: 'ana' }, data: bookData() }, store, NOW, new MemoryLog());
+    assert.deepEqual(result, { id: 't1', deposit: { percent: 30, cents: 900, dueCents: 900 } });
+    assert.deepEqual(store.appointments.get('t1')?.deposit, { percent: 30, cents: 900, dueCents: 900 });
   });
 });

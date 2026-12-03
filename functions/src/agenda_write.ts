@@ -29,8 +29,11 @@ import {
   durationOfBooked,
   readBooked,
   readPriceList,
+  totalOfBooked,
 } from './booked_catalog.ts';
 import type { Booked, ItemRequest } from './booked_catalog.ts';
+import { editDeposit, newDeposit, readPaymentSettings } from './deposit.ts';
+import type { Deposit } from './deposit.ts';
 
 /** Por qué no se escribe (`details.reason`, plan § 6). */
 export type AgendaReason =
@@ -84,6 +87,8 @@ export interface UserProfile {
   photoUrl: string | null;
   role: string;
   isBlocked: boolean;
+  /** Si se le pide seña al reservar; sin el campo, sí (spec 014, RF-30). */
+  depositRequired?: boolean;
 }
 
 /** Un turno que aún no terminó, como lo leen las reglas. */
@@ -109,6 +114,8 @@ export interface AppointmentWrite {
   createdByAdmin: boolean;
   /** Lo reservado, en el orden elegido (spec 014, RF-10). */
   bookedItems: Booked[];
+  /** La seña, solo si el turno la tiene (spec 014, RF-18, D-8). */
+  deposit?: Deposit;
 }
 
 /** Un turno guardado, con todo lo que compara la edición. */
@@ -127,6 +134,8 @@ export interface AppointmentRecord {
    * turno antiguo, su único `booked` (spec 014, RF-10).
    */
   bookedItems: Booked[];
+  /** La seña guardada, o `null` si no tiene o no se puede leer (spec 014). */
+  deposit?: Deposit | null;
 }
 
 /** Lo que cambia una edición: solo esos campos se escriben. */
@@ -144,6 +153,8 @@ export interface AppointmentUpdate {
   clientPhone?: string;
   clientPhotoUrl?: string | null;
   createdByAdmin?: true;
+  /** La seña nueva, solo si sube (spec 014, RF-22). */
+  deposit?: Deposit;
 }
 
 /** Una transacción sobre la agenda: lee primero y escribe al final. */
@@ -157,6 +168,8 @@ export interface AgendaTransaction {
   calendar(): Promise<Record<string, unknown> | null>;
   /** `settings/priceList`, o `null` si no existe. */
   priceList(): Promise<unknown>;
+  /** `settings/payment`, o `null` si no existe (spec 014). */
+  payment(): Promise<unknown>;
   /** Los turnos con `endTime >= now`, de cualquier estado. */
   appointmentsEndingFrom(now: Date): Promise<StoredAppointment[]>;
   /** Los cierres con `end >= now`. */
@@ -179,6 +192,17 @@ export interface AgendaStore {
 
 /** Para quién reserva la admin: una clienta o una persona sin cuenta. */
 export type Recipient = { clientId: string } | { name: string; phone: string };
+
+/**
+ * Lo que responden reservar y editar (spec 014, D-4, D-8): el id y la seña
+ * que pide este guardado (`dueCents`: la seña entera al reservar, la
+ * diferencia o 0 al editar), o `null` si el turno no tiene seña o es la
+ * admin quien escribe.
+ */
+export interface AgendaWriteResponse {
+  id: string;
+  deposit: Deposit | null;
+}
 
 /** Lo que manda la app para reservar. */
 export interface BookRequest {
@@ -242,14 +266,15 @@ export async function bookAppointment(
   callerUid: string,
   request: BookRequest,
   now: Date,
-): Promise<{ id: string }> {
+): Promise<AgendaWriteResponse> {
   return store.runTransaction(async (tx) => {
     await tx.readLock();
     const caller = await tx.user(callerUid);
     if (caller === null) throw new AgendaError('no_profile', 'permission-denied');
-    const [calendar, priceList, appointments, closures] = await Promise.all([
+    const [calendar, priceList, payment, appointments, closures] = await Promise.all([
       tx.calendar(),
       tx.priceList(),
+      tx.payment(),
       tx.appointmentsEndingFrom(now),
       tx.closuresEndingFrom(now),
     ]);
@@ -296,6 +321,14 @@ export async function bookAppointment(
 
     if (await tx.appointmentExists(request.id)) throw new AgendaError('invalid');
 
+    // La seña, con el porcentaje y la marca vigentes (RF-18, RF-21, RF-28).
+    const deposit = newDeposit({
+      admin,
+      clientRequired: caller.depositRequired !== false,
+      settings: readPaymentSettings(payment),
+      totalCents: totalOfBooked(booked.booked),
+    });
+
     tx.createAppointment(request.id, {
       ...holder.fields,
       startTime: request.start,
@@ -304,16 +337,17 @@ export async function bookAppointment(
       createdAt: now,
       createdByAdmin: admin,
       bookedItems: booked.booked,
+      ...(deposit === null ? {} : { deposit }),
     });
     tx.touchLock(now);
-    return { id: request.id };
+    return { id: request.id, deposit };
   });
 }
 
 // Editar (spec 006 y 008; spec 012, RF-2, RF-7, RF-13, RF-15) -------------
 
 /** Lo que tenía el turno al abrir la edición, para saber si cambió. */
-export type ExpectedAppointment = Omit<AppointmentRecord, 'id'>;
+export type ExpectedAppointment = Omit<AppointmentRecord, 'id' | 'deposit'>;
 
 /** Lo que manda la app para editar. */
 export interface EditRequest {
@@ -377,7 +411,7 @@ function bookedAfterEdit(
   current: AppointmentRecord,
   request: EditRequest,
   priceList: unknown,
-): { bookedItems?: Booked[]; durationMinutes: number } {
+): { bookedItems?: Booked[]; items: Booked[] } {
   const stored = current.bookedItems;
   const sameAddons = (a: string[], b: string[]) =>
     new Set(a).size === new Set(b).size && a.every((id) => b.includes(id));
@@ -396,10 +430,10 @@ function bookedAfterEdit(
         sameAddons(item.addonIds, saved.addons.map((a) => a.id))
       );
     });
-  if (unchanged) return { durationMinutes: durationOfBooked(stored) };
+  if (unchanged) return { items: stored };
   const checked = checkBookedItems(readPriceList(priceList), request.items, request.booked);
   if (!checked.ok) throw new AgendaError(checked.reason);
-  return { bookedItems: checked.booked, durationMinutes: durationOfBooked(checked.booked) };
+  return { bookedItems: checked.booked, items: checked.booked };
 }
 
 /**
@@ -414,14 +448,15 @@ export async function editAppointment(
   callerUid: string,
   request: EditRequest,
   now: Date,
-): Promise<{ id: string }> {
+): Promise<AgendaWriteResponse> {
   return store.runTransaction(async (tx) => {
     await tx.readLock();
     const caller = await tx.user(callerUid);
     if (caller === null) throw new AgendaError('no_profile', 'permission-denied');
-    const [calendar, priceList, appointments, closures, current] = await Promise.all([
+    const [calendar, priceList, payment, appointments, closures, current] = await Promise.all([
       tx.calendar(),
       tx.priceList(),
+      tx.payment(),
       tx.appointmentsEndingFrom(now),
       tx.closuresEndingFrom(now),
       tx.appointment(request.id),
@@ -453,7 +488,8 @@ export async function editAppointment(
       if (caller.isBlocked || !(now.getTime() < limit)) throw new AgendaError('not_editable');
     }
 
-    const { bookedItems, durationMinutes } = bookedAfterEdit(current, request, priceList);
+    const { bookedItems, items } = bookedAfterEdit(current, request, priceList);
+    const durationMinutes = durationOfBooked(items);
     const verdict = editTimesRules({
       settings: readCalendarSettings(calendar ?? {}),
       appointments,
@@ -468,9 +504,25 @@ export async function editAppointment(
 
     if (bookedItems !== undefined) update.bookedItems = bookedItems;
     update.endTime = new Date(request.start.getTime() + durationMinutes * 60_000);
+
+    // La seña de la clienta, con el porcentaje guardado (RF-22 a RF-25). La
+    // admin no la toca ni pide nada.
+    let deposit: Deposit | null = null;
+    if (!admin) {
+      const change = editDeposit({
+        current: current.deposit ?? null,
+        newTotalCents: totalOfBooked(items),
+        pixReady: readPaymentSettings(payment).pixReady,
+      });
+      if (change !== null) {
+        if (change.chargeCents > 0) update.deposit = change.deposit;
+        deposit = { ...change.deposit, dueCents: change.chargeCents };
+      }
+    }
+
     tx.updateAppointment(current.id, update);
     tx.touchLock(now);
-    return { id: current.id };
+    return { id: current.id, deposit };
   });
 }
 

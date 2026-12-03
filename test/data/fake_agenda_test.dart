@@ -1,4 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shaddai/data/models/payment_settings_model.dart';
+import 'package:shaddai/data/models/deposit_model.dart';
+import 'package:shaddai/data/models/appointment_model.dart';
 import 'package:shaddai/data/models/booked_service_model.dart';
 import 'package:shaddai/data/models/price_list_model.dart';
 import 'package:shaddai/data/models/user_model.dart';
@@ -184,5 +187,154 @@ void main() {
       isTrue,
     );
     expect(agenda.books, hasLength(1));
+  });
+
+  group('la seña, como el servidor (spec 014, T9)', () {
+    const ready = PaymentSettingsModel(
+      depositPercent: 30,
+      pixKeyType: PixKeyType.cnpj,
+      pixKey: '12345678000195',
+      pixName: 'Studio Shaddai',
+      pixCity: 'Curitiba',
+    );
+    const deco = BookedAddonModel(
+      id: 'deco',
+      name: BilingualText(es: 'Decoración', pt: 'Decoração'),
+      priceCents: 500,
+    );
+    const maniDeco = BookedServiceModel(
+      kind: BookedKind.service,
+      id: 'mani',
+      name: BilingualText(es: 'Manicura', pt: 'Manicure'),
+      priceCents: 3000,
+      durationMinutes: 60,
+      addons: [deco],
+    );
+
+    test('la clienta con la seña activada: la guarda y la devuelve', () async {
+      final booking = FakeBookingRepository();
+      final agenda = FakeAgendaFunctions(
+        booking: booking,
+        config: FakeConfigRepository(payment: ready),
+        caller: testClient,
+      );
+      final result = await agenda.book(
+        id: 't1',
+        start: start,
+        items: const [_mani],
+      );
+      const deposit = DepositModel(percent: 30, cents: 900, dueCents: 900);
+      expect(result.deposit, deposit);
+      expect(booking.created.single.deposit, deposit);
+    });
+
+    test('sin seña: desactivada, sin Pix o la admin', () async {
+      for (final (caller, payment) in [
+        (testClient.copyWith(depositRequired: false), ready),
+        (testClient, const PaymentSettingsModel()),
+        (_admin, ready),
+      ]) {
+        final booking = FakeBookingRepository();
+        final agenda = FakeAgendaFunctions(
+          booking: booking,
+          config: FakeConfigRepository(payment: payment),
+          caller: caller,
+          users: {'bea': _bea},
+        );
+        final result = await agenda.book(
+          id: 't1',
+          start: start,
+          items: const [_mani],
+          recipient: caller.role == 'admin'
+              ? const AgendaAccountRecipient('bea')
+              : null,
+        );
+        expect(result.deposit, isNull, reason: caller.uid);
+        expect(booking.created.single.deposit, isNull, reason: caller.uid);
+      }
+    });
+
+    AppointmentModel withDeposit(DepositModel deposit) => AppointmentModel(
+      id: 't1',
+      clientId: testClient.uid,
+      clientName: testClient.displayName,
+      clientPhone: testClient.phoneNumber!,
+      startTime: start,
+      endTime: start.add(const Duration(hours: 1)),
+      status: 'waiting_confirmation',
+      createdAt: now,
+      bookedItems: const [_mani],
+      deposit: deposit,
+    );
+
+    test('editar sube: guarda la nueva y pide la diferencia', () async {
+      final original = withDeposit(
+        const DepositModel(percent: 30, cents: 900, dueCents: 900),
+      );
+      final booking = FakeBookingRepository(mine: [original]);
+      final agenda = FakeAgendaFunctions(
+        booking: booking,
+        config: FakeConfigRepository(payment: ready),
+        caller: testClient,
+      );
+      final result = await agenda.edit(
+        id: 't1',
+        start: start,
+        items: const [maniDeco],
+        expected: original,
+      );
+      const raised = DepositModel(percent: 30, cents: 1050, dueCents: 150);
+      expect(result.deposit, raised);
+      expect(booking.mine.single.deposit, raised);
+    });
+
+    test('editar sin subir: la deja como estaba y no pide nada', () async {
+      const saved = DepositModel(percent: 30, cents: 900, dueCents: 900);
+      final original = withDeposit(saved);
+      final booking = FakeBookingRepository(mine: [original]);
+      final agenda = FakeAgendaFunctions(
+        booking: booking,
+        config: FakeConfigRepository(payment: ready),
+        caller: testClient,
+      );
+      final result = await agenda.edit(
+        id: 't1',
+        start: start.add(const Duration(hours: 2)),
+        items: const [_mani],
+        expected: original,
+      );
+      expect(
+        result.deposit,
+        const DepositModel(percent: 30, cents: 900, dueCents: 0),
+      );
+      expect(booking.mine.single.deposit, saved);
+    });
+
+    test('la admin edita sin tocar la seña', () async {
+      const saved = DepositModel(percent: 30, cents: 900, dueCents: 900);
+      final original = withDeposit(saved);
+      final booking = FakeBookingRepository(active: [original]);
+      final agenda = FakeAgendaFunctions(
+        booking: booking,
+        config: FakeConfigRepository(payment: ready),
+        caller: _admin,
+      );
+      final result = await agenda.edit(
+        id: 't1',
+        start: start,
+        items: const [maniDeco],
+        expected: original,
+      );
+      expect(result.deposit, isNull);
+      expect(booking.active.single.deposit, saved);
+    });
+
+    test('al confirmar, la seña se conserva', () async {
+      const saved = DepositModel(percent: 30, cents: 900, dueCents: 900);
+      final booking = FakeBookingRepository(active: [withDeposit(saved)]);
+      await booking.confirmByAdmin(id: 't1', expected: (_) => true);
+      expect(booking.active.single.status, 'confirmed');
+      expect(booking.active.single.deposit, saved);
+    });
   });
 }

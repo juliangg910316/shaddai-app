@@ -4,6 +4,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shaddai/data/models/appointment_model.dart';
 import 'package:shaddai/data/models/booked_service_model.dart';
+import 'package:shaddai/data/models/deposit_model.dart';
 import 'package:shaddai/data/models/price_list_model.dart';
 import 'package:shaddai/data/repositories/agenda_functions.dart';
 
@@ -259,6 +260,38 @@ void main() {
         'start': '2026-11-24T17:00:00.000Z',
         'end': '2026-11-24T19:00:00.000Z',
       });
+    });
+  });
+
+  group('la seña en la respuesta (spec 014, D-4)', () {
+    test('reservar y editar leen la seña que devuelve el servidor', () async {
+      final functions = _FakeFunctions(
+        () => {
+          'id': 't1',
+          'deposit': {'percent': 30, 'cents': 1050, 'dueCents': 150},
+        },
+      );
+      const deposit = DepositModel(percent: 30, cents: 1050, dueCents: 150);
+      final booked = await agenda(functions)
+          .book(id: 't1', start: _start, items: const [_mani]);
+      expect(booked.deposit, deposit);
+      final edited = await agenda(
+        functions,
+      ).edit(id: 't1', start: _start, items: const [_mani], expected: _current);
+      expect(edited.deposit, deposit);
+    });
+
+    test('sin seña, una seña ilegible o un servidor antiguo: null', () async {
+      for (final response in <Object?>[
+        {'id': 't1', 'deposit': null},
+        {'id': 't1', 'deposit': 'x'},
+        {'id': 't1'},
+      ]) {
+        final result = await agenda(_FakeFunctions(() => response))
+            .book(id: 't1', start: _start, items: const [_mani]);
+        expect(result.isOk, isTrue);
+        expect(result.deposit, isNull, reason: '$response');
+      }
     });
   });
 

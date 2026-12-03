@@ -42,7 +42,7 @@ Puerta de cada tarea: tests primero (rojo → verde), `dart format lib test` sin
   - Tests: `PaymentSettingsModel` (por defecto 30, porcentaje inválido → 30, `pixReady`), `UserModel.depositRequired` (falta → `true`, `toMap` no lo escribe), `DepositModel` y `AppointmentModel.deposit` (lectura tolerante); `ConfigRepository.watchPaymentSettings`/`updatePaymentSettings` y `UserRepository.setDepositRequired` con los fakes; `qr_flutter` añadida a `pubspec.yaml`.
   - Hecho cuando: los modelos, los repositorios y los fakes están listos; `firestore.rules` tiene `settings/payment`, la marca protegida y `settings/calendar` público; `specs/014-sena-reservas/rules-check.md` describe los casos del simulador; los tests pasan.
 
-- [ ] **T9. Servidor: la seña al reservar y al editar.** RF-18, RF-21 a RF-25, RF-28, RF-29, RF-32
+- [x] **T9. Servidor: la seña al reservar y al editar.** RF-18, RF-21 a RF-25, RF-28, RF-29, RF-32
   - Tests: en `functions/test`: la clienta con seña activada recibe `deposit` con el porcentaje vigente; sin seña si está desactivada, si el porcentaje es 0, si faltan los datos de Pix o si reserva la admin; la edición sube (solo la diferencia, con el porcentaje guardado), baja o no tiene seña; la admin edita sin tocar la seña; la respuesta trae `deposit`. En la app: `AgendaWriteResult.deposit` y `FakeAgendaFunctions.linked` escriben y devuelven la seña como el servidor.
   - Hecho cuando: `npm test`, `npm run build` y `flutter test` pasan.
 
