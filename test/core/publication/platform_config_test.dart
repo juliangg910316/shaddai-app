@@ -49,19 +49,19 @@ void main() {
       html,
       contains(
         '<link rel="icon" type="image/png" sizes="16x16" '
-        'href="favicon.png?v=2"',
+        'href="favicon.png?v=3"',
       ),
     );
     expect(
       html,
       contains(
         '<link rel="icon" type="image/png" sizes="192x192" '
-        'href="icons/Icon-192.png?v=2"',
+        'href="icons/Icon-192.png?v=3"',
       ),
     );
     expect(
       html,
-      contains('<link rel="apple-touch-icon" href="icons/Icon-192.png?v=2"'),
+      contains('<link rel="apple-touch-icon" href="icons/Icon-192.png?v=3"'),
     );
   });
 }

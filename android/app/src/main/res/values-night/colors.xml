@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fondo del splash en modo oscuro: el de la app en oscuro
+         (BrandColors.dark.background), con el sello dorado (2026-12-03). -->
+    <color name="splash_background">#17170F</color>
+</resources>

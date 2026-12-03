@@ -1,8 +1,10 @@
 // Genera los PNG de origen de los iconos de la app (spec 013, RF-6, plan
-// D-7): el sello dorado de la marca sobre su verde. Después,
+// D-7): el sello en el verde de la marca sobre blanco (2026-12-03). Después,
 // `dart run flutter_launcher_icons` crea con ellos los iconos de Android,
-// iOS y Web. No es un test de la suite (está fuera de test/); se ejecuta a
-// mano cuando cambie la marca:
+// iOS y Web. También genera las imágenes del splash: en iOS, el sello verde
+// (claro) y el dorado (oscuro) sin fondo, a 1x, 2x y 3x; en Android, el
+// sello dorado del modo oscuro. No es un test de la suite (está fuera de test/); se
+// ejecuta a mano cuando cambie la marca:
 //
 //   flutter test tool/generate_app_icon.dart
 //   dart run flutter_launcher_icons
@@ -19,6 +21,12 @@ import 'package:shaddai/core/widgets/brand_logo.dart';
 
 const _side = 1024.0;
 
+/// El fondo del icono y del splash.
+const _white = Color(0xFFFFFFFF);
+
+/// El lado del sello en el splash de iOS, en puntos.
+const _launchSide = 200.0;
+
 void main() {
   const colors = BrandColors.light;
 
@@ -27,9 +35,11 @@ void main() {
     required String path,
     required Color? background,
     required double sealSide,
+    double side = _side,
+    Color? seal,
   }) async {
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(_side, _side);
+    tester.view.physicalSize = Size(side, side);
     addTearDown(tester.view.reset);
 
     final key = GlobalKey();
@@ -40,15 +50,18 @@ void main() {
         child: RepaintBoundary(
           key: key,
           child: Container(
-            width: _side,
-            height: _side,
+            width: side,
+            height: side,
             color: background,
             alignment: Alignment.center,
             child: SvgPicture.string(
               svg,
               width: sealSide,
               height: sealSide,
-              colorFilter: ColorFilter.mode(colors.onBrand, BlendMode.srcIn),
+              colorFilter: ColorFilter.mode(
+                seal ?? colors.brand,
+                BlendMode.srcIn,
+              ),
             ),
           ),
         ),
@@ -72,11 +85,11 @@ void main() {
   // Las dos imágenes en un solo test: en un segundo test, el SVG ya
   // cacheado deja colgado el renderizado.
   testWidgets('genera los PNG de origen de los iconos', (tester) async {
-    // iOS, Web y el icono clásico de Android: el fondo verde entero.
+    // iOS, Web y el icono clásico de Android: el fondo blanco entero.
     await render(
       tester,
       path: 'assets/icon/app_icon.png',
-      background: colors.brand,
+      background: _white,
       sealSide: 720,
     );
     // Android adaptativo: el sello sin fondo y casi a todo el lado, porque
@@ -87,6 +100,36 @@ void main() {
       path: 'assets/icon/app_icon_foreground.png',
       background: null,
       sealSide: 1000,
+    );
+    // El splash de iOS: el sello sin fondo, verde en claro y dorado en
+    // oscuro; el fondo lo pone LaunchScreen.storyboard.
+    for (final (scale, suffix) in [(1, ''), (2, '@2x'), (3, '@3x')]) {
+      for (final (name, seal) in [
+        ('LaunchImage', colors.brand),
+        ('LaunchImageDark', BrandColors.dark.accent),
+      ]) {
+        await render(
+          tester,
+          path:
+              'ios/Runner/Assets.xcassets/LaunchImage.imageset/'
+              '$name$suffix.png',
+          background: null,
+          side: _launchSide * scale,
+          sealSide: _launchSide * scale,
+          seal: seal,
+        );
+      }
+    }
+    // El splash oscuro de Android: el icono del sistema mide 288 dp y su
+    // contenido cabe en un círculo de 192 dp; a xxxhdpi (4x), 1152 px con
+    // el sello de 768 px.
+    await render(
+      tester,
+      path: 'android/app/src/main/res/drawable-xxxhdpi/splash_icon_dark.png',
+      background: null,
+      side: 1152,
+      sealSide: 768,
+      seal: BrandColors.dark.accent,
     );
   });
 }

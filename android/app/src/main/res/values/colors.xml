@@ -4,5 +4,8 @@
          (spec 011, plan D-12). -->
     <color name="notification_color">#2E3D28</color>
     <!-- Fondo del icono adaptativo (spec 013, RF-6, plan D-7). -->
-    <color name="ic_launcher_background">#2E3D28</color>
+    <color name="ic_launcher_background">#FFFFFF</color>
+    <!-- Fondo del splash en modo claro, con el sello verde en el centro
+         (2026-12-03); el del modo oscuro está en values-night. -->
+    <color name="splash_background">#FFFFFF</color>
 </resources>

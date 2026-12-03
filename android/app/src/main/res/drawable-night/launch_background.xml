@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Splash antes de Android 12 en modo oscuro: el sello dorado sobre el fondo
+     oscuro de la app (2026-12-03). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/splash_background" />
+    <item>
+        <bitmap
+            android:gravity="center"
+            android:src="@drawable/splash_icon_dark" />
+    </item>
+</layer-list>
