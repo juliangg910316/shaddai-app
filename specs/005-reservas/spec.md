@@ -115,6 +115,7 @@ Esta spec es la primera de tres sobre reservas (división decidida por el autor 
 
 ### Reservar desde el detalle
 - RF-40: CUANDO se toca "Reservar cita" en el detalle de un servicio o combo, EL SISTEMA abre la reserva con ese servicio elegido, sustituyendo el que hubiera y desmarcando los adicionales. Conserva la fecha y, si el servicio cabe, la hora.
+  - *Cambiado por la spec 014 (D-5, 2026-12-02):* con varios servicios por turno, el servicio pedido se **añade** a lo elegido en lugar de sustituirlo; los demás y sus adicionales se conservan.
   - *Cambiado por la spec 014 (D-5):* el servicio o combo se **añade** a lo elegido, sin desmarcar lo demás; si con él la duración total no cabe en la hora, se quita la hora y se avisa.
 - RF-41: CUANDO se toca "Reservar cita" en el detalle sin sesión o sin WhatsApp, EL SISTEMA pide iniciar sesión y el WhatsApp, y después abre la reserva con ese servicio elegido.
 - RF-42: EL SISTEMA abre en Web la reserva con un servicio ya elegido desde su dirección propia, también si se copia y se abre en otra pestaña o se recarga.

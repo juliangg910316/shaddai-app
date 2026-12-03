@@ -62,6 +62,7 @@ Las de la spec 005 (hora del salón, vista de reserva, servicio, lo reservado, h
 ### Cambiar el servicio desde el detalle
 - RF-27: CUANDO la clienta, con la edición abierta, toca "Reservar cita" en el detalle de un servicio o combo, EL SISTEMA vuelve a la edición, conserva la fecha y la hora elegidas e intenta cambiar el servicio por ese.
 - RF-28: CUANDO el servicio pedido cabe en la hora elegida sin contar el propio turno (dura lo mismo o menos que el anterior, o el salón tiene libre justo después el tiempo que le falta), o no hay hora elegida, EL SISTEMA lo elige en lugar del anterior, desmarca los adicionales y avisa de lo que cambia, con el valor de antes y el de después: servicio, hora de fin, duración y precio total.
+  - *Cambiado por la spec 014 (D-5, 2026-12-02):* el servicio pedido se **añade** a los del turno en lugar de sustituirlos (si cabe), y el aviso muestra el antes y el después con la lista.
   - *Cambiado por la spec 014 (D-5):* el servicio se **añade** a los del turno (sin adicionales) en lugar de sustituirlos; cabe si cabe la duración total.
 - RF-29: SI el servicio pedido no cabe en la hora elegida (el tiempo que necesita justo después está ocupado o pasa del cierre), ENTONCES EL SISTEMA no lo cambia, conserva lo que había elegido y avisa de que ese servicio dura N minutos y a esa hora solo hay M libres, para que elija otra hora u otro servicio.
 - RF-30: SI el servicio pedido no existe o no está disponible, ENTONCES EL SISTEMA no cambia nada de la edición y avisa como en la spec 005 (RF-44).

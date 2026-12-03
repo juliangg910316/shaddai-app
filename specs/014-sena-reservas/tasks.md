@@ -62,6 +62,6 @@ Puerta de cada tarea: tests primero (rojo → verde), `dart format lib test` sin
   - Tests: `cancellation_policy_test` (`policyLines` con margen 0, 60, 90 y 1440); `cancellation_policy_text_test` (texto de la spec en ES y PT, «24 horas», «1 hora», «1 hora y 30 minutos», sin las frases del plazo con margen 0); la política en los datos de pago y en el diálogo de cancelar de un turno con seña (no en uno sin seña); en Web, `/cancellation-policy` sin sesión con el margen vigente, y el enlace desde privacidad.
   - Hecho cuando: la política se ve en la app y en la web con el margen y los tests pasan.
 
-- [ ] **T14. Documentos y comprobación final.** Todos
+- [x] **T14. Documentos y comprobación final.** Todos
   - Tests: ninguno nuevo; la suite completa en verde (Flutter y `functions/`).
   - Hecho cuando: `CLAUDE.md` (varios servicios, seña, `settings/payment`, `depositRequired`, `settings/calendar` público, la política y el orden de despliegue), `docs/ESPECIFICACION.md` (modelo de datos y estado 014), las notas de D-5 en las specs 005 y 006, el `rules-check.md` de la 012 (lectura pública del calendario) y `MEMORY.md` están al día.

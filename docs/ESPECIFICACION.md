@@ -25,6 +25,7 @@
 | Idiomas | Español y portugués, con selector manual que se recuerda; sin preferencia, el del dispositivo (por defecto español) |
 | Acceso | Información pública sin sesión; para reservar, inicio de sesión con Google o con Apple (spec 013) y WhatsApp obligatorio (y el nombre, si Apple no lo da) |
 | Servicios y precios | Guardados en Firestore |
+| Seña | Pix fuera de la app: la app muestra el QR y el código, y la admin comprueba el pago en su banco y confirma el turno (spec 014) |
 | Hosting web | Hostinger, dominio dshaddai.com |
 | Backend | Firebase (Auth, Firestore, Cloud Messaging, Cloud Functions) |
 | Publicación | Google Play y App Store con cuentas de organización de Studio Shaddai, solo en Brasil, con prueba previa (spec 013); web en dshaddai.com con política de privacidad y página de borrado de la cuenta; versión mínima obligatoria en Android/iOS. Pasos manuales en `specs/013-publicacion/release-check.md` |
@@ -38,10 +39,11 @@
 
 ## 4. Modelo de datos (actual)
 
-- **Usuaria**: correo, nombre, foto, WhatsApp, rol (`cliente` | `admin`), bloqueada (sí/no). El antiguo token de notificaciones queda obsoleto (spec 011): se lee en las fichas antiguas, pero ya no se escribe.
+- **Usuaria**: correo, nombre, foto, WhatsApp, rol (`cliente` | `admin`), bloqueada (sí/no), seña al reservar (sí/no; sí si no está, spec 014, solo la cambia la admin). El antiguo token de notificaciones queda obsoleto (spec 011): se lee en las fichas antiguas, pero ya no se escribe.
 - **Dispositivos de la admin** (spec 011): dentro de su ficha, uno por cada teléfono donde recibe los avisos push, con su identificador de instalación, la plataforma (Android o iOS) y cuándo se registró. Solo los lee el servidor que envía los avisos.
-- **Turno**: clienta (id, nombre, teléfono, foto), inicio, fin, estado (`waiting_confirmation` | `confirmed` | `cancelled`) y fecha de creación. Desde la spec 009, quién lo canceló (`cancelledBy: 'client'` si fue la clienta; sin el campo, el salón) y si la cuenta de la clienta se borró (`accountDeleted: true`: conserva nombre y WhatsApp para la admin, sin la foto).
-- **Calendario**: horario de cada día de la semana (apertura, cierre, cerrado), duración global del turno y fechas bloqueadas.
+- **Turno**: clienta (id, nombre, teléfono, foto), inicio, fin, estado (`waiting_confirmation` | `confirmed` | `cancelled`) y fecha de creación. Desde la spec 009, quién lo canceló (`cancelledBy: 'client'` si fue la clienta; sin el campo, el salón) y si la cuenta de la clienta se borró (`accountDeleted: true`: conserva nombre y WhatsApp para la admin, sin la foto). Desde la spec 014, la lista de lo reservado (varios servicios o combos, cada uno con sus adicionales; los turnos antiguos, con uno solo) y la seña pedida (porcentaje, importe y lo que pidió el último guardado). Los estados siguen siendo tres.
+- **Calendario**: horario de cada día de la semana (apertura, cierre, cerrado), duración global del turno, fechas bloqueadas y margen de edición. Desde la spec 014 lo lee cualquiera, también sin sesión, porque la política de cancelación publicada usa el margen como plazo.
+- **Pago** (spec 014): porcentaje de la seña (30 % si no está) y datos de Pix de la admin (tipo de clave, clave, beneficiario y ciudad). Sin datos de Pix no se pide seña. Lo leen las usuarias con sesión y solo lo cambia la admin.
 - **Servicio**: nuevo en Firestore; sus campos se definen en su spec.
 - **Versión mínima** (spec 013): el número de compilación más antiguo de la app de Android/iOS que se puede usar. La lee cualquiera, también sin sesión, y solo se cambia desde la consola; sin él, no hay mínima.
 - **Escritura de la agenda** (spec 012): los turnos, sus horas ocupadas y los cierres solo los guarda el servidor, que comprueba antes las reglas de la agenda (sin solapes, un turno activo por persona, horario, ventana, duración y lo reservado según la lista de precios). Confirmar, cancelar, bloquear y quitar cierres siguen guardándose desde la app.
@@ -59,7 +61,7 @@
 
 ## 6. Alcance
 
-**Dentro (v1):** landing/inicio, servicios y precios, inicio de sesión con Google o con Apple y captura de WhatsApp, reserva de turnos, perfil con mis turnos, panel admin (turnos, usuarias y calendario), aviso push a la admin, reglas de la agenda comprobadas en el servidor (spec 012), publicación en las tiendas y en dshaddai.com con páginas legales y versión mínima (spec 013), tema claro/oscuro y ES/PT.
+**Dentro (v1):** landing/inicio, servicios y precios, inicio de sesión con Google o con Apple y captura de WhatsApp, reserva de turnos, perfil con mis turnos, panel admin (turnos, usuarias y calendario), aviso push a la admin, reglas de la agenda comprobadas en el servidor (spec 012), varios servicios por turno y seña con Pix con su política de cancelación (spec 014), publicación en las tiendas y en dshaddai.com con páginas legales y versión mínima (spec 013), tema claro/oscuro y ES/PT.
 
 **Fuera (v1):** campañas push a clientas (descuentos, promociones, recordatorios).
 
@@ -94,3 +96,4 @@ Mapa aprobado el 2026-10-20, en orden. El 2026-10-24 el autor dividió las reser
 | 011-push | Avisos push a la admin (solo Android/iOS, en español) cuando una clienta reserva, edita o cancela un turno; tocarlo abre la agenda de ese día | implementada (2026-11-23) |
 | 012-reglas | Reglas de la agenda en el servidor: sin solapes entre turnos ni con cierres, un turno activo por persona, horario, ventana, duración y lo reservado según la lista de precios | implementada (2026-11-24) |
 | 013-publicacion | Publicación en Google Play, App Store y dshaddai.com (Hostinger): páginas legales, versión mínima obligatoria y avisos push en iPhone | tareas T1 a T10 hechas (2026-11-26; con iniciar sesión con Apple; RF-25 solo retira el acceso de Apple en iOS, cambio del 2026-11-26); falta la validación y los pasos manuales de `release-check.md` |
+| 014-sena-reservas | Varios servicios por turno y seña al reservar con Pix: porcentaje y datos de Pix de la admin, seña por clienta, datos de pago con QR, la seña en la agenda y la política de cancelación en la app y en la web | tareas T1 a T14 hechas (2026-12-02); falta la validación y la comprobación de las reglas de `rules-check.md` |
