@@ -340,3 +340,11 @@ export function checkBookedItems(
 /** La duración de [items]: los adicionales cuentan 0 minutos (spec 014, D-6). */
 export const durationOfBooked = (items: Booked[]): number =>
   items.reduce((total, item) => total + item.durationMinutes, 0);
+
+/** El precio de [items] con sus adicionales, en céntimos (spec 014, RF-4). */
+export const totalOfBooked = (items: Booked[]): number =>
+  items.reduce(
+    (total, item) =>
+      total + item.addons.reduce((sum, addon) => sum + addon.priceCents, item.priceCents),
+    0,
+  );

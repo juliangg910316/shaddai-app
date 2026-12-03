@@ -33,9 +33,10 @@ Puerta de cada tarea: tests primero (rojo → verde), `dart format lib test` sin
 
 ## Seña y política
 
-- [ ] **T7. Lógica de la seña y del Pix.** RF-14, RF-15, RF-18 a RF-25, RF-28; RNF-3, RNF-4
+- [x] **T7. Lógica de la seña y del Pix.** RF-14, RF-15, RF-18 a RF-25, RF-28; RNF-3, RNF-4
   - Tests: `test/fixtures/deposit_cases.json` (sumas, redondeo, cuándo aplica, edición que sube, baja o no tiene seña) leído por `deposit_cases_test.dart` y `functions/test/deposit_cases.test.ts`; `canShowPayment`; `pix_code_test` (el ejemplo oficial del Banco Central da el mismo código y CRC, la normalización de cada tipo de clave, quitar acentos y los límites de nombre y ciudad, `pixTxid`).
   - Hecho cuando: `deposit.dart`, `pix_code.dart` y `functions/src/deposit.ts` pasan los mismos casos.
+  - Nota (2026-12-02, decisión de la autora): T7 adelanta de T8 `DepositModel`, `AppointmentModel.deposit`, `PaymentSettingsModel` (`PixKeyType`, `pixReady`, lectura tolerante) y sus tests, porque la lógica los usa.
 
 - [ ] **T8. Datos y reglas de la seña.** RF-26, RF-27, RF-30, RF-32, RF-33, RF-39
   - Tests: `PaymentSettingsModel` (por defecto 30, porcentaje inválido → 30, `pixReady`), `UserModel.depositRequired` (falta → `true`, `toMap` no lo escribe), `DepositModel` y `AppointmentModel.deposit` (lectura tolerante); `ConfigRepository.watchPaymentSettings`/`updatePaymentSettings` y `UserRepository.setDepositRequired` con los fakes; `qr_flutter` añadida a `pubspec.yaml`.

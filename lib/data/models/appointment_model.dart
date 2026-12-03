@@ -1,4 +1,5 @@
 import 'booked_service_model.dart';
+import 'deposit_model.dart';
 
 /// Un turno (`appointments/{uuid}`). Las fechas son `DateTime`: el
 /// repositorio las convierte desde y hacia `Timestamp`, para que el modelo no
@@ -32,6 +33,11 @@ class AppointmentModel {
   /// turno conserva su nombre y su WhatsApp para la agenda de la admin.
   final bool accountDeleted;
 
+  /// La seña, si el turno la tiene (spec 014, plan § 2.1, D-8). `null` en
+  /// los turnos sin seña: antiguos, de la admin, de clientas con la seña
+  /// desactivada o reservados con el porcentaje en 0 o sin datos de Pix.
+  final DepositModel? deposit;
+
   AppointmentModel({
     required this.id,
     required this.clientId,
@@ -46,6 +52,7 @@ class AppointmentModel {
     this.createdByAdmin = false,
     this.cancelledByClient = false,
     this.accountDeleted = false,
+    this.deposit,
   });
 
   /// El precio de todo lo reservado, en céntimos (spec 014, RF-4).
@@ -83,6 +90,7 @@ class AppointmentModel {
       createdByAdmin: data['createdByAdmin'] == true,
       cancelledByClient: data['cancelledBy'] == 'client',
       accountDeleted: data['accountDeleted'] == true,
+      deposit: DepositModel.fromMap(data['deposit']),
     );
   }
 
@@ -93,7 +101,7 @@ class AppointmentModel {
   /// solo los escriben la cancelación de la clienta y el borrado de la cuenta
   /// (spec 009, plan § 3). La app no escribe turnos (spec 012): este mapa
   /// tiene la forma que guardan las funciones, con la lista `bookedItems` y
-  /// sin el `booked` antiguo (spec 014, RF-10).
+  /// sin el `booked` antiguo (spec 014, RF-10), y la seña si la tiene.
   Map<String, dynamic> toMap() {
     return {
       'clientId': clientId,
@@ -107,6 +115,7 @@ class AppointmentModel {
       'createdByAdmin': createdByAdmin,
       if (bookedItems.isNotEmpty)
         'bookedItems': [for (final booked in bookedItems) booked.toMap()],
+      'deposit': ?deposit?.toMap(),
     };
   }
 }

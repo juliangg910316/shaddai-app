@@ -1,0 +1,242 @@
+{
+  "_comment": "Casos compartidos de la seña (spec 014, RNF-4, plan D-4): los leen test/features/booking/deposit_cases_test.dart y functions/test/deposit_cases.test.ts. Importes en céntimos.",
+  "totals": [
+    {
+      "name": "sin nada",
+      "items": [],
+      "cents": 0
+    },
+    {
+      "name": "un servicio con dos adicionales",
+      "items": [
+        {
+          "kind": "service",
+          "id": "manicure",
+          "name": { "es": "Manicura", "pt": "Manicure" },
+          "priceCents": 5500,
+          "priceFrom": false,
+          "durationMinutes": 45,
+          "addons": [
+            { "id": "chrome", "name": { "es": "Cromado", "pt": "Cromado" }, "priceCents": 1500 },
+            { "id": "deco", "name": { "es": "Decoración", "pt": "Decoração" }, "priceCents": 1000 }
+          ]
+        }
+      ],
+      "cents": 8000
+    },
+    {
+      "name": "un servicio y un combo",
+      "items": [
+        {
+          "kind": "service",
+          "id": "manicure",
+          "name": { "es": "Manicura", "pt": "Manicure" },
+          "priceCents": 5500,
+          "priceFrom": false,
+          "durationMinutes": 45,
+          "addons": [
+            { "id": "chrome", "name": { "es": "Cromado", "pt": "Cromado" }, "priceCents": 1500 }
+          ]
+        },
+        {
+          "kind": "combo",
+          "id": "spa",
+          "name": { "es": "Spa", "pt": "Spa" },
+          "priceCents": 12050,
+          "priceFrom": false,
+          "durationMinutes": 90,
+          "addons": []
+        }
+      ],
+      "cents": 19050
+    }
+  ],
+  "depositCents": [
+    { "name": "30 % exacto", "totalCents": 5500, "percent": 30, "cents": 1650 },
+    { "name": "medio céntimo sube", "totalCents": 12345, "percent": 30, "cents": 3704 },
+    { "name": "menos de medio céntimo baja", "totalCents": 12341, "percent": 30, "cents": 3702 },
+    { "name": "exactamente medio céntimo sube", "totalCents": 5, "percent": 50, "cents": 3 },
+    { "name": "porcentaje 0", "totalCents": 8000, "percent": 0, "cents": 0 },
+    { "name": "porcentaje 100", "totalCents": 8000, "percent": 100, "cents": 8000 },
+    { "name": "total 0", "totalCents": 0, "percent": 30, "cents": 0 },
+    { "name": "1 %", "totalCents": 149, "percent": 1, "cents": 1 },
+    { "name": "1 % que redondea a 0", "totalCents": 49, "percent": 1, "cents": 0 }
+  ],
+  "settings": [
+    {
+      "name": "sin documento: 30 % y sin Pix",
+      "data": {},
+      "percent": 30,
+      "pixReady": false
+    },
+    {
+      "name": "completo",
+      "data": { "depositPercent": 40, "pixKeyType": "cnpj", "pixKey": "12345678000195", "pixName": "Studio Shaddai", "pixCity": "Curitiba" },
+      "percent": 40,
+      "pixReady": true
+    },
+    {
+      "name": "porcentaje 0",
+      "data": { "depositPercent": 0, "pixKeyType": "email", "pixKey": "pix@salon.com", "pixName": "Studio Shaddai", "pixCity": "Curitiba" },
+      "percent": 0,
+      "pixReady": true
+    },
+    {
+      "name": "porcentaje 100",
+      "data": { "depositPercent": 100 },
+      "percent": 100,
+      "pixReady": false
+    },
+    { "name": "porcentaje mayor que 100", "data": { "depositPercent": 101 }, "percent": 30, "pixReady": false },
+    { "name": "porcentaje negativo", "data": { "depositPercent": -5 }, "percent": 30, "pixReady": false },
+    { "name": "porcentaje no entero", "data": { "depositPercent": 25.5 }, "percent": 30, "pixReady": false },
+    { "name": "porcentaje como texto", "data": { "depositPercent": "40" }, "percent": 30, "pixReady": false },
+    {
+      "name": "falta la ciudad",
+      "data": { "depositPercent": 30, "pixKeyType": "cpf", "pixKey": "12345678909", "pixName": "Beidis Viera" },
+      "percent": 30,
+      "pixReady": false
+    },
+    {
+      "name": "nombre en blanco",
+      "data": { "depositPercent": 30, "pixKeyType": "cpf", "pixKey": "12345678909", "pixName": "   ", "pixCity": "Curitiba" },
+      "percent": 30,
+      "pixReady": false
+    },
+    {
+      "name": "tipo de clave desconocido",
+      "data": { "depositPercent": 30, "pixKeyType": "iban", "pixKey": "12345678909", "pixName": "Beidis Viera", "pixCity": "Curitiba" },
+      "percent": 30,
+      "pixReady": false
+    },
+    {
+      "name": "clave que no es texto",
+      "data": { "depositPercent": 30, "pixKeyType": "phone", "pixKey": 41999999999, "pixName": "Beidis Viera", "pixCity": "Curitiba" },
+      "percent": 30,
+      "pixReady": false
+    },
+    {
+      "name": "clave aleatoria",
+      "data": { "pixKeyType": "random", "pixKey": "123e4567-e12b-12d1-a456-426655440000", "pixName": "Beidis Viera", "pixCity": "Curitiba" },
+      "percent": 30,
+      "pixReady": true
+    }
+  ],
+  "newDeposit": [
+    {
+      "name": "clienta con la seña activada",
+      "admin": false,
+      "clientRequired": true,
+      "settings": { "depositPercent": 30, "pixKeyType": "cnpj", "pixKey": "12345678000195", "pixName": "Studio Shaddai", "pixCity": "Curitiba" },
+      "totalCents": 12345,
+      "deposit": { "percent": 30, "cents": 3704, "dueCents": 3704 }
+    },
+    {
+      "name": "porcentaje por defecto",
+      "admin": false,
+      "clientRequired": true,
+      "settings": { "pixKeyType": "cnpj", "pixKey": "12345678000195", "pixName": "Studio Shaddai", "pixCity": "Curitiba" },
+      "totalCents": 8000,
+      "deposit": { "percent": 30, "cents": 2400, "dueCents": 2400 }
+    },
+    {
+      "name": "la admin reserva para otra persona (RF-21)",
+      "admin": true,
+      "clientRequired": true,
+      "settings": { "depositPercent": 30, "pixKeyType": "cnpj", "pixKey": "12345678000195", "pixName": "Studio Shaddai", "pixCity": "Curitiba" },
+      "totalCents": 8000,
+      "deposit": null
+    },
+    {
+      "name": "clienta con la seña desactivada (RF-15)",
+      "admin": false,
+      "clientRequired": false,
+      "settings": { "depositPercent": 30, "pixKeyType": "cnpj", "pixKey": "12345678000195", "pixName": "Studio Shaddai", "pixCity": "Curitiba" },
+      "totalCents": 8000,
+      "deposit": null
+    },
+    {
+      "name": "porcentaje 0 (RF-15)",
+      "admin": false,
+      "clientRequired": true,
+      "settings": { "depositPercent": 0, "pixKeyType": "cnpj", "pixKey": "12345678000195", "pixName": "Studio Shaddai", "pixCity": "Curitiba" },
+      "totalCents": 8000,
+      "deposit": null
+    },
+    {
+      "name": "faltan los datos de Pix (RF-28)",
+      "admin": false,
+      "clientRequired": true,
+      "settings": { "depositPercent": 30 },
+      "totalCents": 8000,
+      "deposit": null
+    },
+    {
+      "name": "la seña redondea a 0",
+      "admin": false,
+      "clientRequired": true,
+      "settings": { "depositPercent": 1, "pixKeyType": "cnpj", "pixKey": "12345678000195", "pixName": "Studio Shaddai", "pixCity": "Curitiba" },
+      "totalCents": 49,
+      "deposit": null
+    },
+    {
+      "name": "total 0",
+      "admin": false,
+      "clientRequired": true,
+      "settings": { "depositPercent": 30, "pixKeyType": "cnpj", "pixKey": "12345678000195", "pixName": "Studio Shaddai", "pixCity": "Curitiba" },
+      "totalCents": 0,
+      "deposit": null
+    }
+  ],
+  "editDeposit": [
+    {
+      "name": "turno sin seña (RF-25)",
+      "current": null,
+      "newTotalCents": 20000,
+      "pixReady": true,
+      "result": null
+    },
+    {
+      "name": "sube: pide solo la diferencia (RF-22)",
+      "current": { "percent": 30, "cents": 1650, "dueCents": 1650 },
+      "newTotalCents": 8000,
+      "pixReady": true,
+      "result": { "deposit": { "percent": 30, "cents": 2400, "dueCents": 750 }, "chargeCents": 750 }
+    },
+    {
+      "name": "sube con el porcentaje guardado, no el actual (RF-24)",
+      "current": { "percent": 20, "cents": 1100, "dueCents": 1100 },
+      "newTotalCents": 8000,
+      "pixReady": true,
+      "result": { "deposit": { "percent": 20, "cents": 1600, "dueCents": 500 }, "chargeCents": 500 }
+    },
+    {
+      "name": "baja: no pide nada y la seña queda como estaba (RF-23)",
+      "current": { "percent": 30, "cents": 2400, "dueCents": 2400 },
+      "newTotalCents": 5500,
+      "pixReady": true,
+      "result": { "deposit": { "percent": 30, "cents": 2400, "dueCents": 2400 }, "chargeCents": 0 }
+    },
+    {
+      "name": "mismo total (solo cambia el día o la hora, RF-23)",
+      "current": { "percent": 30, "cents": 2400, "dueCents": 750 },
+      "newTotalCents": 8000,
+      "pixReady": true,
+      "result": { "deposit": { "percent": 30, "cents": 2400, "dueCents": 750 }, "chargeCents": 0 }
+    },
+    {
+      "name": "sube por menos de medio céntimo: no cambia",
+      "current": { "percent": 30, "cents": 1650, "dueCents": 1650 },
+      "newTotalCents": 5501,
+      "pixReady": true,
+      "result": { "deposit": { "percent": 30, "cents": 1650, "dueCents": 1650 }, "chargeCents": 0 }
+    },
+    {
+      "name": "sube pero faltan los datos de Pix: queda como estaba",
+      "current": { "percent": 30, "cents": 1650, "dueCents": 1650 },
+      "newTotalCents": 8000,
+      "pixReady": false,
+      "result": { "deposit": { "percent": 30, "cents": 1650, "dueCents": 1650 }, "chargeCents": 0 }
+    }
+  ]
+}

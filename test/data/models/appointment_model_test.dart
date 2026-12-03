@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shaddai/data/models/appointment_model.dart';
 import 'package:shaddai/data/models/booked_service_model.dart';
+import 'package:shaddai/data/models/deposit_model.dart';
 import 'package:shaddai/data/models/price_list_model.dart';
 
 void main() {
@@ -320,6 +321,69 @@ void main() {
       expect(read.bookedItems, isEmpty);
       expect(read.cancelledByClient, isFalse);
       expect(read.accountDeleted, isFalse);
+    });
+  });
+
+  group('la seña (spec 014, plan § 2.1, D-8)', () {
+    test('lee deposit', () {
+      final read = AppointmentModel.fromMap({
+        'clientId': 'u1',
+        'startTime': start,
+        'endTime': end,
+        'status': 'waiting_confirmation',
+        'deposit': {'percent': 30, 'cents': 2400, 'dueCents': 750},
+      }, 'ap1');
+      expect(
+        read.deposit,
+        const DepositModel(percent: 30, cents: 2400, dueCents: 750),
+      );
+    });
+
+    test('sin deposit, o ilegible, el turno no tiene seña', () {
+      for (final deposit in <Object?>[
+        null,
+        'x',
+        {'percent': 30},
+      ]) {
+        final read = AppointmentModel.fromMap({
+          'clientId': 'u1',
+          'startTime': start,
+          'endTime': end,
+          'status': 'confirmed',
+          'deposit': ?deposit,
+        }, 'ap1');
+        expect(read.deposit, isNull, reason: '$deposit');
+      }
+    });
+
+    test('toMap escribe deposit solo si hay seña', () {
+      expect(
+        AppointmentModel(
+          id: 'ap1',
+          clientId: 'u1',
+          clientName: 'Ana',
+          clientPhone: '+5541999999999',
+          startTime: start,
+          endTime: end,
+          status: 'waiting_confirmation',
+          createdAt: created,
+          deposit: const DepositModel(percent: 30, cents: 2400, dueCents: 2400),
+        ).toMap()['deposit'],
+        {'percent': 30, 'cents': 2400, 'dueCents': 2400},
+      );
+      expect(
+        AppointmentModel(
+          id: 'ap1',
+          clientId: 'u1',
+          clientName: 'Ana',
+          clientPhone: '+5541999999999',
+          startTime: start,
+          endTime: end,
+          status: 'confirmed',
+          createdAt: created,
+        ).toMap().containsKey('deposit'),
+        isFalse,
+      );
     });
   });
 
