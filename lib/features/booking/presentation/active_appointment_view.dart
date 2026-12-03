@@ -10,6 +10,7 @@ import '../../../data/models/appointment_model.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../services/logic/price_list_view_logic.dart';
 import '../../services/presentation/price_list_notices.dart';
+import '../logic/bookable_catalog.dart';
 import '../logic/booking_edit.dart';
 import '../logic/salon_time.dart';
 import '../providers/booking_edit_provider.dart';
@@ -42,7 +43,7 @@ class ActiveAppointmentView extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final brand = context.brand;
     final locale = l10n.localeName;
-    final booked = appointment.bookedItems.firstOrNull;
+    final items = appointment.bookedItems;
     final start = toSalon(appointment.startTime);
     final end = toSalon(appointment.endTime);
     final hm = DateFormat.Hm(locale);
@@ -73,7 +74,8 @@ class ActiveAppointmentView extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(status, style: AppText.eyebrow(color: brand.accentText)),
-              if (booked != null) ...[
+              // Cada servicio con sus adicionales (spec 014, RF-11).
+              for (final booked in items) ...[
                 const SizedBox(height: 10),
                 Text(
                   booked.name.of(locale),
@@ -95,16 +97,19 @@ class ActiveAppointmentView extends ConsumerWidget {
                 l10n.bookingTimeRange(hm.format(start), hm.format(end)),
                 style: body,
               ),
-              if (booked != null) ...[
+              if (items.isNotEmpty) ...[
                 const SizedBox(height: 10),
                 Row(
                   children: [
                     Expanded(child: Text(l10n.bookingTotal, style: body)),
                     Text(
-                      formatPrice(
-                        booked.totalCents,
-                        from: booked.priceFrom ? l10n.priceFrom : null,
-                      ),
+                      () {
+                        final total = totalOfItems(items);
+                        return formatPrice(
+                          total.cents,
+                          from: total.from ? l10n.priceFrom : null,
+                        );
+                      }(),
                       style: AppText.sans(
                         size: 15,
                         weight: FontWeight.w600,

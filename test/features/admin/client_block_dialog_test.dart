@@ -158,6 +158,37 @@ void main() {
       expect(inDialog(find.text('Manicura')), findsOneWidget);
     });
 
+    testWidgets('con dos servicios, los nombra a los dos (spec 014, RF-11)', (
+      tester,
+    ) async {
+      final one = appointment();
+      bookings.active = [
+        AppointmentModel(
+          id: one.id,
+          clientId: one.clientId,
+          clientName: one.clientName,
+          clientPhone: one.clientPhone,
+          startTime: one.startTime,
+          endTime: one.endTime,
+          status: one.status,
+          createdAt: one.createdAt,
+          bookedItems: [
+            ...one.bookedItems,
+            const BookedServiceModel(
+              kind: BookedKind.service,
+              id: 'p1',
+              name: BilingualText(es: 'Pedicura', pt: 'Pedicure'),
+              priceCents: 4000,
+              durationMinutes: 60,
+            ),
+          ],
+        ),
+      ];
+      await pump(tester);
+      await openFor(tester, 'ana');
+      expect(inDialog(find.text('Manicura + Pedicura')), findsOneWidget);
+    });
+
     testWidgets('un turno de una persona sin cuenta con su WhatsApp no es '
         'suyo', (tester) async {
       bookings.active = [appointment(id: 'g1', clientId: 'invitada')];

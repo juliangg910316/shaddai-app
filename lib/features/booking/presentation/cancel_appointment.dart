@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../logic/booked_label.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/theme/brand_colors.dart';
 import '../../../core/utils/capitalize.dart';
@@ -83,7 +84,12 @@ class _CancelAppointmentDialogState
     final start = toSalon(widget.appointment.startTime);
     final end = toSalon(widget.appointment.endTime);
     final hm = DateFormat.Hm(locale);
-    final service = widget.appointment.bookedItems.firstOrNull?.name.of(locale);
+    // Todos los servicios, sin adicionales (spec 014, RF-11).
+    final service = bookedItemsLabel(
+      widget.appointment.bookedItems,
+      locale,
+      addons: false,
+    );
     final body = AppText.sans(size: 15, color: brand.ink, height: 1.5);
 
     return PopScope(
@@ -104,7 +110,7 @@ class _CancelAppointmentDialogState
                 l10n.bookingTimeRange(hm.format(start), hm.format(end)),
                 style: body,
               ),
-              if (service != null && service.isNotEmpty)
+              if (service.isNotEmpty)
                 Text(
                   service,
                   style: AppText.serif(size: 18, color: brand.inkStrong),

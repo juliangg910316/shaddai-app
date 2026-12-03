@@ -22,7 +22,11 @@ DateTime at(int hour, [int minute = 0]) =>
     DateTime.utc(2026, 11, 10, hour, minute);
 
 /// Su turno activo: hoy de 9:00 a 9:45, Manicura.
-AppointmentModel appointment({DateTime? start, String status = 'confirmed'}) {
+AppointmentModel appointment({
+  DateTime? start,
+  String status = 'confirmed',
+  bool two = false,
+}) {
   final from = fromSalon(start ?? at(9));
   return AppointmentModel(
     id: 't1',
@@ -41,6 +45,14 @@ AppointmentModel appointment({DateTime? start, String status = 'confirmed'}) {
         priceCents: 3000,
         durationMinutes: 45,
       ),
+      if (two)
+        const BookedServiceModel(
+          kind: BookedKind.service,
+          id: 'p1',
+          name: BilingualText(es: 'Pedicura', pt: 'Pedicure'),
+          priceCents: 4000,
+          durationMinutes: 60,
+        ),
     ],
   );
 }
@@ -104,6 +116,23 @@ void main() {
     await tester.tap(cancelButton);
     await tester.pump(const Duration(milliseconds: 300));
   }
+
+  testWidgets('con dos servicios, el turno activo y el diálogo de cancelar '
+      'los muestran los dos (spec 014, RF-11)', (tester) async {
+    bookings = FakeBookingRepository(mine: [appointment(two: true)]);
+    await pump(tester);
+    final manicure = find.text('Manicura');
+    final pedicure = find.text('Pedicura');
+    expect(manicure, findsOneWidget);
+    expect(pedicure, findsOneWidget);
+    expect(
+      tester.getTopLeft(pedicure).dy,
+      greaterThan(tester.getTopLeft(manicure).dy),
+    );
+
+    await openDialog(tester);
+    expect(inDialog(find.text('Manicura + Pedicura')), findsOneWidget);
+  });
 
   testWidgets('"Cancelar turno" está junto a "Editar turno" (RF-8)', (
     tester,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../booking/logic/booked_label.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/theme/brand_colors.dart';
 import '../../../core/utils/capitalize.dart';
@@ -10,7 +11,6 @@ import '../../../l10n/app_localizations.dart';
 import '../../booking/logic/salon_time.dart';
 import '../../booking/presentation/booking_notices.dart';
 import '../providers/admin_appointment_actions_provider.dart';
-import 'admin_dashboard_view.dart' show bookedLabel;
 
 /// Pide a la admin confirmar la cancelación de [appointment] y, si confirma,
 /// la hace (spec 010, RF-12 a RF-18). Lo usan la agenda y los choques de un
@@ -63,7 +63,7 @@ class _AdminCancelDialogState extends ConsumerState<_AdminCancelDialog> {
     final start = toSalon(widget.appointment.startTime);
     final end = toSalon(widget.appointment.endTime);
     final hm = DateFormat.Hm(locale);
-    final booked = widget.appointment.bookedItems.firstOrNull;
+    final booked = widget.appointment.bookedItems;
     final body = AppText.sans(size: 15, color: brand.ink, height: 1.5);
 
     return PopScope(
@@ -86,9 +86,9 @@ class _AdminCancelDialogState extends ConsumerState<_AdminCancelDialog> {
                 l10n.bookingTimeRange(hm.format(start), hm.format(end)),
                 style: body,
               ),
-              if (booked != null)
+              if (booked.isNotEmpty)
                 Text(
-                  bookedLabel(booked, locale),
+                  bookedItemsLabel(booked, locale),
                   style: AppText.serif(size: 18, color: brand.inkStrong),
                 ),
               if (_busy) ...[

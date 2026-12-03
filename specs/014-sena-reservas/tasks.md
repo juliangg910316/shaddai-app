@@ -27,7 +27,7 @@ Puerta de cada tarea: tests primero (rojo → verde), `dart format lib test` sin
   - Tests: en `booking_form_services_test` y `booking_form_slots_test`: marcar y desmarcar servicios y combos, los adicionales debajo del marcado, desactivados los que no caben y las horas que no alcanzan, el aviso al tocarlos, el aviso del elemento quitado y el resumen con cada elemento, la duración y el total; la reserva y la edición de la admin con dos servicios; accesibilidad (casillas anunciadas, texto al 200 %, dos temas).
   - Hecho cuando: `service_picker`, `addon_picker`, `slot_grid`, `booking_summary` y `edit_changes_dialog` funcionan con la lista en Web y Android/iOS, y los tests pasan. Además (nota de T2): el controlador pasa a `toggleItem`, `toggleAddon(ref, id)` y a añadir en `requestItem`/`requestItemInEdit` sin el atajo que sustituye; se quitan los getters provisionales `BookingSelection.item`/`addonIds`; el aviso `itemUnavailable` con `name` usa `bookingItemRemoved`; se decide qué hacer con `bookingEditNoAddons`.
 
-- [ ] **T6. Todos los servicios donde se muestra el turno.** RF-11
+- [x] **T6. Todos los servicios donde se muestra el turno.** RF-11
   - Tests: `bookedItemsLabel` (lógica); con un turno de dos servicios: el turno activo, el perfil (activo e historial), la tarjeta de la agenda, los diálogos de cancelar (clienta y admin), los conflictos de un cierre, el bloqueo y el buscador de destinataria muestran los dos.
   - Hecho cuando: ninguna vista usa ya `bookedLabel` de un elemento y los tests pasan.
 

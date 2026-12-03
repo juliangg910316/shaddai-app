@@ -32,6 +32,7 @@ AppointmentModel appointment({
   String name = 'Ana Herrera',
   String phone = '+55 41 99999-0000',
   bool createdByAdmin = false,
+  bool two = false,
 }) => AppointmentModel(
   id: id,
   clientId: clientId,
@@ -64,6 +65,14 @@ AppointmentModel appointment({
             ],
           )
         : null,
+    if (two)
+      const BookedServiceModel(
+        kind: BookedKind.service,
+        id: 'p1',
+        name: BilingualText(es: 'Pedicura', pt: 'Pedicure'),
+        priceCents: 4000,
+        durationMinutes: 60,
+      ),
   ],
 );
 
@@ -288,6 +297,21 @@ void main() {
       expect(find.text(line), findsOneWidget);
     });
   }
+
+  testWidgets('con dos servicios, la tarjeta y el diálogo de cancelar los '
+      'muestran los dos (spec 014, RF-11)', (tester) async {
+    const line = 'Manicura rusa · Decoración, Brillo + Pedicura';
+    bookings.active = [appointment(two: true)];
+    await pump(tester, appointment(two: true));
+    expect(find.text(line), findsOneWidget);
+
+    await tester.tap(find.text('CANCELAR'));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: find.byType(AlertDialog), matching: find.text(line)),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('las horas de la tarjeta son las del salón, también con el '
       'dispositivo en otra zona (spec 005, hora de Curitiba)', (tester) async {

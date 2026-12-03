@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../booking/logic/booked_label.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/theme/brand_colors.dart';
 import '../../../core/utils/capitalize.dart';
@@ -33,7 +34,6 @@ class ProfileActiveCard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final brand = context.brand;
     final locale = l10n.localeName;
-    final booked = appointment.bookedItems.firstOrNull;
     final start = toSalon(appointment.startTime);
     final end = toSalon(appointment.endTime);
     final hm = DateFormat.Hm(locale);
@@ -68,7 +68,8 @@ class ProfileActiveCard extends ConsumerWidget {
             l10n.bookingTimeRange(hm.format(start), hm.format(end)),
             style: body,
           ),
-          if (booked != null) ...[
+          // Cada servicio con sus adicionales (spec 014, RF-11).
+          for (final booked in appointment.bookedItems) ...[
             const SizedBox(height: 10),
             Text(
               booked.name.of(locale),
@@ -173,7 +174,12 @@ class ProfileHistoryCard extends StatelessWidget {
         label == HistoryLabel.cancelledByYou ||
         label == HistoryLabel.cancelledBySalon;
     final dateInk = faded ? brand.inkMuted : brand.inkStrong;
-    final service = appointment.bookedItems.firstOrNull?.name.of(locale);
+    // Todos los servicios, sin adicionales (spec 014, RF-11).
+    final service = bookedItemsLabel(
+      appointment.bookedItems,
+      locale,
+      addons: false,
+    );
 
     return MergeSemantics(
       child: FlatCard(
@@ -222,7 +228,7 @@ class ProfileHistoryCard extends StatelessWidget {
                       color: faded ? brand.inkMuted : brand.ink,
                     ),
                   ),
-                  if (service != null && service.isNotEmpty)
+                  if (service.isNotEmpty)
                     Text(
                       service,
                       style: AppText.sans(size: 14, color: brand.inkMuted),

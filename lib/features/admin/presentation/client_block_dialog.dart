@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../booking/logic/booked_label.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/theme/brand_colors.dart';
 import '../../../core/utils/capitalize.dart';
@@ -10,7 +11,6 @@ import '../../../l10n/app_localizations.dart';
 import '../../booking/logic/salon_time.dart';
 import '../../booking/presentation/booking_notices.dart';
 import '../providers/admin_clients_provider.dart';
-import 'admin_dashboard_view.dart' show bookedLabel;
 
 /// Pide a la admin confirmar el bloqueo o el desbloqueo de [client] y, si
 /// confirma, lo hace (spec 010, RF-25 a RF-34). Al bloquear muestra, en
@@ -114,9 +114,9 @@ class _ClientBlockDialogState extends ConsumerState<_ClientBlockDialog> {
                   ),
                   style: body,
                 ),
-                if (appointment.bookedItems.firstOrNull case final booked?)
+                if (appointment.bookedItems.isNotEmpty)
                   Text(
-                    bookedLabel(booked, locale),
+                    bookedItemsLabel(appointment.bookedItems, locale),
                     style: AppText.serif(size: 18, color: brand.inkStrong),
                   ),
               ],

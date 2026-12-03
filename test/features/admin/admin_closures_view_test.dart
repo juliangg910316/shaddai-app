@@ -554,6 +554,41 @@ void main() {
       }
     });
 
+    testWidgets('un turno con dos servicios los muestra a los dos (spec 014, '
+        'RF-11)', (tester) async {
+      bookings.active = [
+        AppointmentModel(
+          id: 'a1',
+          clientId: 'ana',
+          clientName: 'Ana Souza',
+          clientPhone: '41 99111-0000',
+          startTime: ana.startTime,
+          endTime: ana.endTime,
+          status: 'confirmed',
+          createdAt: DateTime.utc(2026, 11, 1),
+          bookedItems: [
+            ...ana.bookedItems,
+            const BookedServiceModel(
+              kind: BookedKind.service,
+              id: 'p1',
+              name: BilingualText(es: 'Pedicura', pt: 'Pedicure'),
+              priceCents: 4000,
+              durationMinutes: 60,
+            ),
+          ],
+        ),
+      ];
+      await open(tester);
+      await save(tester);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('closure-conflict-a1')),
+          matching: find.text('Manicura + Pedicura'),
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('"Cancelar" pide confirmación y cancela; luego "Guardar" '
         'vuelve a comprobar y guarda (RF-5, RF-6)', (tester) async {
       bookings.active = [ana];

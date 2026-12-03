@@ -328,7 +328,7 @@ void main() {
       expect(
         find.text(
           'Ya tiene un turno el viernes, 20 de noviembre de 2026 a las 9:00: '
-          'Manicura rusa, Decoración. No se le puede agendar otro.',
+          'Manicura rusa · Decoración. No se le puede agendar otro.',
         ),
         findsOneWidget,
       );
@@ -647,7 +647,7 @@ void main() {
         expect(find.text('Confirmar turno'), findsNothing);
         const message =
             'Ya tiene un turno el viernes, 20 de noviembre de 2026 a las 9:00: '
-            'Manicura rusa, Decoración. No se le puede agendar otro.';
+            'Manicura rusa · Decoración. No se le puede agendar otro.';
         expect(
           find.descendant(
             of: find.byType(SnackBar),

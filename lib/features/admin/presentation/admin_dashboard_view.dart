@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../booking/logic/booked_label.dart';
 import '../../../core/platform/external_links.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/theme/brand_colors.dart';
@@ -26,7 +27,6 @@ import 'admin_closures_view.dart';
 import 'admin_navigation.dart';
 import 'admin_push_disabled_card.dart';
 import '../../../data/models/appointment_model.dart';
-import '../../../data/models/booked_service_model.dart';
 
 class AdminDashboardView extends ConsumerWidget {
   const AdminDashboardView({super.key});
@@ -595,11 +595,11 @@ class _AppointmentCard extends ConsumerWidget {
             ],
           ),
           // Lo reservado y sus adicionales, en el idioma activo (spec 005,
-          // RF-52). Los turnos sin esa copia no la muestran.
-          if (appointment.bookedItems.firstOrNull case final booked?) ...[
+          // RF-52; spec 014, RF-11). Los turnos sin esa copia no la muestran.
+          if (appointment.bookedItems.isNotEmpty) ...[
             const SizedBox(height: 12),
             Text(
-              bookedLabel(booked, l10n.localeName),
+              bookedItemsLabel(appointment.bookedItems, l10n.localeName),
               style: AppText.sans(size: 14, color: brand.ink, height: 1.4),
             ),
           ],
@@ -715,14 +715,6 @@ class _ConfirmButtonState extends ConsumerState<_ConfirmButton> {
     );
   }
 }
-
-/// Lo reservado en un turno: el servicio o combo y sus adicionales, en el
-/// idioma [language]. Lo comparten la agenda y los cierres (spec 008, RF-5).
-String bookedLabel(BookedServiceModel booked, String language) => [
-  booked.name.of(language),
-  if (booked.addons.isNotEmpty)
-    booked.addons.map((addon) => addon.name.of(language)).join(', '),
-].join(' · ');
 
 /// Un cierre en la agenda del día: "CERRADO" y sus horas o "Todo el día"
 /// (spec 008, RF-9).

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../booking/logic/booked_label.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/theme/brand_colors.dart';
 import '../../../core/utils/capitalize.dart';
@@ -15,7 +16,6 @@ import '../../booking/logic/salon_time.dart';
 import '../../booking/providers/admin_edit_provider.dart';
 import '../../booking/providers/booking_provider.dart';
 import '../providers/admin_closures_provider.dart';
-import 'admin_dashboard_view.dart';
 import '../providers/admin_appointment_actions_provider.dart';
 import 'admin_cancel_dialog.dart';
 import 'admin_navigation.dart';
@@ -416,10 +416,10 @@ class _ConflictCard extends StatelessWidget {
               color: brand.inkStrong,
             ),
           ),
-          if (appointment.bookedItems.firstOrNull case final booked?) ...[
+          if (appointment.bookedItems.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(
-              bookedLabel(booked, locale),
+              bookedItemsLabel(appointment.bookedItems, locale),
               style: AppText.sans(size: 14, color: brand.ink, height: 1.4),
             ),
           ],
