@@ -241,16 +241,32 @@ class FakeUserRepository implements UserRepository {
     _setBlocked(uid, false);
   }
 
-  void _setBlocked(String uid, bool isBlocked) {
+  /// Si está, [setDepositRequired] lo lanza sin cambiar nada.
+  Object? depositError;
+
+  /// Cambios de la seña al reservar, en orden (spec 014, RF-31).
+  final depositChanges = <({String uid, bool required})>[];
+
+  /// Lanza [depositError] o cambia la marca de la ficha en [users] y en
+  /// [live], en vivo.
+  @override
+  Future<void> setDepositRequired(String uid, bool required) async {
+    final failure = depositError;
+    if (failure != null) throw failure;
+    depositChanges.add((uid: uid, required: required));
+    _update(uid, (u) => u.copyWith(depositRequired: required));
+  }
+
+  void _setBlocked(String uid, bool isBlocked) =>
+      _update(uid, (u) => u.copyWith(isBlocked: isBlocked));
+
+  void _update(String uid, UserModel Function(UserModel) change) {
     if (users.any((u) => u.uid == uid)) {
-      emitUsers([
-        for (final u in users)
-          u.uid == uid ? u.copyWith(isBlocked: isBlocked) : u,
-      ]);
+      emitUsers([for (final u in users) u.uid == uid ? change(u) : u]);
     }
     final user = live;
     if (user != null && user.uid == uid) {
-      live = user.copyWith(isBlocked: isBlocked);
+      live = change(user);
       for (final listener in List.of(_userListeners)) {
         listener.add(live);
       }

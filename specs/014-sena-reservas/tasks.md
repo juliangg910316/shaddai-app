@@ -38,7 +38,7 @@ Puerta de cada tarea: tests primero (rojo → verde), `dart format lib test` sin
   - Hecho cuando: `deposit.dart`, `pix_code.dart` y `functions/src/deposit.ts` pasan los mismos casos.
   - Nota (2026-12-02, decisión de la autora): T7 adelanta de T8 `DepositModel`, `AppointmentModel.deposit`, `PaymentSettingsModel` (`PixKeyType`, `pixReady`, lectura tolerante) y sus tests, porque la lógica los usa.
 
-- [ ] **T8. Datos y reglas de la seña.** RF-26, RF-27, RF-30, RF-32, RF-33, RF-39
+- [x] **T8. Datos y reglas de la seña.** RF-26, RF-27, RF-30, RF-32, RF-33, RF-39
   - Tests: `PaymentSettingsModel` (por defecto 30, porcentaje inválido → 30, `pixReady`), `UserModel.depositRequired` (falta → `true`, `toMap` no lo escribe), `DepositModel` y `AppointmentModel.deposit` (lectura tolerante); `ConfigRepository.watchPaymentSettings`/`updatePaymentSettings` y `UserRepository.setDepositRequired` con los fakes; `qr_flutter` añadida a `pubspec.yaml`.
   - Hecho cuando: los modelos, los repositorios y los fakes están listos; `firestore.rules` tiene `settings/payment`, la marca protegida y `settings/calendar` público; `specs/014-sena-reservas/rules-check.md` describe los casos del simulador; los tests pasan.
 

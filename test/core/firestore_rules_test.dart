@@ -93,16 +93,73 @@ void main() {
       expect(create, contains("get('isBlocked', false) == false"));
     });
 
-    test('la clienta no cambia su rol ni su bloqueo; la admin sí', () {
+    test('la clienta no cambia su rol, su bloqueo ni su seña; la admin sí '
+        '(spec 014, RF-33)', () {
       final update = allow(path, 'update');
       expect(update, contains('isAdmin()'));
       expect(
         update,
         contains(
-          "diff(resource.data).affectedKeys().hasAny(['role', 'isBlocked'])",
+          'diff(resource.data).affectedKeys()'
+          ".hasAny(['role', 'isBlocked', 'depositRequired'])",
         ),
       );
       expect(allow(path, 'delete'), contains('if false'));
+    });
+
+    test('se crea sin desactivar su seña (spec 014, RF-30, RF-33)', () {
+      expect(
+        allow(path, 'create'),
+        contains("get('depositRequired', true) == true"),
+      );
+    });
+
+    test('la admin solo escribe la seña como bool (spec 014, plan § 2.2)', () {
+      expect(
+        allow(path, 'update'),
+        contains('isAdmin() && validDepositRequired()'),
+      );
+      expect(
+        rules(),
+        contains(
+          "!request.resource.data.diff(resource.data).affectedKeys()"
+          ".hasAny(['depositRequired'])\n"
+          '        || request.resource.data.depositRequired is bool',
+        ),
+      );
+    });
+  });
+
+  group('la seña y el Pix (spec 014, RF-26 a RF-29, RF-33; plan § 2.3)', () {
+    const path = '/settings/payment';
+
+    test('lo lee cualquiera con sesión; solo la admin lo escribe, validado, '
+        'y nadie lo borra', () {
+      expect(allow(path, 'read'), 'allow read: if signedIn();');
+      expect(
+        allow(path, 'create, update'),
+        'allow create, update: if isAdmin() && validPaymentSettings();',
+      );
+      expect(allow(path, 'delete'), 'allow delete: if false;');
+    });
+
+    test('el porcentaje es un entero de 0 a 100; los datos de Pix, textos con '
+        'los límites del BR Code y un tipo de clave conocido', () {
+      final text = rules();
+      expect(text, contains('function validPaymentSettings()'));
+      for (final rule in [
+        "data.keys().hasOnly(['depositPercent', 'pixKeyType', 'pixKey', "
+            "'pixName', 'pixCity'])",
+        'data.depositPercent is int',
+        'data.depositPercent >= 0',
+        'data.depositPercent <= 100',
+        "data.pixKeyType in ['cnpj', 'cpf', 'phone', 'email', 'random']",
+        'data.pixKey is string && data.pixKey.size() <= 77',
+        'data.pixName is string && data.pixName.size() <= 25',
+        'data.pixCity is string && data.pixCity.size() <= 15',
+      ]) {
+        expect(text, contains(rule), reason: rule);
+      }
     });
   });
 
@@ -299,8 +356,9 @@ void main() {
   group('el calendario (spec 006, RF-25; spec 008, RF-44)', () {
     const path = '/settings/calendar';
 
-    test('lo lee cualquiera con sesión y solo lo escribe la admin', () {
-      expect(allow(path, 'read'), contains('if signedIn();'));
+    test('lo lee cualquiera, también sin sesión (spec 014, RF-39), y solo lo '
+        'escribe la admin', () {
+      expect(allow(path, 'read'), 'allow read: if true;');
       for (final action in ['create', 'update', 'delete']) {
         expect(allow(path, action), contains('isAdmin()'), reason: action);
       }
@@ -389,6 +447,9 @@ void main() {
     expect(header, contains('spec 011'));
     expect(header, contains('spec 012'));
     expect(header, contains('spec 013'));
+    expect(header, contains('spec 014'));
+    expect(header, contains('specs/014-sena-reservas/rules-check.md'));
+    expect(File('specs/014-sena-reservas/rules-check.md').existsSync(), isTrue);
     expect(header, contains('specs/009-perfil/rules-check.md'));
     expect(header, contains('specs/011-push/rules-check.md'));
     expect(header, contains('specs/012-reglas/rules-check.md'));

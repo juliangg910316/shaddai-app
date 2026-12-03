@@ -138,4 +138,13 @@ class UserRepository {
       .doc(uid)
       .update({'isBlocked': false})
       .timeout(saveTimeout);
+
+  /// Activa o desactiva la seña al reservar de la clienta [uid] (spec 014,
+  /// RF-31, RF-32). Solo la admin; las reglas lo validan. Si no termina en
+  /// [saveTimeout], lanza.
+  Future<void> setDepositRequired(String uid, bool required) => _firestore
+      .collection('users')
+      .doc(uid)
+      .update({'depositRequired': required})
+      .timeout(saveTimeout);
 }

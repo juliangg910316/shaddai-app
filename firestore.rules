@@ -16,9 +16,14 @@ rules_version = '2';
 //   clienta) y borrar el turno ocupado al cancelar o un cierre. El candado
 //   locks/agenda no tiene reglas: queda denegado.
 // - closures: los cierres de la agenda (spec 008, RF-42; spec 012).
-// - settings/calendar: lo lee cualquiera con sesión y solo lo escribe la
-//   admin (spec 006, RF-25; adelanta esa parte de la spec 012), con el
-//   margen de edición como entero >= 0 (spec 008, RF-44).
+// - settings/calendar: lo lee cualquiera, también sin sesión (spec 014,
+//   RF-39: la página web de la política muestra el margen), y solo lo
+//   escribe la admin (spec 006, RF-25; adelanta esa parte de la spec 012),
+//   con el margen de edición como entero >= 0 (spec 008, RF-44).
+// - spec 014 (plan § 2): settings/payment (la seña y los datos de Pix: lo
+//   lee cualquiera con sesión, lo escribe la admin, validado) y la marca
+//   depositRequired de cada ficha, que solo cambia la admin. La seña de un
+//   turno (deposit) solo la escriben las funciones de la agenda.
 // - settings/app: la versión mínima de la app (spec 013, plan § 5): la lee
 //   cualquiera, también sin sesión, y solo se cambia desde la consola.
 // - users/{uid}/pushDevices: los dispositivos de la admin para los avisos
@@ -30,7 +35,8 @@ rules_version = '2';
 // specs/007-reserva-admin/rules-check.md,
 // specs/008-agenda-admin/rules-check.md,
 // specs/009-perfil/rules-check.md, specs/011-push/rules-check.md,
-// specs/012-reglas/rules-check.md y specs/013-publicacion/release-check.md.
+// specs/012-reglas/rules-check.md, specs/013-publicacion/release-check.md y
+// specs/014-sena-reservas/rules-check.md.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -63,6 +69,29 @@ service cloud.firestore {
         || (data.editMarginMinutes is int && data.editMarginMinutes >= 0);
     }
 
+    // La marca de la seña de una ficha, si cambia, es un bool (spec 014,
+    // plan § 2.2).
+    function validDepositRequired() {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(['depositRequired'])
+        || request.resource.data.depositRequired is bool;
+    }
+
+    // La seña y los datos de Pix (spec 014, RF-26 a RF-28, plan § 2.3): el
+    // porcentaje, un entero de 0 a 100; el tipo de clave, uno conocido; la
+    // clave, el nombre y la ciudad, textos con los límites del BR Code.
+    function validPaymentSettings() {
+      let data = request.resource.data;
+      return data.keys().hasOnly(['depositPercent', 'pixKeyType', 'pixKey', 'pixName', 'pixCity'])
+        && data.depositPercent is int
+        && data.depositPercent >= 0
+        && data.depositPercent <= 100
+        && (!('pixKeyType' in data)
+          || data.pixKeyType in ['cnpj', 'cpf', 'phone', 'email', 'random'])
+        && data.pixKey is string && data.pixKey.size() <= 77
+        && data.pixName is string && data.pixName.size() <= 25
+        && data.pixCity is string && data.pixCity.size() <= 15;
+    }
+
     // Lista de precios: la ve cualquiera, también sin sesión; solo la admin
     // la crea (carga inicial) y la cambia; el documento nunca se borra.
     match /settings/priceList {
@@ -71,15 +100,18 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Fichas (RF-57): cada una lee y cambia la suya, sin tocar su rol ni su
-    // bloqueo; la admin las lee y cambia todas. Nadie las borra.
+    // Fichas (RF-57): cada una lee y cambia la suya, sin tocar su rol, su
+    // bloqueo ni su seña (spec 014, RF-33), y la crea sin desactivar la
+    // seña; la admin las lee y cambia todas. Nadie las borra.
     match /users/{userId} {
       allow get, list: if isAdmin() || (signedIn() && request.auth.uid == userId);
       allow create: if signedIn() && request.auth.uid == userId
         && request.resource.data.get('role', 'cliente') == 'cliente'
-        && request.resource.data.get('isBlocked', false) == false;
-      allow update: if isAdmin() || (signedIn() && request.auth.uid == userId
-        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'isBlocked']));
+        && request.resource.data.get('isBlocked', false) == false
+        && request.resource.data.get('depositRequired', true) == true;
+      allow update: if (isAdmin() && validDepositRequired())
+        || (signedIn() && request.auth.uid == userId
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'isBlocked', 'depositRequired']));
       allow delete: if false;
 
       // Dispositivos de la admin para los avisos push, por su FID (spec
@@ -162,17 +194,28 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Calendario del salón (spec 006, RF-25): lo lee cualquiera con sesión
-    // y solo lo escribe la admin, también el margen de edición. El margen
+    // Calendario del salón (spec 006, RF-25): lo lee cualquiera, también sin
+    // sesión, para la página web de la política (spec 014, RF-39; solo
+    // tiene el horario y el margen, nada personal), y solo lo escribe la admin, también el margen de edición. El margen
     // solo se valida cuando cambia: uno guardado a mano como double no
     // impide guardar el horario (spec 008, RF-44, D-7).
     match /settings/calendar {
-      allow read: if signedIn();
+      allow read: if true;
       allow create: if isAdmin() && validEditMargin();
       allow update: if isAdmin()
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['editMarginMinutes'])
           || validEditMargin());
       allow delete: if isAdmin();
+    }
+
+    // La seña y los datos de Pix (spec 014, RF-26 a RF-29, RF-33): los lee
+    // cualquiera con sesión (el porcentaje para avisar antes de agendar y
+    // los datos para el QR; la clave va de todos modos en el código «copia e
+    // cola»). Solo la admin los escribe, validados. No se borran.
+    match /settings/payment {
+      allow read: if signedIn();
+      allow create, update: if isAdmin() && validPaymentSettings();
+      allow delete: if false;
     }
 
     // Cierres de la agenda (spec 008, RF-42): los lee cualquiera con sesión
