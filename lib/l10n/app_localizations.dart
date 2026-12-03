@@ -3521,6 +3521,78 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Seña {amount}'**
   String depositChip(String amount);
+
+  /// No description provided for @policyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Política de cancelación'**
+  String get policyTitle;
+
+  /// No description provided for @policyIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuestra política de reservas:'**
+  String get policyIntro;
+
+  /// No description provided for @policyConfirmed.
+  ///
+  /// In es, this message translates to:
+  /// **'El horario se confirma después del pago de la seña.'**
+  String get policyConfirmed;
+
+  /// Política de cancelación (spec 014, RF-38): {margin} es el margen de edición, p. ej. «24 horas»
+  ///
+  /// In es, this message translates to:
+  /// **'Las cancelaciones y los cambios de horario deben solicitarse con al menos {margin} de antelación.'**
+  String policyDeadline(String margin);
+
+  /// No description provided for @policyLate.
+  ///
+  /// In es, this message translates to:
+  /// **'En caso de inasistencia, cancelación o cambio de horario con menos de {margin}, la seña podrá retenerse, según las condiciones informadas previamente y la legislación aplicable.'**
+  String policyLate(String margin);
+
+  /// No description provided for @policyRefund.
+  ///
+  /// In es, this message translates to:
+  /// **'Para las solicitudes hechas dentro del plazo, el importe podrá devolverse o usarse en una nueva reserva, según lo que elija la clienta.'**
+  String get policyRefund;
+
+  /// No description provided for @policyExceptional.
+  ///
+  /// In es, this message translates to:
+  /// **'Se respetarán las situaciones excepcionales y los derechos legales de cancelación.'**
+  String get policyExceptional;
+
+  /// No description provided for @policyClosing1.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta medida no es solo una cuestión de dinero. Es una cuestión de respeto, compromiso y valoración de un trabajo que empieza mucho antes de que te sientes a mi mesa.'**
+  String get policyClosing1;
+
+  /// No description provided for @policyClosing2.
+  ///
+  /// In es, this message translates to:
+  /// **'Así como respeto tu tiempo, te agradezco que respetes el mío. 💚'**
+  String get policyClosing2;
+
+  /// El margen de la política en horas (spec 014, RF-38a)
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 hora} other{{count} horas}}'**
+  String policyHours(int count);
+
+  /// No description provided for @policyMinutes.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 minuto} other{{count} minutos}}'**
+  String policyMinutes(int count);
+
+  /// «1 hora y 30 minutos» (spec 014, RF-38a)
+  ///
+  /// In es, this message translates to:
+  /// **'{hours} y {minutes}'**
+  String policyHoursAndMinutes(String hours, String minutes);
 }
 
 class _AppLocalizationsDelegate

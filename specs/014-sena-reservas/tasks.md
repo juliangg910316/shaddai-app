@@ -58,7 +58,7 @@ Puerta de cada tarea: tests primero (rojo → verde), `dart format lib test` sin
   - Tests: «Ver datos de pago» en el turno activo de Reservas y en el Perfil solo mientras espera confirmación, tiene `dueCents > 0` y hay datos de Pix; desaparece al confirmarlo. En la agenda: «Seña pendiente · R$ X» mientras espera confirmación y «Seña R$ X» si está confirmado o cancelado; sin chip si no tiene seña.
   - Hecho cuando: los tests pasan y los estados del turno siguen siendo tres.
 
-- [ ] **T13. Política de cancelación en la app y en la web.** RF-37 a RF-39; RNF-1
+- [x] **T13. Política de cancelación en la app y en la web.** RF-37 a RF-39; RNF-1
   - Tests: `cancellation_policy_test` (`policyLines` con margen 0, 60, 90 y 1440); `cancellation_policy_text_test` (texto de la spec en ES y PT, «24 horas», «1 hora», «1 hora y 30 minutos», sin las frases del plazo con margen 0); la política en los datos de pago y en el diálogo de cancelar de un turno con seña (no en uno sin seña); en Web, `/cancellation-policy` sin sesión con el margen vigente, y el enlace desde privacidad.
   - Hecho cuando: la política se ve en la app y en la web con el margen y los tests pasan.
 

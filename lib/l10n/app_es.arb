@@ -1033,5 +1033,22 @@
   "depositPendingChip": "Seña pendiente · {amount}",
   "@depositPendingChip": {"description": "Marca de la agenda de un turno con seña que espera confirmación (spec 014, RF-34)", "placeholders": {"amount": {"type": "String"}}},
   "depositChip": "Seña {amount}",
-  "@depositChip": {"description": "Marca de la agenda de un turno con seña confirmado o cancelado (spec 014, RF-35)", "placeholders": {"amount": {"type": "String"}}}
+  "@depositChip": {"description": "Marca de la agenda de un turno con seña confirmado o cancelado (spec 014, RF-35)", "placeholders": {"amount": {"type": "String"}}},
+  "policyTitle": "Política de cancelación",
+  "policyIntro": "Nuestra política de reservas:",
+  "policyConfirmed": "El horario se confirma después del pago de la seña.",
+  "policyDeadline": "Las cancelaciones y los cambios de horario deben solicitarse con al menos {margin} de antelación.",
+  "@policyDeadline": {"description": "Política de cancelación (spec 014, RF-38): {margin} es el margen de edición, p. ej. «24 horas»", "placeholders": {"margin": {"type": "String"}}},
+  "policyLate": "En caso de inasistencia, cancelación o cambio de horario con menos de {margin}, la seña podrá retenerse, según las condiciones informadas previamente y la legislación aplicable.",
+  "@policyLate": {"placeholders": {"margin": {"type": "String"}}},
+  "policyRefund": "Para las solicitudes hechas dentro del plazo, el importe podrá devolverse o usarse en una nueva reserva, según lo que elija la clienta.",
+  "policyExceptional": "Se respetarán las situaciones excepcionales y los derechos legales de cancelación.",
+  "policyClosing1": "Esta medida no es solo una cuestión de dinero. Es una cuestión de respeto, compromiso y valoración de un trabajo que empieza mucho antes de que te sientes a mi mesa.",
+  "policyClosing2": "Así como respeto tu tiempo, te agradezco que respetes el mío. 💚",
+  "policyHours": "{count, plural, =1{1 hora} other{{count} horas}}",
+  "@policyHours": {"description": "El margen de la política en horas (spec 014, RF-38a)", "placeholders": {"count": {"type": "int"}}},
+  "policyMinutes": "{count, plural, =1{1 minuto} other{{count} minutos}}",
+  "@policyMinutes": {"placeholders": {"count": {"type": "int"}}},
+  "policyHoursAndMinutes": "{hours} y {minutes}",
+  "@policyHoursAndMinutes": {"description": "«1 hora y 30 minutos» (spec 014, RF-38a)", "placeholders": {"hours": {"type": "String"}, "minutes": {"type": "String"}}}
 }

@@ -8,6 +8,7 @@ import '../../../core/theme/app_text.dart';
 import '../../../core/theme/brand_colors.dart';
 import '../../../core/utils/capitalize.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../legal/presentation/cancellation_policy_text.dart';
 import '../../services/logic/price_list_view_logic.dart';
 import '../logic/bookable_catalog.dart';
 import '../logic/deposit.dart';
@@ -34,7 +35,7 @@ Future<void> showDepositPayment(
 /// Los datos de pago de un turno con seña (spec 014, RF-16, RF-17, RF-22):
 /// los detalles del turno, el importe (o la diferencia tras una edición), el
 /// QR de Pix con ese importe y el botón para copiar el código «Pix copia e
-/// cola». El QR se construye con los datos de Pix vigentes (D-9). Ningún
+/// cola», y la política de cancelación (RF-37). El QR se construye con los datos de Pix vigentes (D-9). Ningún
 /// pago pasa por la app (RNF-5).
 class DepositPaymentDialog extends ConsumerStatefulWidget {
   const DepositPaymentDialog({
@@ -207,6 +208,9 @@ class _DepositPaymentDialogState extends ConsumerState<DepositPaymentDialog> {
                 ),
               ],
             ],
+            // La política de cancelación (RF-37).
+            Divider(height: 32, color: brand.hairline),
+            const CancellationPolicyText(),
           ],
         ),
       ),

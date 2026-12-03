@@ -10,7 +10,11 @@ enum LegalPage {
   privacy('/privacy'),
 
   /// Cómo borrar la cuenta (RF-14).
-  deleteAccount('/delete-account');
+  deleteAccount('/delete-account'),
+
+  /// La política de cancelación, con el margen de edición vigente (spec
+  /// 014, RF-39).
+  cancellationPolicy('/cancellation-policy');
 
   const LegalPage(this.route);
 

@@ -16,7 +16,14 @@ void main() {
   Finder inPage(Finder finder) =>
       find.descendant(of: find.byType(LegalPageView), matching: finder);
 
-  for (final page in LegalPage.values) {
+  // La política de cancelación lee el margen y tiene sus propios tests
+  // (spec 014, `cancellation_policy_text_test`).
+  final pages = [
+    for (final page in LegalPage.values)
+      if (page != LegalPage.cancellationPolicy) page,
+  ];
+
+  for (final page in pages) {
     for (final language in AppLanguage.values) {
       testWidgets('${page.route} en ${language.name}, sin sesión: todas sus '
           'secciones y los datos del salón (RF-13, RF-14, RF-15)', (
@@ -132,7 +139,7 @@ void main() {
 
   for (final dark in [false, true]) {
     final theme = dark ? 'oscuro' : 'claro';
-    for (final page in LegalPage.values) {
+    for (final page in pages) {
       testWidgets('${page.route}: contraste AA y enlaces de 48 px en tema '
           '$theme (RNF-2)', (tester) async {
         final semantics = tester.ensureSemantics();

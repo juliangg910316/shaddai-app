@@ -1923,4 +1923,67 @@ class AppLocalizationsPt extends AppLocalizations {
   String depositChip(String amount) {
     return 'Sinal $amount';
   }
+
+  @override
+  String get policyTitle => 'Política de cancelamento';
+
+  @override
+  String get policyIntro => 'Nossa política de agendamento:';
+
+  @override
+  String get policyConfirmed =>
+      'O horário é confirmado após o pagamento do sinal.';
+
+  @override
+  String policyDeadline(String margin) {
+    return 'Cancelamentos e remarcações devem ser solicitados com pelo menos $margin de antecedência.';
+  }
+
+  @override
+  String policyLate(String margin) {
+    return 'Em caso de falta, cancelamento ou remarcação com menos de $margin, o sinal poderá ser retido, conforme as condições previamente informadas e a legislação aplicável.';
+  }
+
+  @override
+  String get policyRefund =>
+      'Para solicitações feitas dentro do prazo, o valor poderá ser devolvido ou utilizado em um novo agendamento, conforme a escolha da cliente.';
+
+  @override
+  String get policyExceptional =>
+      'Situações excepcionais e direitos legais de cancelamento serão respeitados.';
+
+  @override
+  String get policyClosing1 =>
+      'Essa medida não é apenas sobre um valor financeiro. É sobre respeito, compromisso e valorização de um trabalho que começa muito antes de você se sentar à minha mesa.';
+
+  @override
+  String get policyClosing2 =>
+      'Assim como respeito o seu tempo, agradeço por respeitar o meu. 💚';
+
+  @override
+  String policyHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count horas',
+      one: '1 hora',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String policyMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutos',
+      one: '1 minuto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String policyHoursAndMinutes(String hours, String minutes) {
+    return '$hours e $minutes';
+  }
 }

@@ -11,6 +11,7 @@ import 'package:shaddai/features/booking/logic/salon_time.dart';
 import 'package:shaddai/features/booking/presentation/deposit_payment_dialog.dart';
 import 'package:shaddai/features/booking/presentation/pix_qr.dart';
 import 'package:shaddai/features/booking/providers/booking_provider.dart';
+import 'package:shaddai/features/legal/presentation/cancellation_policy_text.dart';
 
 import '../../helpers/fake_booking.dart';
 import '../../helpers/fake_config.dart';
@@ -140,6 +141,15 @@ void main() {
     expect(tester.widget<PixQr>(find.byType(PixQr)).code, code);
     expect(find.bySemanticsLabel('QR de Pix por R\$ 64,50'), findsOneWidget);
     semantics.dispose();
+  });
+
+  testWidgets('con la política de cancelación (RF-37)', (tester) async {
+    await open(tester);
+    expect(inDialog(find.byType(CancellationPolicyText)), findsOneWidget);
+    expect(
+      inDialog(find.text('Nuestra política de reservas:')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('copiar el código Pix lo copia y avisa (RF-17)', (tester) async {

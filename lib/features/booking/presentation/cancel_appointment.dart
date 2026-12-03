@@ -12,6 +12,7 @@ import '../../../l10n/app_localizations.dart';
 import '../logic/cancel_appointment.dart';
 import '../logic/salon_time.dart';
 import '../providers/booking_cancel_provider.dart';
+import '../../legal/presentation/cancellation_policy_text.dart';
 import 'booking_notices.dart';
 
 /// "Cancelar turno" del turno activo [appointment] (spec 009, RF-8): solo
@@ -115,6 +116,11 @@ class _CancelAppointmentDialogState
                   service,
                   style: AppText.serif(size: 18, color: brand.inkStrong),
                 ),
+              // Con seña, la política de cancelación (spec 014, RF-37).
+              if (widget.appointment.deposit != null) ...[
+                Divider(height: 32, color: brand.hairline),
+                const CancellationPolicyText(),
+              ],
               if (_busy) ...[
                 const SizedBox(height: 16),
                 const Center(child: CircularProgressIndicator(strokeWidth: 2)),

@@ -601,5 +601,17 @@
   "pixQrLabel": "QR do Pix de {amount}",
   "depositViewPayment": "Ver dados de pagamento",
   "depositPendingChip": "Sinal pendente · {amount}",
-  "depositChip": "Sinal {amount}"
+  "depositChip": "Sinal {amount}",
+  "policyTitle": "Política de cancelamento",
+  "policyIntro": "Nossa política de agendamento:",
+  "policyConfirmed": "O horário é confirmado após o pagamento do sinal.",
+  "policyDeadline": "Cancelamentos e remarcações devem ser solicitados com pelo menos {margin} de antecedência.",
+  "policyLate": "Em caso de falta, cancelamento ou remarcação com menos de {margin}, o sinal poderá ser retido, conforme as condições previamente informadas e a legislação aplicável.",
+  "policyRefund": "Para solicitações feitas dentro do prazo, o valor poderá ser devolvido ou utilizado em um novo agendamento, conforme a escolha da cliente.",
+  "policyExceptional": "Situações excepcionais e direitos legais de cancelamento serão respeitados.",
+  "policyClosing1": "Essa medida não é apenas sobre um valor financeiro. É sobre respeito, compromisso e valorização de um trabalho que começa muito antes de você se sentar à minha mesa.",
+  "policyClosing2": "Assim como respeito o seu tempo, agradeço por respeitar o meu. 💚",
+  "policyHours": "{count, plural, =1{1 hora} other{{count} horas}}",
+  "policyMinutes": "{count, plural, =1{1 minuto} other{{count} minutos}}",
+  "policyHoursAndMinutes": "{hours} e {minutes}"
 }

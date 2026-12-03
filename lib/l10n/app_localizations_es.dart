@@ -1918,4 +1918,67 @@ class AppLocalizationsEs extends AppLocalizations {
   String depositChip(String amount) {
     return 'Seña $amount';
   }
+
+  @override
+  String get policyTitle => 'Política de cancelación';
+
+  @override
+  String get policyIntro => 'Nuestra política de reservas:';
+
+  @override
+  String get policyConfirmed =>
+      'El horario se confirma después del pago de la seña.';
+
+  @override
+  String policyDeadline(String margin) {
+    return 'Las cancelaciones y los cambios de horario deben solicitarse con al menos $margin de antelación.';
+  }
+
+  @override
+  String policyLate(String margin) {
+    return 'En caso de inasistencia, cancelación o cambio de horario con menos de $margin, la seña podrá retenerse, según las condiciones informadas previamente y la legislación aplicable.';
+  }
+
+  @override
+  String get policyRefund =>
+      'Para las solicitudes hechas dentro del plazo, el importe podrá devolverse o usarse en una nueva reserva, según lo que elija la clienta.';
+
+  @override
+  String get policyExceptional =>
+      'Se respetarán las situaciones excepcionales y los derechos legales de cancelación.';
+
+  @override
+  String get policyClosing1 =>
+      'Esta medida no es solo una cuestión de dinero. Es una cuestión de respeto, compromiso y valoración de un trabajo que empieza mucho antes de que te sientes a mi mesa.';
+
+  @override
+  String get policyClosing2 =>
+      'Así como respeto tu tiempo, te agradezco que respetes el mío. 💚';
+
+  @override
+  String policyHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count horas',
+      one: '1 hora',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String policyMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutos',
+      one: '1 minuto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String policyHoursAndMinutes(String hours, String minutes) {
+    return '$hours y $minutes';
+  }
 }
