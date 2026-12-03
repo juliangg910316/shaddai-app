@@ -92,14 +92,8 @@ enum AdminDialog {
       of: find.byKey(const ValueKey('agenda-appointment-t1')),
       matching: find.text('CANCELAR'),
     ),
-    block => find.descendant(
-      of: find.byKey(const ValueKey('client-ana')),
-      matching: find.byType(Switch),
-    ),
-    unblock => find.descendant(
-      of: find.byKey(const ValueKey('client-carla')),
-      matching: find.byType(Switch),
-    ),
+    block => find.byKey(const ValueKey('block-ana')),
+    unblock => find.byKey(const ValueKey('block-carla')),
   };
 }
 
@@ -288,12 +282,7 @@ void main() {
         'Carla, +55 41 98888-1111, BLOQUEADA',
       );
       expect(
-        tester.getSemantics(
-          find.descendant(
-            of: find.byKey(const ValueKey('client-carla')),
-            matching: find.byType(Switch),
-          ),
-        ),
+        tester.getSemantics(find.byKey(const ValueKey('block-carla'))),
         isSemantics(
           label: 'Bloquear a Carla',
           hasToggledState: true,

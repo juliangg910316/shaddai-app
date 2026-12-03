@@ -46,7 +46,7 @@ Puerta de cada tarea: tests primero (rojo → verde), `dart format lib test` sin
   - Tests: en `functions/test`: la clienta con seña activada recibe `deposit` con el porcentaje vigente; sin seña si está desactivada, si el porcentaje es 0, si faltan los datos de Pix o si reserva la admin; la edición sube (solo la diferencia, con el porcentaje guardado), baja o no tiene seña; la admin edita sin tocar la seña; la respuesta trae `deposit`. En la app: `AgendaWriteResult.deposit` y `FakeAgendaFunctions.linked` escriben y devuelven la seña como el servidor.
   - Hecho cuando: `npm test`, `npm run build` y `flutter test` pasan.
 
-- [ ] **T10. Configuración de la admin.** RF-26 a RF-28, RF-31 a RF-33
+- [x] **T10. Configuración de la admin.** RF-26 a RF-28, RF-31 a RF-33
   - Tests: en `admin_settings_deposit_test`: el porcentaje (0–100, error si no), el tipo de clave, la clave, el beneficiario y la ciudad con sus errores, guardar y el aviso si faltan los datos de Pix. En `admin_clients_view_test`: el interruptor «Seña al reservar» por clienta, activado sin marca, que guarda y se pinta desde la ficha en vivo. Accesibilidad en los dos temas.
   - Hecho cuando: la sección «Seña» y el interruptor funcionan en Web y Android/iOS y los tests pasan.
 

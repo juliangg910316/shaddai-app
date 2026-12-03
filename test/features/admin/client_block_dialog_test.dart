@@ -110,10 +110,7 @@ void main() {
     await settle(tester);
   }
 
-  Finder switchOf(String uid) => find.descendant(
-    of: find.byKey(ValueKey('client-$uid')),
-    matching: find.byType(Switch),
-  );
+  Finder switchOf(String uid) => find.byKey(ValueKey('block-$uid'));
   bool switchValue(WidgetTester tester, String uid) =>
       tester.widget<Switch>(switchOf(uid)).value;
 

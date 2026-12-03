@@ -1782,4 +1782,94 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get legalDeleteDeadlineBody =>
       'Desde la app o la web, la cuenta se elimina en el momento. Si nos lo pides por correo o por WhatsApp, lo hacemos en un máximo de 15 días.';
+
+  @override
+  String get adminDepositSection => 'Seña';
+
+  @override
+  String get adminDepositHelp =>
+      'Porcentaje del total que paga la clienta por Pix al agendar, para asegurar el horario. Con 0 no se pide seña.';
+
+  @override
+  String get adminDepositPercent => 'Porcentaje de la seña (%)';
+
+  @override
+  String get adminDepositPercentError => 'Escribe un número entero de 0 a 100.';
+
+  @override
+  String get adminPixKeyType => 'Tipo de clave Pix';
+
+  @override
+  String get adminPixKeyTypeCnpj => 'CNPJ';
+
+  @override
+  String get adminPixKeyTypeCpf => 'CPF';
+
+  @override
+  String get adminPixKeyTypePhone => 'Teléfono';
+
+  @override
+  String get adminPixKeyTypeEmail => 'Correo';
+
+  @override
+  String get adminPixKeyTypeRandom => 'Clave aleatoria';
+
+  @override
+  String get adminPixKeyTypeRequired => 'Elige el tipo de clave.';
+
+  @override
+  String get adminPixKey => 'Clave Pix';
+
+  @override
+  String get adminPixKeyEmpty => 'Escribe la clave Pix.';
+
+  @override
+  String get adminPixKeyInvalid => 'La clave no tiene el formato de ese tipo.';
+
+  @override
+  String get adminPixKeyTooLong => 'La clave es demasiado larga.';
+
+  @override
+  String get adminPixName => 'Nombre del beneficiario';
+
+  @override
+  String get adminPixNameEmpty => 'Escribe el nombre del beneficiario.';
+
+  @override
+  String get adminPixCity => 'Ciudad';
+
+  @override
+  String get adminPixCityEmpty => 'Escribe la ciudad.';
+
+  @override
+  String adminPixTooLong(int max) {
+    return 'Como mucho $max caracteres.';
+  }
+
+  @override
+  String get adminDepositMissingPix =>
+      'Faltan los datos de Pix: hasta completarlos no se pide seña a nadie.';
+
+  @override
+  String get adminDepositSave => 'Guardar seña';
+
+  @override
+  String get adminDepositSaved => 'Seña guardada.';
+
+  @override
+  String get adminDepositSaveError =>
+      'No se pudo guardar la seña. Inténtalo de nuevo.';
+
+  @override
+  String get adminClientDeposit => 'Seña al reservar';
+
+  @override
+  String adminClientDepositSwitch(String name) {
+    return 'Seña al reservar de $name';
+  }
+
+  @override
+  String adminClientDepositError(String name) {
+    return 'No se pudo cambiar la seña de $name. Inténtalo de nuevo.';
+  }
 }

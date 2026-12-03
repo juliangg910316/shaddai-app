@@ -1787,4 +1787,94 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get legalDeleteDeadlineBody =>
       'Pelo app ou pelo site, a conta é excluída na hora. Se você pedir por e-mail ou WhatsApp, fazemos isso em até 15 dias.';
+
+  @override
+  String get adminDepositSection => 'Sinal';
+
+  @override
+  String get adminDepositHelp =>
+      'Porcentagem do total que a cliente paga por Pix ao agendar, para garantir o horário. Com 0 não se pede sinal.';
+
+  @override
+  String get adminDepositPercent => 'Porcentagem do sinal (%)';
+
+  @override
+  String get adminDepositPercentError => 'Digite um número inteiro de 0 a 100.';
+
+  @override
+  String get adminPixKeyType => 'Tipo de chave Pix';
+
+  @override
+  String get adminPixKeyTypeCnpj => 'CNPJ';
+
+  @override
+  String get adminPixKeyTypeCpf => 'CPF';
+
+  @override
+  String get adminPixKeyTypePhone => 'Telefone';
+
+  @override
+  String get adminPixKeyTypeEmail => 'E-mail';
+
+  @override
+  String get adminPixKeyTypeRandom => 'Chave aleatória';
+
+  @override
+  String get adminPixKeyTypeRequired => 'Escolha o tipo de chave.';
+
+  @override
+  String get adminPixKey => 'Chave Pix';
+
+  @override
+  String get adminPixKeyEmpty => 'Digite a chave Pix.';
+
+  @override
+  String get adminPixKeyInvalid => 'A chave não tem o formato desse tipo.';
+
+  @override
+  String get adminPixKeyTooLong => 'A chave é longa demais.';
+
+  @override
+  String get adminPixName => 'Nome do beneficiário';
+
+  @override
+  String get adminPixNameEmpty => 'Digite o nome do beneficiário.';
+
+  @override
+  String get adminPixCity => 'Cidade';
+
+  @override
+  String get adminPixCityEmpty => 'Digite a cidade.';
+
+  @override
+  String adminPixTooLong(int max) {
+    return 'No máximo $max caracteres.';
+  }
+
+  @override
+  String get adminDepositMissingPix =>
+      'Faltam os dados do Pix: até completá-los, não se pede sinal a ninguém.';
+
+  @override
+  String get adminDepositSave => 'Salvar sinal';
+
+  @override
+  String get adminDepositSaved => 'Sinal salvo.';
+
+  @override
+  String get adminDepositSaveError =>
+      'Não foi possível salvar o sinal. Tente novamente.';
+
+  @override
+  String get adminClientDeposit => 'Sinal ao agendar';
+
+  @override
+  String adminClientDepositSwitch(String name) {
+    return 'Sinal ao agendar de $name';
+  }
+
+  @override
+  String adminClientDepositError(String name) {
+    return 'Não foi possível alterar o sinal de $name. Tente novamente.';
+  }
 }

@@ -3293,6 +3293,168 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Desde la app o la web, la cuenta se elimina en el momento. Si nos lo pides por correo o por WhatsApp, lo hacemos en un máximo de 15 días.'**
   String get legalDeleteDeadlineBody;
+
+  /// Título de la sección de la seña en los ajustes del calendario (spec 014, RF-26)
+  ///
+  /// In es, this message translates to:
+  /// **'Seña'**
+  String get adminDepositSection;
+
+  /// No description provided for @adminDepositHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Porcentaje del total que paga la clienta por Pix al agendar, para asegurar el horario. Con 0 no se pide seña.'**
+  String get adminDepositHelp;
+
+  /// No description provided for @adminDepositPercent.
+  ///
+  /// In es, this message translates to:
+  /// **'Porcentaje de la seña (%)'**
+  String get adminDepositPercent;
+
+  /// No description provided for @adminDepositPercentError.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un número entero de 0 a 100.'**
+  String get adminDepositPercentError;
+
+  /// No description provided for @adminPixKeyType.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo de clave Pix'**
+  String get adminPixKeyType;
+
+  /// No description provided for @adminPixKeyTypeCnpj.
+  ///
+  /// In es, this message translates to:
+  /// **'CNPJ'**
+  String get adminPixKeyTypeCnpj;
+
+  /// No description provided for @adminPixKeyTypeCpf.
+  ///
+  /// In es, this message translates to:
+  /// **'CPF'**
+  String get adminPixKeyTypeCpf;
+
+  /// No description provided for @adminPixKeyTypePhone.
+  ///
+  /// In es, this message translates to:
+  /// **'Teléfono'**
+  String get adminPixKeyTypePhone;
+
+  /// No description provided for @adminPixKeyTypeEmail.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo'**
+  String get adminPixKeyTypeEmail;
+
+  /// No description provided for @adminPixKeyTypeRandom.
+  ///
+  /// In es, this message translates to:
+  /// **'Clave aleatoria'**
+  String get adminPixKeyTypeRandom;
+
+  /// No description provided for @adminPixKeyTypeRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige el tipo de clave.'**
+  String get adminPixKeyTypeRequired;
+
+  /// No description provided for @adminPixKey.
+  ///
+  /// In es, this message translates to:
+  /// **'Clave Pix'**
+  String get adminPixKey;
+
+  /// No description provided for @adminPixKeyEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe la clave Pix.'**
+  String get adminPixKeyEmpty;
+
+  /// No description provided for @adminPixKeyInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'La clave no tiene el formato de ese tipo.'**
+  String get adminPixKeyInvalid;
+
+  /// No description provided for @adminPixKeyTooLong.
+  ///
+  /// In es, this message translates to:
+  /// **'La clave es demasiado larga.'**
+  String get adminPixKeyTooLong;
+
+  /// No description provided for @adminPixName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre del beneficiario'**
+  String get adminPixName;
+
+  /// No description provided for @adminPixNameEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el nombre del beneficiario.'**
+  String get adminPixNameEmpty;
+
+  /// No description provided for @adminPixCity.
+  ///
+  /// In es, this message translates to:
+  /// **'Ciudad'**
+  String get adminPixCity;
+
+  /// No description provided for @adminPixCityEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe la ciudad.'**
+  String get adminPixCityEmpty;
+
+  /// Error de un dato de Pix demasiado largo; sin contar los acentos (spec 014, RF-27)
+  ///
+  /// In es, this message translates to:
+  /// **'Como mucho {max} caracteres.'**
+  String adminPixTooLong(int max);
+
+  /// Aviso de RF-28 (spec 014)
+  ///
+  /// In es, this message translates to:
+  /// **'Faltan los datos de Pix: hasta completarlos no se pide seña a nadie.'**
+  String get adminDepositMissingPix;
+
+  /// No description provided for @adminDepositSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar seña'**
+  String get adminDepositSave;
+
+  /// No description provided for @adminDepositSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Seña guardada.'**
+  String get adminDepositSaved;
+
+  /// No description provided for @adminDepositSaveError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar la seña. Inténtalo de nuevo.'**
+  String get adminDepositSaveError;
+
+  /// Etiqueta del interruptor de la seña de una clienta (spec 014, RF-31)
+  ///
+  /// In es, this message translates to:
+  /// **'Seña al reservar'**
+  String get adminClientDeposit;
+
+  /// Nombre del interruptor de la seña de una clienta para el lector de pantalla (spec 014, RNF-2)
+  ///
+  /// In es, this message translates to:
+  /// **'Seña al reservar de {name}'**
+  String adminClientDepositSwitch(String name);
+
+  /// No description provided for @adminClientDepositError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo cambiar la seña de {name}. Inténtalo de nuevo.'**
+  String adminClientDepositError(String name);
 }
 
 class _AppLocalizationsDelegate

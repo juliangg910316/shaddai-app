@@ -8,6 +8,7 @@ import '../../../data/models/booked_service_model.dart';
 import '../../../data/models/busy_slot_model.dart';
 import '../../../data/models/calendar_settings_model.dart';
 import '../../../data/models/closure_model.dart';
+import '../../../data/models/payment_settings_model.dart';
 import '../../../data/models/price_list_model.dart';
 import '../../../data/repositories/agenda_functions.dart';
 import '../../../data/repositories/booking_repository.dart';
@@ -37,6 +38,12 @@ final configRepositoryProvider = Provider((ref) => ConfigRepository());
 final calendarSettingsProvider = StreamProvider<CalendarSettingsModel>((ref) {
   return ref.watch(configRepositoryProvider).getCalendarSettings();
 });
+
+/// La seña y los datos de Pix del salón, en vivo (spec 014, plan § 5.1).
+/// Sin documento, 30 % y sin Pix.
+final paymentSettingsProvider = StreamProvider<PaymentSettingsModel>(
+  (ref) => ref.watch(configRepositoryProvider).watchPaymentSettings(),
+);
 
 /// El reloj de la app; los tests lo sustituyen (spec 005, RNF-1).
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);

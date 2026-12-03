@@ -86,3 +86,24 @@ class ClientBlocker {
 }
 
 final clientBlockerProvider = Provider(ClientBlocker.new);
+
+/// Activa o desactiva la seña al reservar de una clienta (spec 014, RF-31,
+/// RF-32). Vale para sus próximas reservas: los turnos guardados no cambian.
+class ClientDepositToggler {
+  ClientDepositToggler(this._ref);
+
+  final Ref _ref;
+
+  /// Devuelve si se guardó.
+  Future<bool> set(String uid, bool required) async {
+    try {
+      await _ref.read(userRepositoryProvider).setDepositRequired(uid, required);
+      return true;
+    } catch (error) {
+      debugPrint('No se pudo cambiar la seña de la clienta: $error');
+      return false;
+    }
+  }
+}
+
+final clientDepositTogglerProvider = Provider(ClientDepositToggler.new);
