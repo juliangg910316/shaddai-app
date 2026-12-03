@@ -1,5 +1,5 @@
 # Spec 014 — Varios servicios y seña al reservar
-Estado: aprobada
+Estado: implementada
 
 ## Contexto y objetivo
 Hoy una clienta reserva un solo servicio (con adicionales de su categoría) o un combo, y el turno queda esperando a que la admin lo confirme (specs 005 y 012). El salón pierde horas por turnos a los que la clienta no viene.
