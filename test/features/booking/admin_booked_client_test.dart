@@ -66,7 +66,7 @@ final adminBooked = AppointmentModel(
   status: 'confirmed',
   createdAt: bookingTestNow,
   createdByAdmin: true,
-  booked: booked,
+  bookedItems: [booked],
 );
 
 Future<void> settle(WidgetTester tester) async {

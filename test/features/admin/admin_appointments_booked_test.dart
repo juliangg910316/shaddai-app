@@ -32,6 +32,7 @@ AppointmentModel appointment({
   String name = 'Ana Herrera',
   String phone = '+55 41 99999-0000',
   bool createdByAdmin = false,
+  bool two = false,
 }) => AppointmentModel(
   id: id,
   clientId: clientId,
@@ -42,27 +43,37 @@ AppointmentModel appointment({
   endTime: end ?? DateTime(2026, 11, 20, 10, 30),
   status: status,
   createdAt: DateTime(2026, 11, 10),
-  booked: booked
-      ? const BookedServiceModel(
-          kind: BookedKind.service,
-          id: 's1',
-          name: BilingualText(es: 'Manicura rusa', pt: 'Manicure russa'),
-          priceCents: 7000,
-          durationMinutes: 90,
-          addons: [
-            BookedAddonModel(
-              id: 'a1',
-              name: BilingualText(es: 'Decoración', pt: 'Decoração'),
-              priceCents: 1000,
-            ),
-            BookedAddonModel(
-              id: 'a2',
-              name: BilingualText(es: 'Brillo', pt: 'Brilho'),
-              priceCents: 500,
-            ),
-          ],
-        )
-      : null,
+  bookedItems: [
+    ?booked
+        ? const BookedServiceModel(
+            kind: BookedKind.service,
+            id: 's1',
+            name: BilingualText(es: 'Manicura rusa', pt: 'Manicure russa'),
+            priceCents: 7000,
+            durationMinutes: 90,
+            addons: [
+              BookedAddonModel(
+                id: 'a1',
+                name: BilingualText(es: 'Decoración', pt: 'Decoração'),
+                priceCents: 1000,
+              ),
+              BookedAddonModel(
+                id: 'a2',
+                name: BilingualText(es: 'Brillo', pt: 'Brilho'),
+                priceCents: 500,
+              ),
+            ],
+          )
+        : null,
+    if (two)
+      const BookedServiceModel(
+        kind: BookedKind.service,
+        id: 'p1',
+        name: BilingualText(es: 'Pedicura', pt: 'Pedicure'),
+        priceCents: 4000,
+        durationMinutes: 60,
+      ),
+  ],
 );
 
 /// Hora de pared del salón del viernes 20/11/2026 (o del día [day]).
@@ -287,6 +298,21 @@ void main() {
     });
   }
 
+  testWidgets('con dos servicios, la tarjeta y el diálogo de cancelar los '
+      'muestran los dos (spec 014, RF-11)', (tester) async {
+    const line = 'Manicura rusa · Decoración, Brillo + Pedicura';
+    bookings.active = [appointment(two: true)];
+    await pump(tester, appointment(two: true));
+    expect(find.text(line), findsOneWidget);
+
+    await tester.tap(find.text('CANCELAR'));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: find.byType(AlertDialog), matching: find.text(line)),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('las horas de la tarjeta son las del salón, también con el '
       'dispositivo en otra zona (spec 005, hora de Curitiba)', (tester) async {
     // 12:00–13:30 UTC son 9:00–10:30 en Curitiba, en cualquier zona.
@@ -420,7 +446,7 @@ void main() {
         endTime: base.endTime,
         status: base.status,
         createdAt: base.createdAt,
-        booked: base.booked,
+        bookedItems: base.bookedItems,
         cancelledByClient: byClient,
       );
     }
@@ -462,7 +488,7 @@ void main() {
         endTime: base.endTime,
         status: base.status,
         createdAt: base.createdAt,
-        booked: base.booked,
+        bookedItems: base.bookedItems,
         accountDeleted: true,
       );
     }

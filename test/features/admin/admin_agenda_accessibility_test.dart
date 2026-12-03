@@ -64,7 +64,7 @@ AppointmentModel anaAppointment() => AppointmentModel(
   endTime: fromSalon(at(20, 10, 45)),
   status: 'confirmed',
   createdAt: DateTime.utc(2026, 11, 1),
-  booked: spa,
+  bookedItems: [spa],
 );
 
 /// Un turno de hoy, de 9:30 a 10:15: choca con el cierre por defecto del
@@ -78,7 +78,7 @@ AppointmentModel todayAppointment() => AppointmentModel(
   endTime: fromSalon(at(10, 10, 15)),
   status: 'confirmed',
   createdAt: DateTime.utc(2026, 11, 1),
-  booked: spa,
+  bookedItems: [spa],
 );
 
 /// Un cierre de unas horas (el viernes 20 de 14:00 a 16:00) y uno de días

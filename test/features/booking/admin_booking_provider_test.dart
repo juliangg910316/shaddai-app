@@ -26,6 +26,7 @@ import '../../helpers/fake_agenda.dart';
 import '../../helpers/fake_booking.dart';
 import '../../helpers/fake_config.dart';
 import '../../helpers/fake_session.dart';
+import '../../helpers/selection_refs.dart';
 
 /// Providers de la reserva de la admin (spec 007, RF-6, RF-12, RF-14,
 /// RF-15, RF-18 a RF-20, RF-27; plan § 5).
@@ -38,7 +39,7 @@ DateTime dayOf(int day) => DateTime.utc(2026, 11, day);
 
 BilingualText text(String es) => BilingualText(es: es, pt: '$es (pt)');
 
-/// s1: manicura de 45 minutos, R$ 30.
+/// s1: manicura de 45 minutos, R$ 30; c1: combo de 90 minutos, R$ 70.
 PriceListModel priceList() => PriceListModel(
   categories: [
     PriceCategoryModel(
@@ -55,10 +56,18 @@ PriceListModel priceList() => PriceListModel(
       ],
     ),
   ],
-  combos: const [],
+  combos: [
+    ComboModel(
+      id: 'c1',
+      name: text('Pies y manos'),
+      priceCents: 7000,
+      durationMinutes: 90,
+    ),
+  ],
 );
 
 const s1 = BookableRef(BookedKind.service, 's1');
+const c1 = BookableRef(BookedKind.combo, 'c1');
 
 UserModel client(
   String uid,
@@ -176,7 +185,7 @@ void main() {
 
   void chooseSlotAndService() {
     selector().selectSlot(slot(at(10, 9)));
-    selector().selectItem(s1);
+    selector().toggleItem(s1);
   }
 
   group('ventana (RF-12)', () {
@@ -402,7 +411,7 @@ void main() {
           saved.endTime.isAtSameMomentAs(fromSalon(at(10, 9, 45))),
           isTrue,
         );
-        expect(saved.booked!.id, 's1');
+        expect(saved.bookedItems.single.id, 's1');
         expect(saved.id, hasLength(36));
         expect(users.fetchRequests, ['ana']);
       },
@@ -461,7 +470,7 @@ void main() {
       recipients().chooseAccount(ana);
       selector().selectDay(dayOf(12));
       selector().selectSlot(slot(at(12, 10)));
-      selector().selectItem(s1);
+      selector().toggleItem(s1);
 
       await confirm();
 
@@ -542,7 +551,7 @@ void main() {
       );
       expect((await confirm()).outcome, AdminBookingOutcome.slotTaken);
       expect(selection().start, isNull);
-      expect(selection().item, s1);
+      expect(selection().refs, [s1]);
 
       selector().selectSlot(slot(at(10, 9)));
       bookings.adminCheckData = (
@@ -584,6 +593,25 @@ void main() {
     FakeAgendaFunctions agenda() =>
         c.read(agendaFunctionsProvider) as FakeAgendaFunctions;
 
+    test('con dos servicios (spec 014, RF-12): guarda los dos con la '
+        'duración total', () async {
+      await start();
+      recipients().chooseAccount(ana);
+      selector().restore(
+        BookingSelection(
+          day: dayOf(10),
+          start: at(10, 9),
+          items: const [SelectedItem(c1), SelectedItem(s1)],
+        ),
+      );
+      expect((await confirm()).outcome, AdminBookingOutcome.ok);
+      final saved = bookings.created.single;
+      expect([for (final item in saved.bookedItems) item.id], ['c1', 's1']);
+      // 90 + 45 min desde las 9:00.
+      expect(saved.endTime.isAtSameMomentAs(fromSalon(at(10, 11, 15))), isTrue);
+      expect(agenda().books.single.items, saved.bookedItems);
+    });
+
     test('tras la comprobación, guarda llamando a la función con la persona '
         '(spec 012)', () async {
       await start();
@@ -592,7 +620,7 @@ void main() {
       await confirm();
       final call = agenda().books.single;
       expect(call.start.isAtSameMomentAs(fromSalon(at(10, 9))), isTrue);
-      expect(call.booked.id, 's1');
+      expect([for (final item in call.items) item.id], ['s1']);
       expect((call.recipient! as AgendaAccountRecipient).clientId, 'ana');
 
       recipients().startGuest();
@@ -641,7 +669,7 @@ void main() {
           expect(result.outcome, outcome);
           expect(bookings.created, isEmpty);
           expect(selection().start, dropsSlot ? isNull : at(10, 9));
-          expect(selection().item, s1);
+          expect(selection().refs, [s1]);
           expect(recipientState().recipient, AccountRecipient.of(ana));
         },
       );

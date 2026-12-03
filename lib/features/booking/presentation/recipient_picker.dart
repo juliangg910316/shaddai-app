@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../logic/booked_label.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/theme/brand_colors.dart';
 import '../../../core/widgets/app_widgets.dart';
@@ -332,14 +333,10 @@ String activeAppointmentMessage(
 ) {
   final locale = l10n.localeName;
   final start = toSalon(appointment.startTime);
-  final booked = appointment.booked;
   return l10n.bookingRecipientActive(
     DateFormat.yMMMMEEEEd(locale).format(start),
     DateFormat.Hm(locale).format(start),
-    [
-      if (booked != null) booked.name.of(locale),
-      for (final addon in booked?.addons ?? const []) addon.name.of(locale),
-    ].join(', '),
+    bookedItemsLabel(appointment.bookedItems, locale),
   );
 }
 

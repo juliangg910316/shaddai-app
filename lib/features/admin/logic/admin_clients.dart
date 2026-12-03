@@ -3,6 +3,7 @@
 library;
 
 import '../../../data/models/appointment_model.dart';
+import '../../../data/models/booked_service_model.dart';
 import '../../../data/models/user_model.dart';
 import '../../booking/logic/booking_rules.dart';
 import '../../booking/logic/recipient.dart';
@@ -58,6 +59,6 @@ BlockCheck checkBlockBeforeSave({
       shown.id == current.id &&
       shown.startTime.isAtSameMomentAs(current.startTime) &&
       shown.endTime.isAtSameMomentAs(current.endTime) &&
-      shown.booked == current.booked;
+      sameBookedItems(shown.bookedItems, current.bookedItems);
   return same ? BlockCheck.ok : BlockCheck.changed;
 }

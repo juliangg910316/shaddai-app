@@ -11,6 +11,7 @@ import '../../helpers/booking_steps.dart';
 import '../../helpers/fake_booking.dart';
 import '../../helpers/fake_session.dart';
 import '../../helpers/pump_app.dart';
+import '../../helpers/selection_refs.dart';
 
 void main() {
   testWidgets(
@@ -63,7 +64,7 @@ void main() {
       final selection = container.read(bookingSelectionProvider).selection;
       expect(selection.day, day);
       expect(selection.start, DateTime.utc(2026, 11, 10, 10));
-      expect(selection.item, isNotNull);
+      expect(selection.refs, isNotEmpty);
     },
   );
 }

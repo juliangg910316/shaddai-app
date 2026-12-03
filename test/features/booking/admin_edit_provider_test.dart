@@ -30,6 +30,7 @@ import '../../helpers/fake_agenda.dart';
 import '../../helpers/fake_booking.dart';
 import '../../helpers/fake_config.dart';
 import '../../helpers/fake_session.dart';
+import '../../helpers/selection_refs.dart';
 
 /// Abrir y cerrar la edición de la admin sin perder lo que tenía elegido
 /// para agendar (spec 008, RF-19, RF-23 a RF-25, RF-33, RF-35; plan § 5, D-2).
@@ -105,13 +106,15 @@ AppointmentModel anaAppointment({String? clientId = 'ana'}) => AppointmentModel(
   endTime: fromSalon(at(20, 10, 45)),
   status: 'confirmed',
   createdAt: DateTime.utc(2026, 11, 1),
-  booked: BookedServiceModel(
-    kind: BookedKind.service,
-    id: 's1',
-    name: text('Manicura'),
-    priceCents: 3000,
-    durationMinutes: 45,
-  ),
+  bookedItems: [
+    BookedServiceModel(
+      kind: BookedKind.service,
+      id: 's1',
+      name: text('Manicura'),
+      priceCents: 3000,
+      durationMinutes: 45,
+    ),
+  ],
 );
 
 Future<void> settle() async {
@@ -189,7 +192,7 @@ void main() {
     c.read(bookingRecipientProvider.notifier).chooseAccount(bea);
     selector().selectDay(dayOf(12));
     selector().selectSlot(slot(at(12, 9)));
-    selector().selectItem(s2);
+    selector().toggleItem(s2);
     await settle();
   }
 
@@ -207,7 +210,11 @@ void main() {
         expect(c.read(editTargetProvider)?.id, 't1');
         expect(
           selection(),
-          BookingSelection(day: dayOf(20), start: at(20, 10), item: s1),
+          BookingSelection(
+            day: dayOf(20),
+            start: at(20, 10),
+            items: [SelectedItem(s1)],
+          ),
         );
         expect(
           recipientState().recipient,
@@ -266,7 +273,11 @@ void main() {
       expect(c.read(editTargetProvider), isNull);
       expect(
         selection(),
-        BookingSelection(day: dayOf(12), start: at(12, 9), item: s2),
+        BookingSelection(
+          day: dayOf(12),
+          start: at(12, 9),
+          items: [SelectedItem(s2)],
+        ),
       );
       expect(recipientState().recipient, AccountRecipient.of(bea));
     });
@@ -292,7 +303,7 @@ void main() {
 
       expect(selection().day, dayOf(12));
       expect(selection().start, isNull);
-      expect(selection().item, s2);
+      expect(selection().refs, [s2]);
       expect(
         c.read(bookingSelectionProvider).notices.map((n) => n.kind),
         contains(BookingNoticeKind.slotGone),
@@ -306,7 +317,7 @@ void main() {
       editor().end();
       await settle();
       expect(selection().start, isNull);
-      expect(selection().item, isNull);
+      expect(selection().refs, isEmpty);
       expect(recipientState().recipient, isNull);
     });
 
@@ -429,7 +440,7 @@ void main() {
       expect(saved.id, 't1');
       expect(saved.start, fromSalon(at(20, 11)));
       expect(saved.end, fromSalon(at(20, 11, 45)));
-      expect(saved.booked.id, 's1');
+      expect([for (final item in saved.items) item.id], ['s1']);
       expect(saved.person, isNull);
       final now = bookings.active.single;
       expect(now.status, 'confirmed');
@@ -458,7 +469,7 @@ void main() {
           endTime: fromSalon(at(20, 10, 45)),
           status: 'waiting_confirmation',
           createdAt: DateTime.utc(2026, 11, 1),
-          booked: anaAppointment().booked,
+          bookedItems: anaAppointment().bookedItems,
         ),
       );
       selector().selectSlot(slot(at(20, 11)));
@@ -520,7 +531,7 @@ void main() {
           status: 'confirmed',
           createdAt: DateTime.utc(2026, 11, 1),
           createdByAdmin: true,
-          booked: anaAppointment().booked,
+          bookedItems: anaAppointment().bookedItems,
         ),
       );
       selector().selectSlot(slot(at(20, 11)));
@@ -549,7 +560,7 @@ void main() {
         expect((await save()).outcome, AdminEditOutcome.slotTaken);
         expect(bookings.adminEdits, isEmpty);
         expect(selection().start, isNull);
-        expect(selection().item, s1);
+        expect(selection().refs, [s1]);
         expect(c.read(adminEditProvider), 't1');
       },
     );
@@ -571,7 +582,7 @@ void main() {
 
     test('su propio turno ocupado no cuenta', () async {
       await edit();
-      selector().selectItem(s2);
+      selector().toggleItem(s2);
       // s2 dura 60 minutos: de 10:00 a 11:00 pisa su propio turno ocupado.
       expect((await save()).outcome, AdminEditOutcome.ok);
     });
@@ -643,7 +654,7 @@ void main() {
           endTime: fromSalon(at(20, 10, 45)),
           status: 'cancelled',
           createdAt: DateTime.utc(2026, 11, 1),
-          booked: anaAppointment().booked,
+          bookedItems: anaAppointment().bookedItems,
         ),
       );
       expect((await save()).outcome, AdminEditOutcome.notActive);
@@ -664,7 +675,7 @@ void main() {
           endTime: fromSalon(at(20, 14, 45)),
           status: 'waiting_confirmation',
           createdAt: DateTime.utc(2026, 11, 1),
-          booked: anaAppointment().booked,
+          bookedItems: anaAppointment().bookedItems,
         ),
       );
       expect((await save()).outcome, AdminEditOutcome.changed);
@@ -695,6 +706,24 @@ void main() {
 
     FakeAgendaFunctions agenda() =>
         c.read(agendaFunctionsProvider) as FakeAgendaFunctions;
+
+    test('con dos servicios (spec 014, RF-12): guarda los dos con la '
+        'duración total', () async {
+      await edit();
+      selector().restore(
+        BookingSelection(
+          day: dayOf(20),
+          start: at(20, 11),
+          items: const [SelectedItem(s1), SelectedItem(s2)],
+        ),
+      );
+      expect((await save()).outcome, AdminEditOutcome.ok);
+      final saved = bookings.adminEdits.single;
+      expect([for (final item in saved.items) item.id], ['s1', 's2']);
+      // 45 + 60 min desde las 11:00.
+      expect(saved.end, fromSalon(at(20, 12, 45)));
+      expect(agenda().edits.single.items, saved.items);
+    });
 
     test('tras la comprobación, guarda llamando a la función con la persona '
         'y lo que tenía el turno (spec 012)', () async {
@@ -846,7 +875,7 @@ void main() {
           endTime: fromSalon(at(20, 10, 45)),
           status: 'confirmed',
           createdAt: DateTime.utc(2026, 11, 1),
-          booked: anaAppointment().booked,
+          bookedItems: anaAppointment().bookedItems,
         ),
       );
       await settle();

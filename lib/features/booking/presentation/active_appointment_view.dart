@@ -10,11 +10,15 @@ import '../../../data/models/appointment_model.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../services/logic/price_list_view_logic.dart';
 import '../../services/presentation/price_list_notices.dart';
+import '../logic/bookable_catalog.dart';
 import '../logic/booking_edit.dart';
+import '../logic/deposit.dart';
 import '../logic/salon_time.dart';
 import '../providers/booking_edit_provider.dart';
+import '../providers/booking_provider.dart';
 import 'booking_notices.dart';
 import 'cancel_appointment.dart';
+import 'deposit_payment_dialog.dart';
 
 /// El turno activo de la clienta, en lugar del formulario: lo reservado con
 /// sus adicionales, el día, la franja en hora del salón, el total y el
@@ -42,7 +46,7 @@ class ActiveAppointmentView extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final brand = context.brand;
     final locale = l10n.localeName;
-    final booked = appointment.booked;
+    final items = appointment.bookedItems;
     final start = toSalon(appointment.startTime);
     final end = toSalon(appointment.endTime);
     final hm = DateFormat.Hm(locale);
@@ -73,7 +77,8 @@ class ActiveAppointmentView extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(status, style: AppText.eyebrow(color: brand.accentText)),
-              if (booked != null) ...[
+              // Cada servicio con sus adicionales (spec 014, RF-11).
+              for (final booked in items) ...[
                 const SizedBox(height: 10),
                 Text(
                   booked.name.of(locale),
@@ -95,16 +100,19 @@ class ActiveAppointmentView extends ConsumerWidget {
                 l10n.bookingTimeRange(hm.format(start), hm.format(end)),
                 style: body,
               ),
-              if (booked != null) ...[
+              if (items.isNotEmpty) ...[
                 const SizedBox(height: 10),
                 Row(
                   children: [
                     Expanded(child: Text(l10n.bookingTotal, style: body)),
                     Text(
-                      formatPrice(
-                        booked.totalCents,
-                        from: booked.priceFrom ? l10n.priceFrom : null,
-                      ),
+                      () {
+                        final total = totalOfItems(items);
+                        return formatPrice(
+                          total.cents,
+                          from: total.from ? l10n.priceFrom : null,
+                        );
+                      }(),
                       style: AppText.sans(
                         size: 15,
                         weight: FontWeight.w600,
@@ -132,7 +140,8 @@ class ActiveAppointmentView extends ConsumerWidget {
 }
 
 /// Lo que va bajo el turno activo, en Reservas y en el perfil (spec 009,
-/// D-13): el aviso de bloqueo; "Editar turno", la explicación de que ya no se
+/// D-13): el aviso de bloqueo; "Ver datos de pago" (spec 014, RF-19);
+/// "Editar turno", la explicación de que ya no se
 /// puede cambiar con WhatsApp, o el error del calendario con "Reintentar"
 /// (spec 006, RF-1 a RF-3, RF-22); y "Cancelar turno" mientras se puede
 /// cancelar, también bloqueada (spec 009, RF-8, D-5).
@@ -154,12 +163,26 @@ class ActiveAppointmentActions extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
+    final payment = ref.watch(paymentSettingsProvider).value;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
         if (isBlocked) const BookingBlockedNotice(),
+        // Los datos de pago, mientras espera confirmación y tiene algo que
+        // pagar (spec 014, RF-19, RF-20).
+        if (payment != null && canShowPayment(appointment, payment))
+          Padding(
+            padding: const EdgeInsets.only(top: 20),
+            child: OutlinePillButton(
+              label: l10n.depositViewPayment.toUpperCase(),
+              onPressed: () => showDepositPayment(
+                context,
+                DepositPaymentData.of(appointment),
+              ),
+            ),
+          ),
         switch (ref.watch(editAvailabilityProvider)) {
           EditAvailability.editable => Padding(
             padding: const EdgeInsets.only(top: 20),

@@ -12,6 +12,11 @@ class UserModel {
   /// ya no se escribe.
   final String? fcmToken;
 
+  /// Si se le pide seña al reservar (spec 014, RF-30 a RF-32). Sin el campo,
+  /// `true`: las fichas existentes no se migran. Solo lo cambia la admin
+  /// (`UserRepository.setDepositRequired`); [toMap] no lo escribe.
+  final bool depositRequired;
+
   UserModel({
     required this.uid,
     required this.email,
@@ -21,6 +26,7 @@ class UserModel {
     this.role = 'cliente',
     this.isBlocked = false,
     this.fcmToken,
+    this.depositRequired = true,
   });
 
   factory UserModel.fromMap(Map<String, dynamic> data, String uid) {
@@ -33,6 +39,7 @@ class UserModel {
       role: data['role'] ?? 'cliente',
       isBlocked: data['isBlocked'] ?? false,
       fcmToken: data['fcmToken'],
+      depositRequired: data['depositRequired'] != false,
     );
   }
 
@@ -56,6 +63,7 @@ class UserModel {
     String? role,
     bool? isBlocked,
     String? fcmToken,
+    bool? depositRequired,
   }) {
     return UserModel(
       uid: uid ?? this.uid,
@@ -66,6 +74,7 @@ class UserModel {
       role: role ?? this.role,
       isBlocked: isBlocked ?? this.isBlocked,
       fcmToken: fcmToken ?? this.fcmToken,
+      depositRequired: depositRequired ?? this.depositRequired,
     );
   }
 }

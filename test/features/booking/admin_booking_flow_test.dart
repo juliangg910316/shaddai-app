@@ -21,6 +21,7 @@ import '../../helpers/fake_price_list.dart';
 import '../../helpers/fake_session.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/pump_web_app.dart';
+import '../../helpers/selection_refs.dart';
 
 /// La admin agenda y lo que pasa después (spec 007, RF-15, RF-18 a RF-20,
 /// RF-27), con la app real en Android/iOS y en Web. "Ahora" es el martes
@@ -70,7 +71,7 @@ Future<void> _chooseAll(WidgetTester tester, {Recipient? recipient}) async {
   final selection = container.read(bookingSelectionProvider.notifier);
   selection.selectDay(DateTime.utc(2026, 11, 11));
   selection.selectSlot(FreeSlot(start: at(10), coverageMinutes: 8 * 60));
-  selection.selectItem(spa);
+  selection.toggleItem(spa);
   await settleWeb(tester);
 }
 
@@ -136,7 +137,7 @@ void main() {
           .read(bookingSelectionProvider)
           .selection;
       expect(selection.start, isNull);
-      expect(selection.item, isNull);
+      expect(selection.refs, isEmpty);
       expect(_recipient(tester).recipient, isNull);
       expect(find.byType(BookingForm), findsOneWidget);
       expect(find.text('Para quién'), findsOneWidget);
@@ -158,9 +159,33 @@ void main() {
           .read(bookingSelectionProvider)
           .selection;
       expect(selection.start, at(10));
-      expect(selection.item, spa);
+      expect(selection.refs, [spa]);
     });
   }
+
+  testWidgets('elige dos servicios en la lista y los guarda con la duración '
+      'total (spec 014, RF-12)', (tester) async {
+    await open(tester, isWeb: false);
+    await _chooseAll(tester);
+    // La lista se construye al bajar: se baja hasta el servicio.
+    final scroll = appContainer(tester)
+        .read(tabScrollControllerProvider(MobileTab.booking));
+    final maintenance = find.text('Mantenimiento');
+    for (var i = 0; i < 20 && maintenance.evaluate().isEmpty; i++) {
+      scroll.jumpTo(scroll.offset + 300);
+      await tester.pump();
+    }
+    await _tap(tester, maintenance.first);
+    await _book(tester);
+
+    final saved = bookings.created.single;
+    expect(
+      [for (final item in saved.bookedItems) item.id],
+      ['spa', 'gel-maintenance'],
+    );
+    // 45 + 90 minutos desde las 10:00.
+    expect(saved.endTime, fromSalon(at(12, 15)));
+  });
 
   testWidgets('con una persona sin cuenta, la guarda sin cuenta y la nombra '
       '(RF-19, RF-20)', (tester) async {
@@ -201,8 +226,8 @@ void main() {
       );
       expect(_recipient(tester).recipient, AccountRecipient.of(ana));
       expect(
-        appContainer(tester).read(bookingSelectionProvider).selection.item,
-        spa,
+        appContainer(tester).read(bookingSelectionProvider).selection.refs,
+        [spa],
       );
     });
 
@@ -248,7 +273,7 @@ void main() {
           .read(bookingSelectionProvider)
           .selection;
       expect(selection.start, at(10));
-      expect(selection.item, spa);
+      expect(selection.refs, [spa]);
     });
 
     testWidgets('la persona ya tenía un turno activo (RF-14)', (tester) async {
@@ -350,10 +375,9 @@ void main() {
     );
 
     expect(find.byType(RecipientPicker), findsOneWidget);
-    expect(
-      appContainer(tester).read(bookingSelectionProvider).selection.item,
+    expect(appContainer(tester).read(bookingSelectionProvider).selection.refs, [
       spa,
-    );
+    ]);
     expect(_recipient(tester).recipient, isNull);
   });
 }

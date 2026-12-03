@@ -38,7 +38,7 @@ AppointmentModel appt({String status = 'waiting_confirmation'}) =>
       endTime: end,
       status: status,
       createdAt: DateTime.utc(2026, 11, 1),
-      booked: booked,
+      bookedItems: [booked],
     );
 
 void main() {
@@ -124,7 +124,7 @@ void main() {
         expected: (current) => current?.status == 'waiting_confirmation',
         start: newStart,
         end: newEnd,
-        booked: pedicure,
+        items: [pedicure],
       );
       await Future<void>.delayed(Duration.zero);
 
@@ -132,7 +132,7 @@ void main() {
       final saved = bookings.active.single;
       expect(saved.startTime, newStart);
       expect(saved.endTime, newEnd);
-      expect(saved.booked, pedicure);
+      expect(saved.bookedItems, [pedicure]);
       expect(saved.status, 'confirmed');
       expect(saved.clientId, 'ana');
       expect(saved.clientName, 'Ana');
@@ -153,7 +153,7 @@ void main() {
         expected: (_) => true,
         start: start,
         end: end,
-        booked: booked,
+        items: [booked],
         person: const (
           clientId: null,
           clientName: 'Rosa',
@@ -175,7 +175,7 @@ void main() {
         expected: (_) => false,
         start: newStart,
         end: newEnd,
-        booked: pedicure,
+        items: [pedicure],
       );
       expect(ok, isFalse);
       expect(bookings.adminEdits, isEmpty);
@@ -190,7 +190,7 @@ void main() {
         expected: (_) => true,
         start: newStart,
         end: newEnd,
-        booked: booked,
+        items: [booked],
       );
       expect(bookings.busy.single.id, 't1');
       expect(bookings.busy.single.start, newStart);
@@ -204,7 +204,7 @@ void main() {
           expected: (_) => true,
           start: start,
           end: end,
-          booked: booked,
+          items: [booked],
         ),
         throwsException,
       );
@@ -256,7 +256,7 @@ void main() {
         expect(saved.cancelledByClient, isTrue);
         expect(saved.startTime, start);
         expect(saved.endTime, end);
-        expect(saved.booked, booked);
+        expect(saved.bookedItems, [booked]);
         expect(saved.clientName, 'Ana');
         expect(saved.clientPhotoUrl, 'ana.png');
         expect(saved.createdAt, DateTime.utc(2026, 11, 1));

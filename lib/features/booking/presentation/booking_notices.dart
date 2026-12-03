@@ -73,7 +73,11 @@ String bookingNoticeMessage(AppLocalizations l10n, BookingNotice notice) {
     BookingNoticeKind.slotTooShortFor => l10n.bookingSlotTooShortFor(duration),
     BookingNoticeKind.slotGone => l10n.bookingSlotGone,
     BookingNoticeKind.slotNoLongerFits => l10n.bookingSlotNoLongerFits,
-    BookingNoticeKind.itemUnavailable => l10n.bookingItemUnavailable,
+    // Con su nombre, el que se quitó de varios (spec 014, RF-7).
+    BookingNoticeKind.itemUnavailable => switch (notice.name) {
+      final name? => l10n.bookingItemRemoved(name.of(l10n.localeName)),
+      null => l10n.bookingItemUnavailable,
+    },
     BookingNoticeKind.dateMoved => l10n.bookingDateMoved,
     BookingNoticeKind.editItemChanged => _itemChangedMessage(l10n, notice),
     BookingNoticeKind.editItemDoesNotFit => l10n.bookingEditItemDoesNotFit(

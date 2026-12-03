@@ -4,9 +4,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/models/appointment_model.dart';
+import '../../../data/models/booked_service_model.dart';
 import '../../../data/models/busy_slot_model.dart';
 import '../../../data/models/calendar_settings_model.dart';
 import '../../../data/models/closure_model.dart';
+import '../../../data/models/payment_settings_model.dart';
+import '../../../data/models/price_list_model.dart';
 import '../../../data/repositories/agenda_functions.dart';
 import '../../../data/repositories/booking_repository.dart';
 import '../../../data/repositories/config_repository.dart';
@@ -20,11 +23,12 @@ import '../logic/bookable_catalog.dart';
 import '../logic/booking_edit.dart';
 import '../logic/booking_rules.dart';
 import '../logic/booking_selection.dart'
-    hide selectDay, selectSlot, selectItem, toggleAddon, requestItem;
+    hide selectDay, selectSlot, toggleItem, toggleAddon, requestItem;
 import '../logic/booking_selection.dart'
     as pick
-    show selectDay, selectSlot, selectItem, toggleAddon, requestItem;
+    show selectDay, selectSlot, toggleItem, toggleAddon, requestItem;
 import '../logic/booking_window.dart';
+import '../logic/deposit.dart';
 import '../logic/free_slots.dart';
 import '../logic/salon_time.dart';
 import 'agenda_functions_provider.dart';
@@ -35,6 +39,12 @@ final configRepositoryProvider = Provider((ref) => ConfigRepository());
 final calendarSettingsProvider = StreamProvider<CalendarSettingsModel>((ref) {
   return ref.watch(configRepositoryProvider).getCalendarSettings();
 });
+
+/// La seña y los datos de Pix del salón, en vivo (spec 014, plan § 5.1).
+/// Sin documento, 30 % y sin Pix.
+final paymentSettingsProvider = StreamProvider<PaymentSettingsModel>(
+  (ref) => ref.watch(configRepositoryProvider).watchPaymentSettings(),
+);
 
 /// El reloj de la app; los tests lo sustituyen (spec 005, RNF-1).
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
@@ -248,6 +258,21 @@ class BookingSelectionController extends Notifier<BookingSelectionState> {
   /// decidir (spec 006, RF-27): se vuelve a intentar al llegar los datos.
   BookableRef? _pendingEditRequest;
 
+  /// Los nombres de lo que ha ofrecido la lista de precios, para decir cuál
+  /// se quitó cuando uno deja de estar disponible (spec 014, RF-7).
+  final _knownNames = <BookableRef, BilingualText>{};
+
+  void _rememberNames(BookableCatalog catalog) {
+    for (final entry in catalog.categories) {
+      for (final item in entry.services) {
+        _knownNames[BookableRef(BookedKind.service, item.id)] = item.name;
+      }
+    }
+    for (final combo in catalog.combos) {
+      _knownNames[BookableRef(BookedKind.combo, combo.id)] = combo.name;
+    }
+  }
+
   @override
   BookingSelectionState build() {
     void onChange(Object? _, Object? _) {
@@ -329,10 +354,13 @@ class BookingSelectionController extends Notifier<BookingSelectionState> {
     final busySlots = ref.read(busySlotsProvider);
     final slots = busySlots.hasError ? null : busySlots.value;
     final closures = ref.read(closureRangesProvider);
+    final ready = catalog is PriceViewReady<BookableCatalog>
+        ? catalog.value
+        : null;
+    if (ready != null) _rememberNames(ready);
     return BookingContext(
-      catalog: catalog is PriceViewReady<BookableCatalog>
-          ? catalog.value
-          : null,
+      catalog: ready,
+      knownNames: Map.of(_knownNames),
       settings: ref.read(calendarSettingsProvider).value,
       busy: slots == null ? null : _rangesOf(slots, original?.id),
       closures: closures.hasError ? null : closures.value,
@@ -361,16 +389,19 @@ class BookingSelectionController extends Notifier<BookingSelectionState> {
   void selectSlot(FreeSlot slot) =>
       _apply(pick.selectSlot(selection, _context(), slot));
 
-  void selectItem(BookableRef ref) =>
-      _apply(pick.selectItem(selection, _context(), ref));
+  /// Marca o desmarca el servicio o combo [ref] (spec 014, RF-1 a RF-3).
+  void toggleItem(BookableRef ref) =>
+      _apply(pick.toggleItem(selection, _context(), ref));
 
-  void toggleAddon(String id) =>
-      _set(pick.toggleAddon(selection, _context(), id));
+  /// Marca o desmarca el adicional [id] del servicio [ref] (spec 014, RF-2).
+  void toggleAddon(BookableRef ref, String id) =>
+      _set(pick.toggleAddon(selection, _context(), ref, id));
 
   /// El servicio pedido desde su detalle (RF-40 a RF-44). Con la lista ya
   /// cargada, un servicio que no existe se quita y se avisa enseguida.
   ///
-  /// Durante la edición, lo cambia solo si cabe (spec 006, RF-27 a RF-30).
+  /// Lo añade a lo elegido (spec 014, D-5). Durante la edición, solo si
+  /// cabe (spec 006, RF-27 a RF-30).
   /// Si aún no se puede decidir, lo intenta otra vez al llegar los datos.
   void requestItem(BookableRef ref) {
     if (this.ref.read(editTargetProvider) != null) {
@@ -397,13 +428,8 @@ class BookingSelectionController extends Notifier<BookingSelectionState> {
   }
 
   /// Quita la hora y conserva lo demás (RF-29, RF-30).
-  void dropSlot() => _set(
-    BookingSelection(
-      day: selection.day,
-      item: selection.item,
-      addonIds: selection.addonIds,
-    ),
-  );
+  void dropSlot() =>
+      _set(BookingSelection(day: selection.day, items: selection.items));
 
   /// Tras guardar: conserva solo el día.
   void clear() => _set(BookingSelection(day: selection.day));
@@ -500,6 +526,37 @@ BookingSubmitResult bookingResultOf(AgendaRejection? rejection) =>
       _ => BookingSubmitResult.failed,
     };
 
+/// La seña que se pediría con lo elegido, en céntimos (spec 014, RF-14,
+/// RF-15, RF-21): `null` para la admin, con la seña desactivada, con el
+/// porcentaje en 0, sin datos de Pix o sin nada elegido. Solo avisa: la
+/// seña la calcula el servidor al guardar (RF-18, D-4).
+final selectionDepositProvider = Provider<int?>((ref) {
+  final user = ref.watch(currentUserProvider).value;
+  final payment = ref.watch(paymentSettingsProvider).value;
+  if (user == null || payment == null) return null;
+  final refs = ref.watch(bookingSelectionProvider).selection.items;
+  final items = switch (ref.watch(bookableCatalogProvider)) {
+    PriceViewReady(:final value) => availableSnapshotsOf(value, refs),
+    _ => const <BookedServiceModel>[],
+  };
+  if (items.isEmpty) return null;
+  return newDeposit(
+    admin: user.role == 'admin',
+    clientRequired: user.depositRequired,
+    settings: payment,
+    totalCents: totalOfItems(items).cents,
+  )?.cents;
+});
+
+/// Cómo terminó "Agendar turno" y, si el servidor pide seña, los datos de
+/// pago que se abren después (spec 014, RF-16, D-4).
+class BookingSubmitOutcome {
+  const BookingSubmitOutcome(this.result, {this.payment});
+
+  final BookingSubmitResult result;
+  final DepositPaymentData? payment;
+}
+
 /// Guarda el turno elegido tras comprobarlo en el servidor (plan D-4): la
 /// app comprueba primero y, si está bien, lo guarda la función
 /// `bookAppointment` (spec 012).
@@ -508,20 +565,28 @@ class BookingSubmitter {
 
   final Ref _ref;
 
-  Future<BookingSubmitResult> confirm() async {
+  Future<BookingSubmitOutcome> confirm() async {
+    DepositPaymentData? payment;
+    final result = await _save((value) => payment = value);
+    return BookingSubmitOutcome(result, payment: payment);
+  }
+
+  /// Guarda y, con seña que pagar, la pasa a [onPayment].
+  Future<BookingSubmitResult> _save(
+    void Function(DepositPaymentData payment) onPayment,
+  ) async {
     final selection = _ref.read(bookingSelectionProvider).selection;
     final start = selection.start;
-    final item = selection.item;
     final settings = _ref.read(calendarSettingsProvider).value;
-    final catalog = _ref.read(bookableCatalogProvider);
-    final bookable = start == null || item == null
+    // La copia de cada servicio elegido, en su orden (spec 014, RF-12).
+    final items = start == null || selection.items.isEmpty
         ? null
-        : switch (catalog) {
-            PriceViewReady(:final value) => findBookable(value, item),
+        : switch (_ref.read(bookableCatalogProvider)) {
+            PriceViewReady(:final value) => snapshotsOf(value, selection.items),
             _ => null,
           };
     final user = _ref.read(currentUserProvider).value;
-    if (start == null || bookable == null || user == null || settings == null) {
+    if (start == null || items == null || user == null || settings == null) {
       return BookingSubmitResult.failed;
     }
 
@@ -537,7 +602,7 @@ class BookingSubmitter {
       final closures = await fetchClosureRanges(_ref, day);
       final check = checkBeforeSave(
         start: start,
-        durationMinutes: bookable.durationMinutes,
+        durationMinutes: durationOfItems(items),
         settings: settings,
         busy: [
           for (final slot in data.busy)
@@ -561,21 +626,11 @@ class BookingSubmitter {
           break;
       }
 
-      final addons = [
-        for (final addon in availableAddons(
-          (catalog as PriceViewReady<BookableCatalog>).value,
-          item!,
-        ))
-          if (selection.addonIds.contains(addon.id)) addon,
-      ];
       // Guarda el servidor, que vuelve a comprobarlo todo (spec 012, D-1).
       final agenda = _ref.read(agendaFunctionsProvider);
+      final id = const Uuid().v4();
       final saved = await agenda
-          .book(
-            id: const Uuid().v4(),
-            start: fromSalon(start),
-            booked: snapshotOf(bookable, addons),
-          )
+          .book(id: id, start: fromSalon(start), items: items)
           .timeout(agenda.timeout);
       final result = bookingResultOf(saved.rejection);
       if (result == BookingSubmitResult.slotTaken ||
@@ -583,6 +638,16 @@ class BookingSubmitter {
         selector.dropSlot();
       }
       if (result != BookingSubmitResult.ok) return result;
+      // La seña que guardó el servidor, no la que calculó la app (RF-18).
+      final payment = paymentAfterSave(
+        deposit: saved.deposit,
+        settings: _ref.read(paymentSettingsProvider).value,
+        appointmentId: id,
+        start: fromSalon(start),
+        end: fromSalon(start).add(Duration(minutes: durationOfItems(items))),
+        items: items,
+      );
+      if (payment != null) onPayment(payment);
     } catch (error) {
       debugPrint('No se pudo agendar el turno: $error');
       return BookingSubmitResult.failed;

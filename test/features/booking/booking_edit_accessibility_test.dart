@@ -30,20 +30,22 @@ AppointmentModel active() => AppointmentModel(
   endTime: fromSalon(at(20, 11)),
   status: 'confirmed',
   createdAt: bookingTestNow,
-  booked: const BookedServiceModel(
-    kind: BookedKind.service,
-    id: 'gel-short',
-    name: BilingualText(es: 'Corto', pt: 'Curto'),
-    priceCents: 15000,
-    durationMinutes: 120,
-    addons: [
-      BookedAddonModel(
-        id: 'chrome',
-        name: BilingualText(es: 'Cromado', pt: 'Cromado'),
-        priceCents: 1500,
-      ),
-    ],
-  ),
+  bookedItems: [
+    const BookedServiceModel(
+      kind: BookedKind.service,
+      id: 'gel-short',
+      name: BilingualText(es: 'Corto', pt: 'Curto'),
+      priceCents: 15000,
+      durationMinutes: 120,
+      addons: [
+        BookedAddonModel(
+          id: 'chrome',
+          name: BilingualText(es: 'Cromado', pt: 'Cromado'),
+          priceCents: 1500,
+        ),
+      ],
+    ),
+  ],
 );
 
 Future<void> settle(WidgetTester tester) async {
@@ -212,7 +214,10 @@ void main() {
         find.bySemanticsLabel('Inicio, cambia. Antes: 9:00. Después: 14:00.'),
         findsOneWidget,
       );
-      expect(find.bySemanticsLabel('Servicio: Corto'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Servicios: Corto + Cromado'),
+        findsOneWidget,
+      );
       semantics.dispose();
     });
 

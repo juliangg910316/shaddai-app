@@ -57,13 +57,15 @@ AppointmentModel anaAppointment() => AppointmentModel(
   endTime: fromSalon(at(20, 10, 45)),
   status: 'confirmed',
   createdAt: DateTime.utc(2026, 11, 1),
-  booked: const BookedServiceModel(
-    kind: BookedKind.service,
-    id: 'spa',
-    name: BilingualText(es: 'Spa de manos', pt: 'Spa das mãos'),
-    priceCents: 5500,
-    durationMinutes: 45,
-  ),
+  bookedItems: [
+    const BookedServiceModel(
+      kind: BookedKind.service,
+      id: 'spa',
+      name: BilingualText(es: 'Spa de manos', pt: 'Spa das mãos'),
+      priceCents: 5500,
+      durationMinutes: 45,
+    ),
+  ],
 );
 
 Future<void> settle(WidgetTester tester) => settleWeb(tester);
@@ -273,6 +275,22 @@ void main() {
       if (web) expect(webLocation(tester).path, '/admin');
     });
 
+    testWidgets('añade un segundo servicio y lo guarda con la duración total '
+        '($platform, spec 014, RF-12)', (tester) async {
+      await open(tester, web: web);
+      await tap(tester, find.text('Mantenimiento'));
+      await saveChanges(tester);
+      await tap(tester, inDialog(find.text('CONFIRMAR')));
+
+      final saved = bookings.adminEdits.single;
+      expect(
+        [for (final item in saved.items) item.id],
+        ['spa', 'gel-maintenance'],
+      );
+      // 45 + 90 minutos desde las 10:00.
+      expect(saved.end, fromSalon(at(20, 12, 15)));
+    });
+
     testWidgets('"Cancelar" sale sin cambiar nada ($platform, RF-35)', (
       tester,
     ) async {
@@ -336,8 +354,7 @@ void main() {
           BookingSelection(
             day: DateTime.utc(2027, 5, 28),
             start: DateTime.utc(2027, 5, 28, 11),
-            item: selection.item,
-            addonIds: selection.addonIds,
+            items: selection.items,
           ),
         );
     await settle(tester);
@@ -411,7 +428,7 @@ void main() {
         status: 'confirmed',
         createdAt: DateTime.utc(2026, 11, 1),
         createdByAdmin: true,
-        booked: anaAppointment().booked,
+        bookedItems: anaAppointment().bookedItems,
       );
       bookings
         ..active = [guest]

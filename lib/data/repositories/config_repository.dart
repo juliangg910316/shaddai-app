@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../firestore_dates.dart';
 import '../models/calendar_settings_model.dart';
 import '../models/closure_model.dart';
+import '../models/payment_settings_model.dart';
 import '../../core/update/update_logic.dart';
 
 /// El calendario del salón (`settings/calendar`) y sus cierres (`closures`,
@@ -24,6 +25,10 @@ class ConfigRepository {
   /// Datos de la app publicada: la versión mínima (spec 013, plan § 5).
   DocumentReference<Map<String, dynamic>> get _app =>
       _firestore.collection('settings').doc('app');
+
+  /// La seña y los datos de Pix (spec 014, plan § 2.3).
+  DocumentReference<Map<String, dynamic>> get _payment =>
+      _firestore.collection('settings').doc('payment');
 
   CollectionReference<Map<String, dynamic>> get _closures =>
       _firestore.collection('closures');
@@ -67,6 +72,17 @@ class ConfigRepository {
       .update({
         'blockedDates': FieldValue.arrayRemove([key]),
       })
+      .timeout(saveTimeout);
+
+  /// La seña y los datos de Pix en vivo (spec 014, RF-14, RF-26 a RF-28).
+  /// Sin documento, los valores por defecto (30 %, sin Pix).
+  Stream<PaymentSettingsModel> watchPaymentSettings() => _payment
+      .snapshots()
+      .map((doc) => PaymentSettingsModel.fromMap(doc.data() ?? const {}));
+
+  /// Guarda la seña y los datos de Pix de la admin (spec 014, RF-26, RF-27).
+  Future<void> updatePaymentSettings(PaymentSettingsModel settings) => _payment
+      .set(settings.toMap(), SetOptions(merge: true))
       .timeout(saveTimeout);
 
   Query<Map<String, dynamic>> _endingFrom(DateTime from) =>

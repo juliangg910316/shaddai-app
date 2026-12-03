@@ -23,6 +23,7 @@ import '../../helpers/fake_agenda.dart';
 import '../../helpers/fake_booking.dart';
 import '../../helpers/fake_config.dart';
 import '../../helpers/fake_session.dart';
+import '../../helpers/selection_refs.dart';
 
 // Horas de pared del salón. "Ahora" es el martes 10/11/2026 a las 7:00
 // (bookingTestNow); el calendario por defecto abre de 9:00 a 18:00.
@@ -149,27 +150,28 @@ void main() {
 
     test('elige día, hora, servicio y adicionales', () {
       controller().selectSlot(slot(at(10, 9)));
-      controller().selectItem(s1);
-      controller().toggleAddon('a1');
+      controller().toggleItem(s1);
+      controller().toggleAddon(s1, 'a1');
       expect(
         selection(),
         BookingSelection(
           day: dayOf(10),
           start: at(10, 9),
-          item: s1,
-          addonIds: const {'a1'},
+          items: [
+            SelectedItem(s1, const {'a1'}),
+          ],
         ),
       );
 
       controller().selectDay(dayOf(11));
       expect(selection().start, isNull);
-      expect(selection().item, s1);
+      expect(selection().refs, [s1]);
     });
 
     test('guarda los avisos de una acción rechazada (RF-13)', () {
       controller().selectSlot(slot(at(10, 17, 30))); // 30 min hasta el cierre
-      controller().selectItem(c1);
-      expect(selection().item, isNull);
+      controller().toggleItem(c1);
+      expect(selection().refs, isEmpty);
       expect(notices(), [
         const BookingNotice(BookingNoticeKind.needsLongerSlot, minutes: 90),
       ]);
@@ -177,7 +179,7 @@ void main() {
 
     test('consumeNotices los vacía', () {
       controller().selectSlot(slot(at(10, 17, 30)));
-      controller().selectItem(c1);
+      controller().toggleItem(c1);
       controller().consumeNotices();
       expect(notices(), isEmpty);
     });
@@ -201,22 +203,22 @@ void main() {
       expect(notices(), [const BookingNotice(BookingNoticeKind.slotGone)]);
     });
 
-    test(
-      'al ocultarse el servicio elegido, lo quita y avisa (RF-17)',
-      () async {
-        controller().selectItem(s1);
-        controller().toggleAddon('a1');
-        c.read(_priceState.notifier).state = PriceListReady(
-          priceList(s1Visible: false),
-        );
-        await settle();
-        expect(selection().item, isNull);
-        expect(selection().addonIds, isEmpty);
-        expect(notices(), [
-          const BookingNotice(BookingNoticeKind.itemUnavailable),
-        ]);
-      },
-    );
+    test('al ocultarse el servicio elegido, lo quita y avisa con el nombre que '
+        'tenía en la lista (RF-17; spec 014, RF-7)', () async {
+      controller().toggleItem(s1);
+      controller().toggleAddon(s1, 'a1');
+      c.read(_priceState.notifier).state = PriceListReady(
+        priceList(s1Visible: false),
+      );
+      await settle();
+      expect(selection().items, isEmpty);
+      expect(notices(), [
+        BookingNotice(
+          BookingNoticeKind.itemUnavailable,
+          name: text('Manicura'),
+        ),
+      ]);
+    });
 
     test('al bloquearse la fecha elegida, pasa a otra y avisa', () async {
       controller().selectDay(dayOf(12));
@@ -237,11 +239,11 @@ void main() {
       c.read(_priceState.notifier).state = const PriceListLoading();
       await settle();
       controller().requestItem(s1);
-      expect(selection().item, s1);
+      expect(selection().refs, [s1]);
 
       c.read(_priceState.notifier).state = PriceListReady(priceList());
       await settle();
-      expect(selection().item, s1);
+      expect(selection().refs, [s1]);
       expect(notices(), isEmpty);
     });
 
@@ -252,7 +254,7 @@ void main() {
 
       c.read(_priceState.notifier).state = PriceListReady(priceList());
       await settle();
-      expect(selection().item, isNull);
+      expect(selection().refs, isEmpty);
       expect(notices(), [
         const BookingNotice(BookingNoticeKind.itemUnavailable),
       ]);
@@ -261,11 +263,11 @@ void main() {
     test(
       'lo elegido se conserva al volver a leer el provider (RF-45)',
       () async {
-        controller().selectItem(s1);
+        controller().toggleItem(s1);
         final sub = c.listen(bookingSelectionProvider, (_, _) {});
         sub.close();
         await settle();
-        expect(selection().item, s1);
+        expect(selection().refs, [s1]);
       },
     );
   });
@@ -273,15 +275,57 @@ void main() {
   group('bookingSubmitProvider', () {
     void choose() {
       controller().selectSlot(slot(at(10, 9)));
-      controller().selectItem(s1);
-      controller().toggleAddon('a1');
+      controller().toggleItem(s1);
+      controller().toggleAddon(s1, 'a1');
     }
+
+    group('con dos servicios (spec 014, RF-12)', () {
+      void chooseTwo() => controller().restore(
+        BookingSelection(
+          day: dayOf(10),
+          start: at(10, 9),
+          items: const [
+            SelectedItem(s1, {'a1'}),
+            SelectedItem(c1),
+          ],
+        ),
+      );
+
+      test('guarda los dos en su orden con la duración total', () async {
+        chooseTwo();
+        expect(selection().items, hasLength(2));
+        final result = (await c.read(bookingSubmitProvider).confirm()).result;
+
+        expect(result, BookingSubmitResult.ok);
+        final saved = bookings.created.single;
+        expect([for (final item in saved.bookedItems) item.id], ['s1', 'c1']);
+        expect(saved.bookedItems.first.addons.single.id, 'a1');
+        // 45 + 90 min desde las 9:00.
+        expect(
+          saved.endTime.isAtSameMomentAs(fromSalon(at(10, 11, 15))),
+          isTrue,
+        );
+        expect(agenda().books.single.items, saved.bookedItems);
+      });
+
+      test('la comprobación previa usa la duración total', () async {
+        chooseTwo();
+        // A las 10:30 hay otro turno: s1 solo cabría; los dos, no.
+        bookings.checkData = (
+          busy: [busy('x', at(10, 10, 30), at(10, 11))],
+          mine: const <AppointmentModel>[],
+        );
+        final result = (await c.read(bookingSubmitProvider).confirm()).result;
+        expect(result, BookingSubmitResult.doesNotFit);
+        expect(agenda().books, isEmpty);
+      });
+    });
 
     test(
       'con ok, guarda el turno con la copia de lo reservado (RF-27)',
       () async {
         choose();
-        final result = await c.read(bookingSubmitProvider).confirm();
+        final result = (await c.read(bookingSubmitProvider).confirm()).result;
 
         expect(result, BookingSubmitResult.ok);
         final saved = bookings.created.single;
@@ -295,7 +339,7 @@ void main() {
           isTrue,
         );
         expect(saved.createdAt.isAtSameMomentAs(bookingTestNow), isTrue);
-        expect(saved.booked!.toMap(), {
+        expect(saved.bookedItems.single.toMap(), {
           'kind': 'service',
           'id': 's1',
           'name': {'es': 'Manicura', 'pt': 'Manicura (pt)'},
@@ -318,7 +362,7 @@ void main() {
       'comprueba en el servidor el día de la hora elegida (RF-26)',
       () async {
         choose();
-        await c.read(bookingSubmitProvider).confirm();
+        (await c.read(bookingSubmitProvider).confirm()).result;
         expect(bookings.checkRequests.single.clientId, testClient.uid);
         expect(
           bookings.checkRequests.single.from.isAtSameMomentAs(
@@ -337,9 +381,9 @@ void main() {
 
     test('tras guardar, vacía la hora y lo reservado', () async {
       choose();
-      await c.read(bookingSubmitProvider).confirm();
+      (await c.read(bookingSubmitProvider).confirm()).result;
       expect(selection().start, isNull);
-      expect(selection().item, isNull);
+      expect(selection().refs, isEmpty);
       expect(selection().day, dayOf(10));
     });
 
@@ -350,12 +394,12 @@ void main() {
         busy: [busy('x', at(10, 9), at(10, 10))],
         mine: const <AppointmentModel>[],
       );
-      final result = await c.read(bookingSubmitProvider).confirm();
+      final result = (await c.read(bookingSubmitProvider).confirm()).result;
       expect(result, BookingSubmitResult.slotTaken);
       expect(bookings.created, isEmpty);
       expect(selection().start, isNull);
-      expect(selection().item, s1);
-      expect(selection().addonIds, {'a1'});
+      expect(selection().refs, [s1]);
+      expect(selection().allAddonIds, {'a1'});
       expect(selection().day, dayOf(10));
     });
 
@@ -365,11 +409,11 @@ void main() {
         busy: [busy('x', at(10, 9, 30), at(10, 10))],
         mine: const <AppointmentModel>[],
       );
-      final result = await c.read(bookingSubmitProvider).confirm();
+      final result = (await c.read(bookingSubmitProvider).confirm()).result;
       expect(result, BookingSubmitResult.doesNotFit);
       expect(bookings.created, isEmpty);
       expect(selection().start, isNull);
-      expect(selection().item, s1);
+      expect(selection().refs, [s1]);
     });
 
     test(
@@ -391,7 +435,7 @@ void main() {
             ),
           ],
         );
-        final result = await c.read(bookingSubmitProvider).confirm();
+        final result = (await c.read(bookingSubmitProvider).confirm()).result;
         expect(result, BookingSubmitResult.alreadyActive);
         expect(bookings.created, isEmpty);
       },
@@ -409,7 +453,7 @@ void main() {
         choose();
         fail(bookings);
         final before = selection();
-        final result = await c.read(bookingSubmitProvider).confirm();
+        final result = (await c.read(bookingSubmitProvider).confirm()).result;
         expect(result, BookingSubmitResult.failed);
         expect(bookings.created, isEmpty);
         expect(selection(), before);
@@ -420,11 +464,11 @@ void main() {
       'tras la comprobación, guarda llamando a la función (spec 012)',
       () async {
         choose();
-        await c.read(bookingSubmitProvider).confirm();
+        (await c.read(bookingSubmitProvider).confirm()).result;
         final call = agenda().books.single;
         expect(call.id, bookings.created.single.id);
         expect(call.start.isAtSameMomentAs(fromSalon(at(10, 9))), isTrue);
-        expect(call.booked, bookings.created.single.booked);
+        expect(call.items, bookings.created.single.bookedItems);
         expect(call.recipient, isNull);
       },
     );
@@ -435,7 +479,7 @@ void main() {
         busy: [busy('x', at(10, 9), at(10, 10))],
         mine: const <AppointmentModel>[],
       );
-      await c.read(bookingSubmitProvider).confirm();
+      (await c.read(bookingSubmitProvider).confirm()).result;
       expect(agenda().books, isEmpty);
     });
 
@@ -465,13 +509,13 @@ void main() {
         choose();
         agenda().rejection = rejection;
         final before = selection();
-        final result = await c.read(bookingSubmitProvider).confirm();
+        final result = (await c.read(bookingSubmitProvider).confirm()).result;
         expect(result, outcome);
         expect(bookings.created, isEmpty);
         if (dropsSlot) {
           expect(selection().start, isNull);
-          expect(selection().item, s1);
-          expect(selection().addonIds, {'a1'});
+          expect(selection().refs, [s1]);
+          expect(selection().allAddonIds, {'a1'});
         } else {
           expect(selection(), before);
         }
@@ -485,7 +529,7 @@ void main() {
         agenda().error = TimeoutException('15 s');
         final before = selection();
         expect(
-          await c.read(bookingSubmitProvider).confirm(),
+          (await c.read(bookingSubmitProvider).confirm()).result,
           BookingSubmitResult.failed,
         );
         expect(selection(), before);
@@ -493,8 +537,8 @@ void main() {
     );
 
     test('sin hora o sin servicio no guarda: failed (RF-24)', () async {
-      controller().selectItem(s1);
-      final result = await c.read(bookingSubmitProvider).confirm();
+      controller().toggleItem(s1);
+      final result = (await c.read(bookingSubmitProvider).confirm()).result;
       expect(result, BookingSubmitResult.failed);
       expect(bookings.checkRequests, isEmpty);
     });

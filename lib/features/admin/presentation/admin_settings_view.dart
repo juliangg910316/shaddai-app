@@ -10,6 +10,7 @@ import '../../booking/logic/edit_margin.dart';
 import '../../booking/presentation/booking_notices.dart';
 import '../../booking/providers/booking_provider.dart';
 import '../providers/admin_provider.dart';
+import 'admin_deposit_section.dart';
 
 class AdminSettingsView extends ConsumerStatefulWidget {
   const AdminSettingsView({super.key});
@@ -162,8 +163,8 @@ class _AdminSettingsViewState extends ConsumerState<AdminSettingsView> {
       ),
       body: ListView.separated(
         padding: const EdgeInsets.all(20),
-        itemCount: _daysOrder.length + 1,
-        separatorBuilder: (_, index) => SizedBox(height: index == 0 ? 24 : 12),
+        itemCount: _daysOrder.length + 2,
+        separatorBuilder: (_, index) => SizedBox(height: index < 2 ? 24 : 12),
         itemBuilder: (context, index) {
           if (index == 0) {
             return _MarginSection(
@@ -173,7 +174,9 @@ class _AdminSettingsViewState extends ConsumerState<AdminSettingsView> {
               onChanged: _savingMargin == null ? _saveMargin : null,
             );
           }
-          final dayKey = _daysOrder[index - 1];
+          // La seña y los datos de Pix (spec 014, RF-26 a RF-28).
+          if (index == 1) return const AdminDepositSection();
+          final dayKey = _daysOrder[index - 2];
           final schedule = _tempHours[dayKey] ?? _closedDay;
 
           return FlatCard(

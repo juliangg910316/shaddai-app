@@ -21,6 +21,7 @@ import '../../helpers/fake_booking.dart';
 import '../../helpers/fake_price_list.dart';
 import '../../helpers/fake_session.dart';
 import '../../helpers/pump_app.dart';
+import '../../helpers/selection_refs.dart';
 
 // Horas de pared del salón. "Ahora" es el martes 10/11/2026 a las 7:00; el
 // calendario por defecto abre de 9:00 a 18:00 y cierra los domingos. La
@@ -67,16 +68,18 @@ AppointmentModel appointmentAt(DateTime start) => AppointmentModel(
   endTime: fromSalon(start).add(const Duration(minutes: 45)),
   status: 'waiting_confirmation',
   createdAt: bookingTestNow,
-  booked: BookedServiceModel(
-    kind: BookedKind.service,
-    id: 's1',
-    name: text('Manicura'),
-    priceCents: 3000,
-    durationMinutes: 45,
-    addons: [
-      BookedAddonModel(id: 'a1', name: text('Decoración'), priceCents: 1000),
-    ],
-  ),
+  bookedItems: [
+    BookedServiceModel(
+      kind: BookedKind.service,
+      id: 's1',
+      name: text('Manicura'),
+      priceCents: 3000,
+      durationMinutes: 45,
+      addons: [
+        BookedAddonModel(id: 'a1', name: text('Decoración'), priceCents: 1000),
+      ],
+    ),
+  ],
 );
 
 BusySlot busy(String id, DateTime start, DateTime end) =>
@@ -270,9 +273,9 @@ void main() {
       await openEdit(tester, start: at(10, 10));
       appContainer(tester)
           .read(bookingSelectionProvider.notifier)
-          .selectItem(s1);
+          .toggleItem(s1);
       await settle(tester);
-      expect(selection(tester).item, isNull);
+      expect(selection(tester).refs, isEmpty);
 
       await tap(tester, find.text('GUARDAR CAMBIOS'));
 
@@ -286,7 +289,7 @@ void main() {
       await tap(tester, find.text('10:00'));
       appContainer(tester)
           .read(bookingSelectionProvider.notifier)
-          .selectItem(s1);
+          .toggleItem(s1);
       await settle(tester);
 
       await tap(tester, find.text('GUARDAR CAMBIOS'));
@@ -336,12 +339,14 @@ void main() {
         findsOneWidget,
       );
       // Sin cambios: un solo valor y sin "cambia".
-      expect(inDialog(find.text('Manicura')), findsOneWidget);
-      expect(inDialog(find.text('Decoración')), findsOneWidget);
+      expect(inDialog(find.text('Manicura + Decoración')), findsOneWidget);
       expect(inDialog(find.text('45 min')), findsOneWidget);
       expect(inDialog(find.text('R\$ 40')), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp(r'^Fecha, cambia')), findsNothing);
-      expect(find.bySemanticsLabel(RegExp(r'^Servicio, cambia')), findsNothing);
+      expect(
+        find.bySemanticsLabel(RegExp(r'^Servicios, cambia')),
+        findsNothing,
+      );
       expect(
         inDialog(
           find.text('El turno volverá a esperar la confirmación de Beidis.'),
@@ -356,7 +361,7 @@ void main() {
       await tap(tester, find.text('10:00'));
       appContainer(tester)
           .read(bookingSelectionProvider.notifier)
-          .toggleAddon('a1');
+          .toggleAddon(s1, 'a1');
       await settle(tester);
       await save(tester);
 
@@ -369,7 +374,8 @@ void main() {
       );
       expect(
         find.bySemanticsLabel(
-          'Adicionales, cambia. Antes: Decoración. Después: Ninguno.',
+          'Servicios, cambia. Antes: Manicura + Decoración. '
+          'Después: Manicura.',
         ),
         findsOneWidget,
       );
@@ -420,7 +426,10 @@ void main() {
         find.bySemanticsLabel('Início, muda. Antes: 10:00. Depois: 11:00.'),
         findsOneWidget,
       );
-      expect(inDialog(find.text('Manicura (pt)')), findsOneWidget);
+      expect(
+        inDialog(find.text('Manicura (pt) + Decoración (pt)')),
+        findsOneWidget,
+      );
       expect(
         inDialog(
           find.text('O horário voltará a aguardar a confirmação de Beidis.'),
@@ -447,7 +456,10 @@ void main() {
         find.bySemanticsLabel('Fim, muda. Antes: 10:45. Depois: 11:45.'),
         findsOneWidget,
       );
-      expect(inDialog(find.text('Manicura (pt)')), findsOneWidget);
+      expect(
+        inDialog(find.text('Manicura (pt) + Decoración (pt)')),
+        findsOneWidget,
+      );
     });
   });
 

@@ -6,6 +6,7 @@
 library;
 
 import '../../../data/models/appointment_model.dart';
+import '../../../data/models/booked_service_model.dart';
 import '../../booking/logic/booking_edit.dart';
 import '../../booking/logic/booking_rules.dart';
 import '../../booking/logic/salon_time.dart';
@@ -125,7 +126,7 @@ AdminCancelCheck checkAdminCancelBeforeSave({
   final now = EditOriginal.of(current);
   if (now.start != shown.start ||
       now.end != shown.end ||
-      now.booked != shown.booked) {
+      !sameBookedItems(now.bookedItems, shown.bookedItems)) {
     return AdminCancelCheck.changed;
   }
   return AdminCancelCheck.ok;
@@ -141,3 +142,15 @@ bool checkAdminConfirmBeforeSave({
     current != null &&
     current.status == 'waiting_confirmation' &&
     toSalon(current.endTime).isAfter(nowSalon);
+
+/// La marca de la seña en la tarjeta de un turno (spec 014, RF-34 a RF-36):
+/// su importe y si está pendiente, que es mientras espera confirmación; sin
+/// estados nuevos (D-10). `null` si el turno no tiene seña.
+({int cents, bool pending})? agendaDepositMark(AppointmentModel appointment) {
+  final deposit = appointment.deposit;
+  if (deposit == null) return null;
+  return (
+    cents: deposit.cents,
+    pending: appointment.status == 'waiting_confirmation',
+  );
+}

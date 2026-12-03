@@ -6,6 +6,7 @@
 library;
 
 import '../../../data/models/appointment_model.dart';
+import '../../../data/models/booked_service_model.dart';
 import 'booking_edit.dart';
 import 'booking_rules.dart';
 import 'salon_time.dart';
@@ -82,7 +83,7 @@ CancelCheck checkCancelBeforeSave({
   final now = EditOriginal.of(current);
   if (now.start != shown.start ||
       now.end != shown.end ||
-      now.booked != shown.booked) {
+      !sameBookedItems(now.bookedItems, shown.bookedItems)) {
     return CancelCheck.changed;
   }
   if (!isEditable(

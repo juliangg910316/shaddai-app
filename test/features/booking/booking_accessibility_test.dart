@@ -7,6 +7,7 @@ import 'package:shaddai/data/models/busy_slot_model.dart';
 import 'package:shaddai/data/models/price_list_model.dart';
 import 'package:shaddai/features/booking/logic/salon_time.dart';
 import 'package:shaddai/features/booking/presentation/booking_view.dart';
+import 'package:shaddai/features/booking/providers/booking_provider.dart';
 import 'package:shaddai/features/navigation/providers/tab_scroll_provider.dart';
 
 import '../../helpers/fake_booking.dart';
@@ -31,20 +32,22 @@ AppointmentModel active() => AppointmentModel(
   endTime: fromSalon(at(20, 11)),
   status: 'waiting_confirmation',
   createdAt: bookingTestNow,
-  booked: const BookedServiceModel(
-    kind: BookedKind.service,
-    id: 'gel-short',
-    name: BilingualText(es: 'Corto', pt: 'Curto'),
-    priceCents: 15000,
-    durationMinutes: 120,
-    addons: [
-      BookedAddonModel(
-        id: 'chrome',
-        name: BilingualText(es: 'Cromado', pt: 'Cromado'),
-        priceCents: 2000,
-      ),
-    ],
-  ),
+  bookedItems: [
+    const BookedServiceModel(
+      kind: BookedKind.service,
+      id: 'gel-short',
+      name: BilingualText(es: 'Corto', pt: 'Curto'),
+      priceCents: 15000,
+      durationMinutes: 120,
+      addons: [
+        BookedAddonModel(
+          id: 'chrome',
+          name: BilingualText(es: 'Cromado', pt: 'Cromado'),
+          priceCents: 2000,
+        ),
+      ],
+    ),
+  ],
 );
 
 Future<void> settle(WidgetTester tester) async {
@@ -89,8 +92,10 @@ void main() {
     await settle(tester);
   }
 
-  /// Hora, servicio y adicional elegidos: así se ven todas las partes del
-  /// formulario, también el resumen y las horas desactivadas.
+  /// Hora, un servicio con su adicional y un combo elegidos: así se ven
+  /// todas las partes del formulario, también las casillas marcadas, los
+  /// adicionales debajo del servicio, el resumen con dos elementos y las
+  /// horas desactivadas (spec 014, RF-1, RF-2, RF-9).
   Future<void> chooseAll(
     WidgetTester tester, {
     String time = '10:00',
@@ -99,6 +104,11 @@ void main() {
     await tap(tester, find.text(time));
     await tap(tester, find.text(service).first);
     await tap(tester, find.text('Cromado').first);
+    await tap(tester, find.text('Gel Completo').first);
+    expect(
+      appContainer(tester).read(bookingSelectionProvider).selection.items,
+      hasLength(2),
+    );
   }
 
   /// Mide con la lista arriba del todo: `ensureVisible` deja lo tocado
@@ -155,9 +165,8 @@ void main() {
   }
 
   group('semántica (RNF-2)', () {
-    testWidgets('la hora y el servicio elegidos se anuncian como elegidos', (
-      tester,
-    ) async {
+    testWidgets('la hora elegida se anuncia como elegida y el servicio, como '
+        'casilla marcada (spec 014, RF-1)', (tester) async {
       final semantics = tester.ensureSemantics();
       await pump(tester);
       await tap(tester, find.text('10:00'));
@@ -174,7 +183,13 @@ void main() {
       );
       expect(
         tester.getSemantics(find.text('Spa de manos').first),
-        isSemantics(isButton: true, isSelected: true, isEnabled: true),
+        isSemantics(
+          hasCheckedState: true,
+          isChecked: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          hasTapAction: true,
+        ),
       );
       semantics.dispose();
     });
@@ -190,9 +205,11 @@ void main() {
         tester.getSemantics(find.text('Corto').first),
         isSemantics(
           label: 'Corto, R\$ 150 · 2 h, no disponible',
-          isButton: true,
-          isSelected: false,
+          hasCheckedState: true,
+          isChecked: false,
+          hasEnabledState: true,
           isEnabled: false,
+          hasTapAction: true,
         ),
       );
       semantics.dispose();

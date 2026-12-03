@@ -10,11 +10,13 @@ import '../../../l10n/app_localizations.dart';
 import '../../preferences/providers/preferences_provider.dart';
 import '../legal_content.dart';
 import '../logic/legal_links.dart';
+import 'cancellation_policy_text.dart';
 
 /// Título de [page].
 String legalPageTitle(AppLocalizations l10n, LegalPage page) => switch (page) {
   LegalPage.privacy => l10n.legalPrivacyTitle,
   LegalPage.deleteAccount => l10n.legalDeleteTitle,
+  LegalPage.cancellationPolicy => l10n.policyTitle,
 };
 
 /// Las secciones de [page], cada una con su encabezado y su texto, con los
@@ -53,12 +55,16 @@ List<(String, String)> legalSections(AppLocalizations l10n, LegalPage page) {
       ),
       (l10n.legalDeleteDeadlineTitle, l10n.legalDeleteDeadlineBody),
     ],
+    // Su texto es [CancellationPolicyText], con el margen (spec 014).
+    LegalPage.cancellationPolicy => const [],
   };
 }
 
 /// Una página legal en la web, sin sesión (spec 013, RF-13 a RF-15; plan
 /// D-4): título, fecha, «Ler em português» / «Leer en español», sus
-/// secciones, el enlace a la otra página y el responsable con su CNPJ.
+/// secciones, los enlaces a las otras páginas y el responsable con su CNPJ.
+/// La política de cancelación muestra su texto con el margen de edición
+/// vigente (spec 014, RF-39), y la privacidad la enlaza.
 ///
 /// Con `?lang=es|pt` ([languageQuery]) se abre en ese idioma y lo guarda,
 /// como el selector de la barra (D-5).
@@ -101,9 +107,10 @@ class _LegalPageViewState extends ConsumerState<LegalPageView> {
     final l10n = AppLocalizations.of(context)!;
     final brand = context.brand;
     final page = widget.page;
-    final other = page == LegalPage.privacy
-        ? LegalPage.deleteAccount
-        : LegalPage.privacy;
+    final others = [
+      for (final other in LegalPage.values)
+        if (other != page) other,
+    ];
     final otherLanguage = l10n.localeName.startsWith('pt')
         ? AppLanguage.es
         : AppLanguage.pt;
@@ -152,12 +159,17 @@ class _LegalPageViewState extends ConsumerState<LegalPageView> {
               ),
             ),
             const SizedBox(height: 16),
-            Text(
-              page == LegalPage.privacy
-                  ? l10n.legalPrivacyIntro
-                  : l10n.legalDeleteIntro,
-              style: AppText.sans(size: 16, color: brand.ink, height: 1.7),
-            ),
+            switch (page) {
+              LegalPage.privacy || LegalPage.deleteAccount => Text(
+                page == LegalPage.privacy
+                    ? l10n.legalPrivacyIntro
+                    : l10n.legalDeleteIntro,
+                style: AppText.sans(size: 16, color: brand.ink, height: 1.7),
+              ),
+              LegalPage.cancellationPolicy => const CancellationPolicyText(
+                size: 16,
+              ),
+            },
             for (final (title, body) in legalSections(l10n, page)) ...[
               const SizedBox(height: 32),
               Semantics(
@@ -176,18 +188,19 @@ class _LegalPageViewState extends ConsumerState<LegalPageView> {
             const SizedBox(height: 40),
             Divider(color: brand.hairline, height: 1),
             const SizedBox(height: 16),
-            TextButton(
-              onPressed: () => context.go(other.route),
-              style: linkStyle,
-              child: Text(
-                legalPageTitle(l10n, other),
-                style: AppText.sans(
-                  size: 14,
-                  weight: FontWeight.w600,
-                  color: brand.accentText,
+            for (final other in others)
+              TextButton(
+                onPressed: () => context.go(other.route),
+                style: linkStyle,
+                child: Text(
+                  legalPageTitle(l10n, other),
+                  style: AppText.sans(
+                    size: 14,
+                    weight: FontWeight.w600,
+                    color: brand.accentText,
+                  ),
                 ),
               ),
-            ),
             const SizedBox(height: 16),
             Text(
               l10n.legalControllerLine(

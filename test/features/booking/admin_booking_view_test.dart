@@ -63,20 +63,22 @@ AppointmentModel anaActive() => AppointmentModel(
   endTime: fromSalon(DateTime.utc(2026, 11, 20, 10, 30)),
   status: 'confirmed',
   createdAt: DateTime.utc(2026, 11, 1),
-  booked: const BookedServiceModel(
-    kind: BookedKind.service,
-    id: 's1',
-    name: BilingualText(es: 'Manicura rusa', pt: 'Manicure russa'),
-    priceCents: 7000,
-    durationMinutes: 90,
-    addons: [
-      BookedAddonModel(
-        id: 'a1',
-        name: BilingualText(es: 'Decoración', pt: 'Decoração'),
-        priceCents: 1000,
-      ),
-    ],
-  ),
+  bookedItems: [
+    const BookedServiceModel(
+      kind: BookedKind.service,
+      id: 's1',
+      name: BilingualText(es: 'Manicura rusa', pt: 'Manicure russa'),
+      priceCents: 7000,
+      durationMinutes: 90,
+      addons: [
+        BookedAddonModel(
+          id: 'a1',
+          name: BilingualText(es: 'Decoración', pt: 'Decoração'),
+          priceCents: 1000,
+        ),
+      ],
+    ),
+  ],
 );
 
 /// Deja llegar los streams: sesión, turnos, fichas y "ahora".
@@ -326,7 +328,7 @@ void main() {
       expect(
         find.text(
           'Ya tiene un turno el viernes, 20 de noviembre de 2026 a las 9:00: '
-          'Manicura rusa, Decoración. No se le puede agendar otro.',
+          'Manicura rusa · Decoración. No se le puede agendar otro.',
         ),
         findsOneWidget,
       );
@@ -645,7 +647,7 @@ void main() {
         expect(find.text('Confirmar turno'), findsNothing);
         const message =
             'Ya tiene un turno el viernes, 20 de noviembre de 2026 a las 9:00: '
-            'Manicura rusa, Decoración. No se le puede agendar otro.';
+            'Manicura rusa · Decoración. No se le puede agendar otro.';
         expect(
           find.descendant(
             of: find.byType(SnackBar),

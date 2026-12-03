@@ -13,17 +13,27 @@ import type {
 } from '../src/agenda_write.ts';
 import type { Range } from '../src/agenda_rules.ts';
 import { sameWhatsApp } from '../src/agenda_rules.ts';
+import { readBookedItems } from '../src/booked_catalog.ts';
+import { readDeposit } from '../src/deposit.ts';
 
-/** Lo que hay guardado de un turno: lo escrito, con su id. */
-export type MemoryAppointment = Omit<AppointmentWrite, 'booked'> & {
+/**
+ * Lo que hay guardado de un turno: lo escrito, con su id. Un turno antiguo
+ * tiene `booked` en lugar de `bookedItems` (spec 014).
+ */
+export type MemoryAppointment = Omit<AppointmentWrite, 'bookedItems' | 'deposit'> & {
   id: string;
-  booked: unknown;
+  bookedItems?: unknown;
+  booked?: unknown;
+  /** La seña guardada, tal cual (spec 014): puede ser ilegible. */
+  deposit?: unknown;
 };
 
 export class MemoryAgendaStore implements AgendaStore {
   users = new Map<string, UserProfile>();
   calendar: Record<string, unknown> | null = null;
   priceList: unknown = null;
+  /** `settings/payment` (spec 014), o `null` si no existe. */
+  payment: unknown = null;
   appointments = new Map<string, MemoryAppointment>();
   busySlots = new Map<string, Range>();
   closures: Range[] = [];
@@ -88,6 +98,11 @@ class MemoryTransaction implements AgendaTransaction {
     return this.store.priceList;
   }
 
+  async payment() {
+    await this.tick();
+    return this.store.payment;
+  }
+
   async appointmentsEndingFrom(now: Date): Promise<StoredAppointment[]> {
     await this.tick();
     return [...this.store.appointments.values()]
@@ -110,7 +125,9 @@ class MemoryTransaction implements AgendaTransaction {
   async appointment(id: string): Promise<AppointmentRecord | null> {
     await this.tick();
     const found = this.store.appointments.get(id);
-    return found === undefined ? null : { ...found };
+    if (found === undefined) return null;
+    const { booked: _, createdAt: __, ...rest } = found;
+    return { ...rest, bookedItems: readBookedItems(found), deposit: readDeposit(found.deposit) };
   }
 
   async appointmentExists(id: string) {
@@ -128,7 +145,9 @@ class MemoryTransaction implements AgendaTransaction {
   updateAppointment(id: string, fields: AppointmentUpdate) {
     this.writes.push(() => {
       const current = this.store.appointments.get(id)!;
-      const updated = { ...current, ...fields };
+      const updated: MemoryAppointment = { ...current, ...fields };
+      // Como el almacén de Firestore: con lo reservado nuevo, sin booked.
+      if (fields.bookedItems !== undefined) delete updated.booked;
       this.store.appointments.set(id, updated);
       this.store.busySlots.set(id, { start: updated.startTime, end: updated.endTime });
     });

@@ -17,6 +17,7 @@ import 'package:shaddai/features/services/providers/price_list_provider.dart';
 
 import '../../helpers/fake_booking.dart';
 import '../../helpers/fake_session.dart';
+import '../../helpers/selection_refs.dart';
 
 // Horas de pared del salón del martes 10/11/2026. "Ahora" por defecto es
 // bookingTestNow (7:00 del salón).
@@ -66,7 +67,7 @@ AppointmentModel appointment({
     endTime: from.add(const Duration(hours: 1)),
     status: status,
     createdAt: bookingTestNow,
-    booked: booked,
+    bookedItems: [booked],
   );
 }
 
@@ -250,7 +251,7 @@ void main() {
         notices.where((n) => n.kind == BookingNoticeKind.editNotActive),
         isEmpty,
       );
-      expect(c.read(bookingSelectionProvider).selection.item, isNull);
+      expect(c.read(bookingSelectionProvider).selection.refs, isEmpty);
     });
 
     test(

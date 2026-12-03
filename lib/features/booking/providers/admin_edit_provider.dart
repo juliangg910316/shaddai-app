@@ -90,10 +90,11 @@ class AdminEditController extends Notifier<String?> {
       PriceViewReady(:final value) => value,
       _ => null,
     };
-    final bookable = catalog == null
+    // La copia de cada servicio elegido, en su orden (spec 014, RF-12).
+    final items = catalog == null
         ? null
-        : findBookable(catalog, selection.item!);
-    if (settings == null || bookable == null) return _failed;
+        : snapshotsOf(catalog, selection.items);
+    if (settings == null || items == null) return _failed;
     final person = recipient!;
     if (adminEditChanges(original, person, selection, catalog!).isEmpty) {
       return const AdminEditResult(AdminEditOutcome.noChanges);
@@ -127,7 +128,7 @@ class AdminEditController extends Notifier<String?> {
         recipientUser: recipientUser,
         users: ref.read(adminUsersProvider).value ?? const [],
         start: start,
-        durationMinutes: bookable.durationMinutes,
+        durationMinutes: durationOfItems(items),
         settings: settings,
         // Su propio turno ocupado no cuenta (RF-21).
         busy: [
@@ -164,10 +165,6 @@ class AdminEditController extends Notifier<String?> {
           break;
       }
 
-      final addons = [
-        for (final addon in availableAddons(catalog, selection.item!))
-          if (selection.addonIds.contains(addon.id)) addon,
-      ];
       saving.set(true);
       // Guarda el servidor, con lo que tenía el turno al comprobarlo, que es
       // lo que se abrió (spec 012, D-1). La persona solo se escribe si
@@ -177,7 +174,7 @@ class AdminEditController extends Notifier<String?> {
           .edit(
             id: original.id,
             start: fromSalon(start),
-            booked: snapshotOf(bookable, addons),
+            items: items,
             expected: data.appointment!,
             recipient: agendaRecipientOf(person),
           )

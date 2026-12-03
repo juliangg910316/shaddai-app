@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../logic/booked_label.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/theme/brand_colors.dart';
 import '../../../core/utils/capitalize.dart';
@@ -11,6 +12,7 @@ import '../../../l10n/app_localizations.dart';
 import '../logic/cancel_appointment.dart';
 import '../logic/salon_time.dart';
 import '../providers/booking_cancel_provider.dart';
+import '../../legal/presentation/cancellation_policy_text.dart';
 import 'booking_notices.dart';
 
 /// "Cancelar turno" del turno activo [appointment] (spec 009, RF-8): solo
@@ -83,7 +85,12 @@ class _CancelAppointmentDialogState
     final start = toSalon(widget.appointment.startTime);
     final end = toSalon(widget.appointment.endTime);
     final hm = DateFormat.Hm(locale);
-    final service = widget.appointment.booked?.name.of(locale);
+    // Todos los servicios, sin adicionales (spec 014, RF-11).
+    final service = bookedItemsLabel(
+      widget.appointment.bookedItems,
+      locale,
+      addons: false,
+    );
     final body = AppText.sans(size: 15, color: brand.ink, height: 1.5);
 
     return PopScope(
@@ -104,11 +111,16 @@ class _CancelAppointmentDialogState
                 l10n.bookingTimeRange(hm.format(start), hm.format(end)),
                 style: body,
               ),
-              if (service != null && service.isNotEmpty)
+              if (service.isNotEmpty)
                 Text(
                   service,
                   style: AppText.serif(size: 18, color: brand.inkStrong),
                 ),
+              // Con seña, la política de cancelación (spec 014, RF-37).
+              if (widget.appointment.deposit != null) ...[
+                Divider(height: 32, color: brand.hairline),
+                const CancellationPolicyText(),
+              ],
               if (_busy) ...[
                 const SizedBox(height: 16),
                 const Center(child: CircularProgressIndicator(strokeWidth: 2)),

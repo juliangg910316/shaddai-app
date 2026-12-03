@@ -16,6 +16,7 @@ import '../../helpers/fake_agenda.dart';
 import '../../helpers/fake_booking.dart';
 import '../../helpers/fake_session.dart';
 import '../../helpers/pump_app.dart';
+import '../../helpers/selection_refs.dart';
 
 // "Ahora" es el martes 10/11/2026 a las 7:00. La reserva elige las 10:00 y
 // el primer servicio de la lista de los tests, de 1 h.
@@ -121,7 +122,7 @@ void main() {
 
     expect(bookings.created, isEmpty);
     expect(selection(tester).start, isNull);
-    expect(selection(tester).item, isNotNull);
+    expect(selection(tester).refs, isNotEmpty);
     expect(selection(tester).day, DateTime.utc(2026, 11, 10));
     expect(
       find.text('Esa hora acaba de ocuparse. Elige otra.'),
@@ -141,7 +142,7 @@ void main() {
 
     expect(bookings.created, isEmpty);
     expect(selection(tester).start, isNull);
-    expect(selection(tester).item, isNotNull);
+    expect(selection(tester).refs, isNotEmpty);
     expect(
       find.text(
         'La hora elegida ya no tiene tiempo suficiente para el servicio. '
@@ -245,7 +246,7 @@ void main() {
 
     expect(bookings.created, isEmpty);
     expect(selection(tester).start, isNull);
-    expect(selection(tester).item, isNotNull);
+    expect(selection(tester).refs, isNotEmpty);
     expect(
       find.text('Esa hora acaba de ocuparse. Elige otra.'),
       findsOneWidget,

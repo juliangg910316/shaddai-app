@@ -23,6 +23,28 @@ class BookableRef {
   String toString() => 'BookableRef(${kind.name}, $id)';
 }
 
+/// Un servicio o combo elegido, con sus adicionales marcados (spec 014,
+/// RF-1, RF-2).
+class SelectedItem {
+  const SelectedItem(this.ref, [this.addonIds = const {}]);
+
+  final BookableRef ref;
+  final Set<String> addonIds;
+
+  @override
+  bool operator ==(Object other) =>
+      other is SelectedItem &&
+      other.ref == ref &&
+      other.addonIds.length == addonIds.length &&
+      other.addonIds.containsAll(addonIds);
+
+  @override
+  int get hashCode => Object.hash(ref, Object.hashAllUnordered(addonIds));
+
+  @override
+  String toString() => 'SelectedItem($ref, $addonIds)';
+}
+
 /// Una categoría tal como se ofrece en la reserva: sus servicios y sus
 /// adicionales visibles, en orden.
 class BookableCategory {
@@ -178,3 +200,49 @@ BookedServiceModel snapshotOf(Bookable bookable, List<PriceItemModel> addons) =>
           ),
       ],
     );
+
+/// La copia de cada elemento de [items], en el orden elegido, con sus
+/// adicionales en el orden del catálogo (spec 014, RF-10). `null` si un
+/// servicio, un combo o un adicional ya no se puede reservar (RF-7).
+List<BookedServiceModel>? snapshotsOf(
+  BookableCatalog catalog,
+  List<SelectedItem> items,
+) {
+  final snapshots = <BookedServiceModel>[];
+  for (final item in items) {
+    final bookable = findBookable(catalog, item.ref);
+    if (bookable == null) return null;
+    final available = availableAddons(catalog, item.ref);
+    final known = {for (final addon in available) addon.id};
+    if (!known.containsAll(item.addonIds)) return null;
+    snapshots.add(
+      snapshotOf(bookable, [
+        for (final addon in available)
+          if (item.addonIds.contains(addon.id)) addon,
+      ]),
+    );
+  }
+  return snapshots;
+}
+
+/// La copia de cada elemento de [items] que sigue disponible, en orden; los
+/// que no, se saltan. Es lo que se pinta mientras la selección se reconcilia
+/// (spec 014, RF-9).
+List<BookedServiceModel> availableSnapshotsOf(
+  BookableCatalog catalog,
+  List<SelectedItem> items,
+) => [
+  for (final item in items) ...?snapshotsOf(catalog, [item]),
+];
+
+/// El precio de todo [items], en céntimos, y si es "desde": lo es si algún
+/// elemento lo es (spec 014, RF-4, RF-9).
+({int cents, bool from}) totalOfItems(List<BookedServiceModel> items) => (
+  cents: items.fold(0, (total, item) => total + item.totalCents),
+  from: items.any((item) => item.priceFrom),
+);
+
+/// La duración de todo [items]: servicios y combos; los adicionales cuentan
+/// 0 minutos (spec 014, RF-4, plan D-6).
+int durationOfItems(List<BookedServiceModel> items) =>
+    items.fold(0, (total, item) => total + item.durationMinutes);

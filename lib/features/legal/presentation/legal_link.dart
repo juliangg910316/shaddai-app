@@ -28,6 +28,7 @@ class LegalLink extends ConsumerWidget {
     final label = switch (page) {
       LegalPage.privacy => l10n.privacyPolicyLink,
       LegalPage.deleteAccount => l10n.legalDeleteTitle,
+      LegalPage.cancellationPolicy => l10n.policyTitle,
     };
 
     void open() {

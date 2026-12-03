@@ -47,13 +47,15 @@ AppointmentModel appointment({
     endTime: start.add(const Duration(minutes: 45)),
     status: status,
     createdAt: start,
-    booked: const BookedServiceModel(
-      kind: BookedKind.service,
-      id: 's1',
-      name: BilingualText(es: 'Manicura', pt: 'Manicure'),
-      priceCents: 3000,
-      durationMinutes: 45,
-    ),
+    bookedItems: [
+      const BookedServiceModel(
+        kind: BookedKind.service,
+        id: 's1',
+        name: BilingualText(es: 'Manicura', pt: 'Manicure'),
+        priceCents: 3000,
+        durationMinutes: 45,
+      ),
+    ],
   );
 }
 
@@ -108,10 +110,7 @@ void main() {
     await settle(tester);
   }
 
-  Finder switchOf(String uid) => find.descendant(
-    of: find.byKey(ValueKey('client-$uid')),
-    matching: find.byType(Switch),
-  );
+  Finder switchOf(String uid) => find.byKey(ValueKey('block-$uid'));
   bool switchValue(WidgetTester tester, String uid) =>
       tester.widget<Switch>(switchOf(uid)).value;
 
@@ -154,6 +153,37 @@ void main() {
       );
       expect(inDialog(find.text('10:00 – 10:45')), findsOneWidget);
       expect(inDialog(find.text('Manicura')), findsOneWidget);
+    });
+
+    testWidgets('con dos servicios, los nombra a los dos (spec 014, RF-11)', (
+      tester,
+    ) async {
+      final one = appointment();
+      bookings.active = [
+        AppointmentModel(
+          id: one.id,
+          clientId: one.clientId,
+          clientName: one.clientName,
+          clientPhone: one.clientPhone,
+          startTime: one.startTime,
+          endTime: one.endTime,
+          status: one.status,
+          createdAt: one.createdAt,
+          bookedItems: [
+            ...one.bookedItems,
+            const BookedServiceModel(
+              kind: BookedKind.service,
+              id: 'p1',
+              name: BilingualText(es: 'Pedicura', pt: 'Pedicure'),
+              priceCents: 4000,
+              durationMinutes: 60,
+            ),
+          ],
+        ),
+      ];
+      await pump(tester);
+      await openFor(tester, 'ana');
+      expect(inDialog(find.text('Manicura + Pedicura')), findsOneWidget);
     });
 
     testWidgets('un turno de una persona sin cuenta con su WhatsApp no es '

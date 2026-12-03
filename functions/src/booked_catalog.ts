@@ -284,3 +284,67 @@ export function bookedKey(value: unknown): string {
   }
   return JSON.stringify(value ?? null);
 }
+
+// Varios servicios (spec 014, RF-10, RF-13) --------------------------------
+
+/** Un elemento pedido: el servicio o combo y sus adicionales. */
+export interface ItemRequest {
+  ref: BookableRef;
+  addonIds: string[];
+}
+
+export type BookedItemsCheck =
+  | { ok: true; booked: Booked[] }
+  | { ok: false; reason: 'invalid' | 'item_unavailable' | 'item_changed' };
+
+/**
+ * Lo reservado de un turno, como `readBookedItems` de la app: la lista
+ * `bookedItems` (sin las copias que no se pueden leer) o, en un turno
+ * antiguo, su único `booked` como lista de uno. Sin nada, vacía.
+ */
+export function readBookedItems(data: unknown): Booked[] {
+  const d = isRecord(data) ? data : {};
+  if (Array.isArray(d.bookedItems)) {
+    return d.bookedItems.map(readBooked).filter((b): b is Booked => b !== null);
+  }
+  const one = readBooked(d.booked);
+  return one === null ? [] : [one];
+}
+
+/**
+ * Cada elemento de [items] contra la lista vigente con [checkBooked], y la
+ * copia de cada uno que mostraba la app ([sent], en el mismo orden). Sin
+ * elementos o con uno repetido, `invalid`; con más o menos copias que
+ * elementos, `item_changed`. Si todo coincide, las copias de la lista en el
+ * orden elegido.
+ */
+export function checkBookedItems(
+  list: PriceList,
+  items: ItemRequest[],
+  sent: unknown[],
+): BookedItemsCheck {
+  const refs = new Set(items.map((item) => `${item.ref.kind}/${item.ref.id}`));
+  if (items.length === 0 || refs.size !== items.length) {
+    return { ok: false, reason: 'invalid' };
+  }
+  const booked: Booked[] = [];
+  for (const [index, item] of items.entries()) {
+    const checked = checkBooked(list, item.ref, item.addonIds, sent[index]);
+    if (!checked.ok) return checked;
+    booked.push(checked.booked);
+  }
+  if (sent.length !== items.length) return { ok: false, reason: 'item_changed' };
+  return { ok: true, booked };
+}
+
+/** La duración de [items]: los adicionales cuentan 0 minutos (spec 014, D-6). */
+export const durationOfBooked = (items: Booked[]): number =>
+  items.reduce((total, item) => total + item.durationMinutes, 0);
+
+/** El precio de [items] con sus adicionales, en céntimos (spec 014, RF-4). */
+export const totalOfBooked = (items: Booked[]): number =>
+  items.reduce(
+    (total, item) =>
+      total + item.addons.reduce((sum, addon) => sum + addon.priceCents, item.priceCents),
+    0,
+  );

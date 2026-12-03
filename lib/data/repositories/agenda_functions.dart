@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../models/appointment_model.dart';
 import '../models/booked_service_model.dart';
+import '../models/deposit_model.dart';
 
 /// Por qué el servidor no escribió en la agenda (spec 012, plan § 6). La
 /// app traduce cada motivo al aviso que ya da su propia comprobación.
@@ -89,14 +90,15 @@ const _reasons = {
 
 /// Lo que respondió una función de la agenda.
 class AgendaWriteResult {
-  const AgendaWriteResult.ok(String this.id)
+  const AgendaWriteResult.ok(String this.id, {this.deposit})
     : rejection = null,
       conflictIds = const [];
 
   const AgendaWriteResult.rejected(
     AgendaRejection this.rejection, {
     this.conflictIds = const [],
-  }) : id = null;
+  }) : id = null,
+       deposit = null;
 
   /// El id del turno o del cierre guardado.
   final String? id;
@@ -106,6 +108,11 @@ class AgendaWriteResult {
 
   /// Con [AgendaRejection.conflicts], los turnos que pisa el cierre.
   final List<String> conflictIds;
+
+  /// La seña que pide este guardado (spec 014, D-4, D-8): `dueCents` es la
+  /// seña entera al reservar y la diferencia, o 0, al editar. `null` si el
+  /// turno no tiene seña, si escribe la admin o si el servidor es antiguo.
+  final DepositModel? deposit;
 
   bool get isOk => rejection == null;
 }
@@ -156,27 +163,35 @@ class AgendaFunctions {
 
   static String _instant(DateTime time) => time.toUtc().toIso8601String();
 
-  /// Lo elegido: el servicio y los adicionales salen de la copia [booked].
+  /// Lo elegido (spec 014): cada servicio o combo con sus adicionales, que
+  /// salen de su copia, y la copia de cada uno, en el orden de [items].
   static Map<String, Object?> _selection(
     String id,
     DateTime start,
-    BookedServiceModel booked,
+    List<BookedServiceModel> items,
   ) => {
     'id': id,
     'start': _instant(start),
-    'item': {'kind': booked.kind.name, 'id': booked.id},
-    'addonIds': [for (final addon in booked.addons) addon.id],
-    'booked': booked.toMap(),
+    'items': [
+      for (final booked in items)
+        {
+          'kind': booked.kind.name,
+          'id': booked.id,
+          'addonIds': [for (final addon in booked.addons) addon.id],
+        },
+    ],
+    'booked': [for (final booked in items) booked.toMap()],
   };
 
-  /// Reserva el turno [id] (spec 005; la admin, con [recipient], spec 007).
+  /// Reserva el turno [id] con [items] (spec 005 y 014; la admin, con
+  /// [recipient], spec 007).
   Future<AgendaWriteResult> book({
     required String id,
     required DateTime start,
-    required BookedServiceModel booked,
+    required List<BookedServiceModel> items,
     AgendaRecipient? recipient,
   }) => _call('bookAppointment', {
-    ..._selection(id, start, booked),
+    ..._selection(id, start, items),
     'recipient': ?recipient?.toMap(),
   });
 
@@ -185,16 +200,18 @@ class AgendaFunctions {
   Future<AgendaWriteResult> edit({
     required String id,
     required DateTime start,
-    required BookedServiceModel booked,
+    required List<BookedServiceModel> items,
     required AppointmentModel expected,
     AgendaRecipient? recipient,
   }) => _call('editAppointment', {
-    ..._selection(id, start, booked),
+    ..._selection(id, start, items),
     'expected': {
       'startTime': _instant(expected.startTime),
       'endTime': _instant(expected.endTime),
       'status': expected.status,
-      'booked': expected.booked?.toMap(),
+      'bookedItems': [
+        for (final booked in expected.bookedItems) booked.toMap(),
+      ],
       'clientId': expected.clientId,
       'clientName': expected.clientName,
       'clientPhone': expected.clientPhone,
@@ -223,7 +240,12 @@ class AgendaFunctions {
           .timeout(timeout);
       final response = result.data;
       final id = response is Map ? response['id'] : null;
-      return AgendaWriteResult.ok(id is String ? id : '');
+      return AgendaWriteResult.ok(
+        id is String ? id : '',
+        deposit: response is Map
+            ? DepositModel.fromMap(response['deposit'])
+            : null,
+      );
     } on TimeoutException {
       rethrow;
     } on FirebaseFunctionsException catch (error) {

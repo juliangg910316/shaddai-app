@@ -19,6 +19,7 @@ import '../../helpers/fake_price_list.dart';
 import '../../helpers/fake_session.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/pump_web_app.dart';
+import '../../helpers/selection_refs.dart';
 
 // "Ahora" es el martes 10/11/2026 a las 7:00 en Curitiba. En la lista de los
 // tests, "Spa de manos" (spa) dura 45 min y "Corto" (gel-short), 2 h.
@@ -83,8 +84,8 @@ void main() {
       await _tap(tester, _reserve);
 
       expect(webLocation(tester).toString(), '/booking?service=spa');
-      expect(_selection(tester).item, spa);
-      expect(_selection(tester).addonIds, isEmpty);
+      expect(_selection(tester).refs, [spa]);
+      expect(_selection(tester).allAddonIds, isEmpty);
     });
 
     testWidgets('conserva la fecha y la hora si el servicio cabe', (
@@ -96,7 +97,7 @@ void main() {
 
       expect(_selection(tester).day, DateTime.utc(2026, 11, 11));
       expect(_selection(tester).start, at(11, 10));
-      expect(_selection(tester).item, spa);
+      expect(_selection(tester).refs, [spa]);
     });
 
     testWidgets('si no cabe, quita la hora, conserva la fecha y avisa', (
@@ -106,7 +107,7 @@ void main() {
       _chooseSlot(tester, 17);
       await _tap(tester, _reserve);
 
-      expect(_selection(tester).item, short);
+      expect(_selection(tester).refs, [short]);
       expect(_selection(tester).start, isNull);
       expect(_selection(tester).day, DateTime.utc(2026, 11, 11));
       expect(
@@ -133,7 +134,7 @@ void main() {
       await settleWeb(tester);
 
       expect(webLocation(tester).toString(), '/booking?service=spa');
-      expect(_selection(tester).item, spa);
+      expect(_selection(tester).refs, [spa]);
     });
 
     testWidgets('la dirección abre directamente la reserva con el servicio, '
@@ -144,11 +145,11 @@ void main() {
       );
       await web(tester, location: '/booking?service=spa');
       expect(webLocation(tester).toString(), '/booking?service=spa');
-      expect(_selection(tester).item, spa);
+      expect(_selection(tester).refs, [spa]);
 
       prices.change(testPriceList());
       await settleWeb(tester);
-      expect(_selection(tester).item, spa);
+      expect(_selection(tester).refs, [spa]);
       expect(
         find.text('El servicio elegido ya no está disponible.'),
         findsNothing,
@@ -160,7 +161,7 @@ void main() {
     ) async {
       await web(tester, location: '/booking?service=no-existe');
 
-      expect(_selection(tester).item, isNull);
+      expect(_selection(tester).refs, isEmpty);
       expect(
         find.text('El servicio elegido ya no está disponible.'),
         findsOneWidget,
@@ -169,10 +170,9 @@ void main() {
 
     testWidgets('un combo, por su dirección', (tester) async {
       await web(tester, location: '/booking?combo=full-gel');
-      expect(
-        _selection(tester).item,
+      expect(_selection(tester).refs, [
         const BookableRef(BookedKind.combo, 'full-gel'),
-      );
+      ]);
     });
 
     testWidgets('los otros "Reservar" conservan lo elegido (RF-45)', (
@@ -190,7 +190,7 @@ void main() {
       );
       await settleWeb(tester);
       expect(webLocation(tester).toString(), '/booking');
-      expect(_selection(tester).item, spa);
+      expect(_selection(tester).refs, [spa]);
     });
 
     testWidgets('con un turno activo, se ve el turno (RF-46)', (tester) async {
@@ -229,7 +229,7 @@ void main() {
 
       expect(webLocation(tester).toString(), '/booking?service=spa');
       expect(find.byType(BookingSignInPrompt), findsOneWidget);
-      expect(_selection(tester).item, spa);
+      expect(_selection(tester).refs, [spa]);
 
       session.signIn(testClientWithoutPhone);
       await settleWeb(tester);
@@ -240,7 +240,7 @@ void main() {
       await settleWeb(tester);
 
       expect(webLocation(tester).toString(), '/booking?service=spa');
-      expect(_selection(tester).item, spa);
+      expect(_selection(tester).refs, [spa]);
       expect(
         appContainer(tester).read(bookableCatalogProvider),
         isA<PriceViewReady<BookableCatalog>>(),

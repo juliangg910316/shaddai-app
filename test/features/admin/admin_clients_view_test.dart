@@ -16,6 +16,7 @@ UserModel user(
   String? phone = '+55 41 99999-0000',
   String role = 'cliente',
   bool blocked = false,
+  bool depositRequired = true,
 }) => UserModel(
   uid: uid,
   email: '$uid@example.com',
@@ -23,6 +24,7 @@ UserModel user(
   phoneNumber: phone,
   role: role,
   isBlocked: blocked,
+  depositRequired: depositRequired,
 );
 
 void main() {
@@ -35,7 +37,7 @@ void main() {
         user('admin', 'Beidis', role: 'admin'),
         user('c', 'Carla', phone: '+55 41 98888-1111'),
         user('a', 'Álvarez', blocked: true),
-        user('b', 'ana', phone: null),
+        user('b', 'ana', phone: null, depositRequired: false),
       ],
     );
     links = RecordingLinkLauncher();
@@ -160,7 +162,7 @@ void main() {
       final semantics = tester.ensureSemantics();
       await pump(tester);
       expect(
-        tester.getSemantics(inRow('a', find.byType(Switch))),
+        tester.getSemantics(find.byKey(const ValueKey('block-a'))),
         isSemantics(
           label: 'Bloquear a Álvarez',
           hasToggledState: true,
@@ -174,15 +176,80 @@ void main() {
 
     testWidgets('al tocarlo no cambia: abre el diálogo', (tester) async {
       await pump(tester);
-      await tester.tap(inRow('c', find.byType(Switch)));
+      await tester.tap(find.byKey(const ValueKey('block-c')));
       await settle(tester);
       expect(find.byType(AlertDialog), findsOneWidget);
       expect(
-        tester.widget<Switch>(inRow('c', find.byType(Switch))).value,
+        tester.widget<Switch>(find.byKey(const ValueKey('block-c'))).value,
         isFalse,
       );
       expect(users.blocks, isEmpty);
       expect(users.unblocks, isEmpty);
+    });
+  });
+
+  group('la seña al reservar (spec 014, RF-30 a RF-32)', () {
+    Finder deposit(String uid) => find.byKey(ValueKey('deposit-$uid'));
+    bool depositValue(WidgetTester tester, String uid) =>
+        tester.widget<Switch>(deposit(uid)).value;
+
+    testWidgets('cada clienta tiene su interruptor; sin marca, activado '
+        '(RF-30, RF-31)', (tester) async {
+      await pump(tester);
+      expect(inRow('c', find.text('Seña al reservar')), findsOneWidget);
+      expect(depositValue(tester, 'c'), isTrue);
+      expect(depositValue(tester, 'a'), isTrue);
+      expect(depositValue(tester, 'b'), isFalse);
+      expect(deposit('admin'), findsNothing);
+    });
+
+    testWidgets('tiene nombre y anuncia su estado (RNF-2)', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pump(tester);
+      expect(
+        tester.getSemantics(deposit('b')),
+        isSemantics(
+          label: 'Seña al reservar de ana',
+          hasToggledState: true,
+          isToggled: false,
+          isEnabled: true,
+          hasEnabledState: true,
+        ),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('al tocarlo guarda al instante, sin diálogo, y se pinta '
+        'desde la ficha en vivo (RF-31, RF-32)', (tester) async {
+      await pump(tester);
+      await tester.tap(deposit('c'));
+      await settle(tester);
+
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(users.depositChanges, [(uid: 'c', required: false)]);
+      expect(depositValue(tester, 'c'), isFalse);
+
+      await tester.tap(deposit('c'));
+      await settle(tester);
+      expect(users.depositChanges.last, (uid: 'c', required: true));
+      expect(depositValue(tester, 'c'), isTrue);
+    });
+
+    testWidgets('si no se puede guardar, lo dice y no cambia', (tester) async {
+      users.depositError = Exception('sin red');
+      await pump(tester);
+      await tester.tap(deposit('c'));
+      await settle(tester);
+      expect(
+        find.text('No se pudo cambiar la seña de Carla. Inténtalo de nuevo.'),
+        findsOneWidget,
+      );
+      expect(depositValue(tester, 'c'), isTrue);
+    });
+
+    testWidgets('en portugués', (tester) async {
+      await pump(tester, language: 'pt');
+      expect(inRow('c', find.text('Sinal ao agendar')), findsOneWidget);
     });
   });
 

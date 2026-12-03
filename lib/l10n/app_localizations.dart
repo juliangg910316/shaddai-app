@@ -1850,11 +1850,11 @@ abstract class AppLocalizations {
   /// **'Hora'**
   String get bookingStepTime;
 
-  /// Título del paso del servicio o combo (RF-10)
+  /// Título de la lista de servicios y combos, que se marcan varios (spec 014, RF-1)
   ///
   /// In es, this message translates to:
-  /// **'Servicio'**
-  String get bookingStepService;
+  /// **'Servicios'**
+  String get bookingServicesTitle;
 
   /// Título del paso de los adicionales (RF-18)
   ///
@@ -1889,13 +1889,13 @@ abstract class AppLocalizations {
   /// Se tocó un servicio que no cabe en la hora elegida (RF-13)
   ///
   /// In es, this message translates to:
-  /// **'Este servicio dura {duration}: elige una hora con más tiempo libre.'**
+  /// **'Con este servicio el turno dura {duration}: elige una hora con más tiempo libre.'**
   String bookingServiceNeedsLongerSlot(String duration);
 
   /// Se tocó una hora en la que no cabe el servicio elegido (RF-15)
   ///
   /// In es, this message translates to:
-  /// **'No hay tiempo suficiente a esta hora para un servicio de {duration}.'**
+  /// **'No hay tiempo suficiente a esta hora para un turno de {duration}.'**
   String bookingSlotTooShortFor(String duration);
 
   /// La hora elegida dejó de ser libre (RF-9)
@@ -1915,6 +1915,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'El servicio elegido ya no está disponible.'**
   String get bookingItemUnavailable;
+
+  /// Un servicio o combo elegido dejó de ofrecerse y se quitó; los demás se conservan (spec 014, RF-7)
+  ///
+  /// In es, this message translates to:
+  /// **'Se quitó {name}: ya no está disponible.'**
+  String bookingItemRemoved(String name);
 
   /// Al guardar, el servidor encontró el servicio cambiado en la lista de precios (spec 012, RF-12, RF-16)
   ///
@@ -2018,6 +2024,12 @@ abstract class AppLocalizations {
   /// **'Duración'**
   String get bookingDuration;
 
+  /// Etiqueta de la suma de las duraciones en el resumen (spec 014, RF-9)
+  ///
+  /// In es, this message translates to:
+  /// **'Duración total'**
+  String get bookingTotalDuration;
+
   /// Etiqueta del precio total en el resumen (RF-22)
   ///
   /// In es, this message translates to:
@@ -2030,16 +2042,16 @@ abstract class AppLocalizations {
   /// **'{start} – {end}'**
   String bookingTimeRange(String start, String end);
 
-  /// Encabezado del aviso al cambiar el servicio de la edición desde su detalle (spec 006, RF-28)
+  /// Encabezado del aviso al añadir un servicio a la edición desde su detalle (spec 006, RF-28; spec 014, D-5)
   ///
   /// In es, this message translates to:
-  /// **'Cambiaste el servicio:'**
+  /// **'Añadiste un servicio:'**
   String get bookingEditItemChanged;
 
   /// El servicio pedido desde el detalle no cabe en la hora de la edición (spec 006, RF-29)
   ///
   /// In es, this message translates to:
-  /// **'{service} dura {duration} y a esa hora solo hay {free} libres. Elige otra hora u otro servicio.'**
+  /// **'Con {service} el turno dura {duration} y a esa hora solo hay {free} libres. Elige otra hora u otro servicio.'**
   String bookingEditItemDoesNotFit(
     String service,
     String duration,
@@ -3281,6 +3293,306 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Desde la app o la web, la cuenta se elimina en el momento. Si nos lo pides por correo o por WhatsApp, lo hacemos en un máximo de 15 días.'**
   String get legalDeleteDeadlineBody;
+
+  /// Título de la sección de la seña en los ajustes del calendario (spec 014, RF-26)
+  ///
+  /// In es, this message translates to:
+  /// **'Seña'**
+  String get adminDepositSection;
+
+  /// No description provided for @adminDepositHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Porcentaje del total que paga la clienta por Pix al agendar, para asegurar el horario. Con 0 no se pide seña.'**
+  String get adminDepositHelp;
+
+  /// No description provided for @adminDepositPercent.
+  ///
+  /// In es, this message translates to:
+  /// **'Porcentaje de la seña (%)'**
+  String get adminDepositPercent;
+
+  /// No description provided for @adminDepositPercentError.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un número entero de 0 a 100.'**
+  String get adminDepositPercentError;
+
+  /// No description provided for @adminPixKeyType.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo de clave Pix'**
+  String get adminPixKeyType;
+
+  /// No description provided for @adminPixKeyTypeCnpj.
+  ///
+  /// In es, this message translates to:
+  /// **'CNPJ'**
+  String get adminPixKeyTypeCnpj;
+
+  /// No description provided for @adminPixKeyTypeCpf.
+  ///
+  /// In es, this message translates to:
+  /// **'CPF'**
+  String get adminPixKeyTypeCpf;
+
+  /// No description provided for @adminPixKeyTypePhone.
+  ///
+  /// In es, this message translates to:
+  /// **'Teléfono'**
+  String get adminPixKeyTypePhone;
+
+  /// No description provided for @adminPixKeyTypeEmail.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo'**
+  String get adminPixKeyTypeEmail;
+
+  /// No description provided for @adminPixKeyTypeRandom.
+  ///
+  /// In es, this message translates to:
+  /// **'Clave aleatoria'**
+  String get adminPixKeyTypeRandom;
+
+  /// No description provided for @adminPixKeyTypeRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige el tipo de clave.'**
+  String get adminPixKeyTypeRequired;
+
+  /// No description provided for @adminPixKey.
+  ///
+  /// In es, this message translates to:
+  /// **'Clave Pix'**
+  String get adminPixKey;
+
+  /// No description provided for @adminPixKeyEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe la clave Pix.'**
+  String get adminPixKeyEmpty;
+
+  /// No description provided for @adminPixKeyInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'La clave no tiene el formato de ese tipo.'**
+  String get adminPixKeyInvalid;
+
+  /// No description provided for @adminPixKeyTooLong.
+  ///
+  /// In es, this message translates to:
+  /// **'La clave es demasiado larga.'**
+  String get adminPixKeyTooLong;
+
+  /// No description provided for @adminPixName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre del beneficiario'**
+  String get adminPixName;
+
+  /// No description provided for @adminPixNameEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el nombre del beneficiario.'**
+  String get adminPixNameEmpty;
+
+  /// No description provided for @adminPixCity.
+  ///
+  /// In es, this message translates to:
+  /// **'Ciudad'**
+  String get adminPixCity;
+
+  /// No description provided for @adminPixCityEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe la ciudad.'**
+  String get adminPixCityEmpty;
+
+  /// Error de un dato de Pix demasiado largo; sin contar los acentos (spec 014, RF-27)
+  ///
+  /// In es, this message translates to:
+  /// **'Como mucho {max} caracteres.'**
+  String adminPixTooLong(int max);
+
+  /// Aviso de RF-28 (spec 014)
+  ///
+  /// In es, this message translates to:
+  /// **'Faltan los datos de Pix: hasta completarlos no se pide seña a nadie.'**
+  String get adminDepositMissingPix;
+
+  /// No description provided for @adminDepositSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar seña'**
+  String get adminDepositSave;
+
+  /// No description provided for @adminDepositSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Seña guardada.'**
+  String get adminDepositSaved;
+
+  /// No description provided for @adminDepositSaveError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar la seña. Inténtalo de nuevo.'**
+  String get adminDepositSaveError;
+
+  /// Etiqueta del interruptor de la seña de una clienta (spec 014, RF-31)
+  ///
+  /// In es, this message translates to:
+  /// **'Seña al reservar'**
+  String get adminClientDeposit;
+
+  /// Nombre del interruptor de la seña de una clienta para el lector de pantalla (spec 014, RNF-2)
+  ///
+  /// In es, this message translates to:
+  /// **'Seña al reservar de {name}'**
+  String adminClientDepositSwitch(String name);
+
+  /// No description provided for @adminClientDepositError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo cambiar la seña de {name}. Inténtalo de nuevo.'**
+  String adminClientDepositError(String name);
+
+  /// Seña en la confirmación de la reserva (spec 014, RF-14)
+  ///
+  /// In es, this message translates to:
+  /// **'Para asegurar el horario se cobra una seña del {percent} % del total: {amount}. Después de agendar verás el QR de Pix.'**
+  String depositConfirmNote(int percent, String amount);
+
+  /// No description provided for @depositPaymentTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos de pago'**
+  String get depositPaymentTitle;
+
+  /// No description provided for @depositAmount.
+  ///
+  /// In es, this message translates to:
+  /// **'Seña: {amount}'**
+  String depositAmount(String amount);
+
+  /// No description provided for @depositDifference.
+  ///
+  /// In es, this message translates to:
+  /// **'Diferencia de la seña: {amount}'**
+  String depositDifference(String amount);
+
+  /// No description provided for @depositPaymentHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Paga con Pix escaneando el QR o copiando el código. Beidis confirmará el turno cuando reciba el pago.'**
+  String get depositPaymentHelp;
+
+  /// No description provided for @pixCopyAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar código Pix'**
+  String get pixCopyAction;
+
+  /// No description provided for @pixCopied.
+  ///
+  /// In es, this message translates to:
+  /// **'Código copiado'**
+  String get pixCopied;
+
+  /// Nombre del QR para el lector de pantalla (spec 014, RNF-2)
+  ///
+  /// In es, this message translates to:
+  /// **'QR de Pix por {amount}'**
+  String pixQrLabel(String amount);
+
+  /// No description provided for @depositViewPayment.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver datos de pago'**
+  String get depositViewPayment;
+
+  /// Marca de la agenda de un turno con seña que espera confirmación (spec 014, RF-34)
+  ///
+  /// In es, this message translates to:
+  /// **'Seña pendiente · {amount}'**
+  String depositPendingChip(String amount);
+
+  /// Marca de la agenda de un turno con seña confirmado o cancelado (spec 014, RF-35)
+  ///
+  /// In es, this message translates to:
+  /// **'Seña {amount}'**
+  String depositChip(String amount);
+
+  /// No description provided for @policyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Política de cancelación'**
+  String get policyTitle;
+
+  /// No description provided for @policyIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuestra política de reservas:'**
+  String get policyIntro;
+
+  /// No description provided for @policyConfirmed.
+  ///
+  /// In es, this message translates to:
+  /// **'El horario se confirma después del pago de la seña.'**
+  String get policyConfirmed;
+
+  /// Política de cancelación (spec 014, RF-38): {margin} es el margen de edición, p. ej. «24 horas»
+  ///
+  /// In es, this message translates to:
+  /// **'Las cancelaciones y los cambios de horario deben solicitarse con al menos {margin} de antelación.'**
+  String policyDeadline(String margin);
+
+  /// No description provided for @policyLate.
+  ///
+  /// In es, this message translates to:
+  /// **'En caso de inasistencia, cancelación o cambio de horario con menos de {margin}, la seña podrá retenerse, según las condiciones informadas previamente y la legislación aplicable.'**
+  String policyLate(String margin);
+
+  /// No description provided for @policyRefund.
+  ///
+  /// In es, this message translates to:
+  /// **'Para las solicitudes hechas dentro del plazo, el importe podrá devolverse o usarse en una nueva reserva, según lo que elija la clienta.'**
+  String get policyRefund;
+
+  /// No description provided for @policyExceptional.
+  ///
+  /// In es, this message translates to:
+  /// **'Se respetarán las situaciones excepcionales y los derechos legales de cancelación.'**
+  String get policyExceptional;
+
+  /// No description provided for @policyClosing1.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta medida no es solo una cuestión de dinero. Es una cuestión de respeto, compromiso y valoración de un trabajo que empieza mucho antes de que te sientes a mi mesa.'**
+  String get policyClosing1;
+
+  /// No description provided for @policyClosing2.
+  ///
+  /// In es, this message translates to:
+  /// **'Así como respeto tu tiempo, te agradezco que respetes el mío. 💚'**
+  String get policyClosing2;
+
+  /// El margen de la política en horas (spec 014, RF-38a)
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 hora} other{{count} horas}}'**
+  String policyHours(int count);
+
+  /// No description provided for @policyMinutes.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 minuto} other{{count} minutos}}'**
+  String policyMinutes(int count);
+
+  /// «1 hora y 30 minutos» (spec 014, RF-38a)
+  ///
+  /// In es, this message translates to:
+  /// **'{hours} y {minutes}'**
+  String policyHoursAndMinutes(String hours, String minutes);
 }
 
 class _AppLocalizationsDelegate

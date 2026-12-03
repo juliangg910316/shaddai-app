@@ -9,6 +9,8 @@ Cubre la decisión D-7 del plan:
 
 La sintaxis se comprobó con el validador de reglas de Firebase (sin errores ni avisos); lo que permiten se comprueba aquí.
 
+> **Cambio de la spec 014 (2026-12-02):** `settings/calendar` lo lee ahora cualquiera, también sin sesión, para la página web de la política de cancelación (RF-39). Sus casos están en `specs/014-sena-reservas/rules-check.md` § 4.3 (26 a 28). El orden de despliegue no cambia.
+
 ## 1. Orden de despliegue
 
 Una app sin la spec 012 dejaría de poder reservar y editar con estas reglas: vería su aviso de error genérico. Como la app aún no está publicada (spec 013), basta con este orden:

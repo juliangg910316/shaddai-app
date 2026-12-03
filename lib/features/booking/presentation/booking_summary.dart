@@ -5,7 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/theme/brand_colors.dart';
 import '../../../core/utils/capitalize.dart';
-import '../../../data/models/price_list_model.dart';
+import '../../../data/models/booked_service_model.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../services/logic/price_list_view_logic.dart';
 import '../../services/providers/price_list_provider.dart';
@@ -15,8 +15,9 @@ import '../providers/admin_booking_provider.dart';
 import '../providers/booking_provider.dart';
 import 'booking_section_title.dart';
 
-/// Lo elegido hasta ahora: la fecha, la hora de inicio y de fin, lo
-/// reservado, los adicionales, la duración y el total (spec 005, RF-22).
+/// Lo elegido hasta ahora: la fecha, la hora de inicio y de fin, cada
+/// servicio o combo con sus adicionales y su precio, la duración total y el
+/// total (spec 005, RF-22; spec 014, RF-9).
 /// Solo aparece con una hora o un servicio elegidos. El diálogo de
 /// confirmación lo muestra sin su título ([showTitle]).
 ///
@@ -32,28 +33,26 @@ class BookingSummary extends ConsumerWidget {
     final selection = ref.watch(bookingSelectionProvider).selection;
     final start = selection.start;
     final day = selection.day;
-    final item = selection.item;
     final recipient = admin
         ? ref.watch(bookingRecipientProvider.select((s) => s.recipient))
         : null;
-    if (start == null && item == null) return const SizedBox.shrink();
+    if (start == null && selection.items.isEmpty) {
+      return const SizedBox.shrink();
+    }
 
     final l10n = AppLocalizations.of(context)!;
     final brand = context.brand;
     final locale = l10n.localeName;
-    final catalog = switch (ref.watch(bookableCatalogProvider)) {
-      PriceViewReady(:final value) => value,
-      _ => null,
+    // Cada elemento elegido que sigue disponible, con sus adicionales
+    // (spec 014, RF-9).
+    final items = switch (ref.watch(bookableCatalogProvider)) {
+      PriceViewReady(:final value) => availableSnapshotsOf(
+        value,
+        selection.items,
+      ),
+      _ => const <BookedServiceModel>[],
     };
-    final bookable = item == null || catalog == null
-        ? null
-        : findBookable(catalog, item);
-    final addons = bookable == null
-        ? const <PriceItemModel>[]
-        : [
-            for (final addon in availableAddons(catalog!, bookable.ref))
-              if (selection.addonIds.contains(addon.id)) addon,
-          ];
+    final duration = durationOfItems(items);
     final hm = DateFormat.Hm(locale);
     final body = AppText.sans(size: 15, color: brand.ink, height: 1.5);
     final strong = AppText.sans(
@@ -65,7 +64,7 @@ class BookingSummary extends ConsumerWidget {
     Widget row(String label, String value, {TextStyle? style}) => Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(child: Text(label, style: body)),
+        Expanded(child: Text(label, style: style ?? body)),
         const SizedBox(width: 12),
         Text(value, style: style ?? body),
       ],
@@ -92,29 +91,36 @@ class BookingSummary extends ConsumerWidget {
           ),
         if (start != null)
           Text(
-            bookable == null
+            items.isEmpty
                 ? hm.format(start)
                 : l10n.bookingTimeRange(
                     hm.format(start),
-                    hm.format(
-                      start.add(Duration(minutes: bookable.durationMinutes)),
-                    ),
+                    hm.format(start.add(Duration(minutes: duration))),
                   ),
             style: body,
           ),
-        if (bookable != null) ...[
-          const SizedBox(height: 8),
-          Text(bookable.name.of(locale), style: strong),
-          for (final addon in addons)
-            Text(
-              '${addon.name.of(locale)} · '
-              '${formatPrice(addon.priceCents, addon: true)}',
-              style: body,
+        if (items.isNotEmpty) ...[
+          for (final item in items) ...[
+            const SizedBox(height: 8),
+            row(
+              item.name.of(locale),
+              formatPrice(
+                item.priceCents,
+                from: item.priceFrom ? l10n.priceFrom : null,
+              ),
+              style: strong,
             ),
+            for (final addon in item.addons)
+              Text(
+                '${addon.name.of(locale)} · '
+                '${formatPrice(addon.priceCents, addon: true)}',
+                style: body,
+              ),
+          ],
           const SizedBox(height: 8),
-          row(l10n.bookingDuration, formatDuration(bookable.durationMinutes)),
+          row(l10n.bookingTotalDuration, formatDuration(duration)),
           () {
-            final total = totalPrice(bookable, addons);
+            final total = totalOfItems(items);
             return row(
               l10n.bookingTotal,
               formatPrice(

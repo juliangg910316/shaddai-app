@@ -48,7 +48,7 @@ AppointmentModel anaAppointment() => AppointmentModel(
   endTime: fromSalon(at(20, 10, 45)),
   status: 'waiting_confirmation',
   createdAt: DateTime.utc(2026, 11, 1),
-  booked: spa,
+  bookedItems: [spa],
 );
 
 /// La franja, en hora del salón, del turno activo que Perfil muestra en su
@@ -106,7 +106,7 @@ void main() {
       expected: (_) => true,
       start: fromSalon(at(20, 11)),
       end: fromSalon(at(20, 11, 45)),
-      booked: spa,
+      items: [spa],
       person: person,
     );
     expect(saved, isTrue);

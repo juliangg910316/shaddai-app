@@ -22,6 +22,7 @@ import '../../helpers/fake_price_list.dart';
 import '../../helpers/fake_session.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/recording_link_launcher.dart';
+import '../../helpers/selection_refs.dart';
 
 // Horas de pared del salón. "Ahora" es el martes 10/11/2026 a las 7:00.
 DateTime at(int hour, [int minute = 0]) =>
@@ -37,13 +38,15 @@ final appointment = AppointmentModel(
   endTime: fromSalon(at(9, 45)),
   status: 'confirmed',
   createdAt: bookingTestNow,
-  booked: const BookedServiceModel(
-    kind: BookedKind.service,
-    id: 's1',
-    name: BilingualText(es: 'Manicura', pt: 'Manicure'),
-    priceCents: 3000,
-    durationMinutes: 45,
-  ),
+  bookedItems: [
+    const BookedServiceModel(
+      kind: BookedKind.service,
+      id: 's1',
+      name: BilingualText(es: 'Manicura', pt: 'Manicure'),
+      priceCents: 3000,
+      durationMinutes: 45,
+    ),
+  ],
 );
 
 /// El calendario por defecto con un margen de edición de [minutes].
@@ -91,20 +94,22 @@ final withAddon = AppointmentModel(
   endTime: fromSalon(at(9, 45)),
   status: 'confirmed',
   createdAt: bookingTestNow,
-  booked: BookedServiceModel(
-    kind: BookedKind.service,
-    id: 's1',
-    name: text('Manicura', 'Manicure'),
-    priceCents: 3000,
-    durationMinutes: 45,
-    addons: [
-      BookedAddonModel(
-        id: 'a1',
-        name: text('Decoración', 'Decoração'),
-        priceCents: 1000,
-      ),
-    ],
-  ),
+  bookedItems: [
+    BookedServiceModel(
+      kind: BookedKind.service,
+      id: 's1',
+      name: text('Manicura', 'Manicure'),
+      priceCents: 3000,
+      durationMinutes: 45,
+      addons: [
+        BookedAddonModel(
+          id: 'a1',
+          name: text('Decoración', 'Decoração'),
+          priceCents: 1000,
+        ),
+      ],
+    ),
+  ],
 );
 
 Future<void> settle(WidgetTester tester) async {
@@ -326,8 +331,8 @@ void main() {
           .selection;
       expect(selection.day, DateTime.utc(2026, 11, 10));
       expect(selection.start, at(9));
-      expect(selection.item, const BookableRef(BookedKind.service, 's1'));
-      expect(selection.addonIds, {'a1'});
+      expect(selection.refs, [const BookableRef(BookedKind.service, 's1')]);
+      expect(selection.allAddonIds, {'a1'});
       expect(find.text('GUARDAR CAMBIOS'), findsOneWidget);
       expect(find.text('AGENDAR TURNO'), findsNothing);
       expect(find.text('CANCELAR'), findsOneWidget);
@@ -365,10 +370,11 @@ void main() {
           .read(bookingSelectionProvider)
           .selection;
       expect(selection.start, at(9));
-      expect(selection.item, isNull);
-      expect(selection.addonIds, isEmpty);
+      expect(selection.refs, isEmpty);
+      expect(selection.allAddonIds, isEmpty);
+      // Con el nombre de la copia del turno (spec 014, RF-7).
       expect(
-        find.text('El servicio elegido ya no está disponible.'),
+        find.text('Se quitó Manicura: ya no está disponible.'),
         findsOneWidget,
       );
     });
@@ -382,8 +388,8 @@ void main() {
       final selection = appContainer(tester)
           .read(bookingSelectionProvider)
           .selection;
-      expect(selection.item, const BookableRef(BookedKind.service, 's1'));
-      expect(selection.addonIds, isEmpty);
+      expect(selection.refs, [const BookableRef(BookedKind.service, 's1')]);
+      expect(selection.allAddonIds, isEmpty);
       expect(
         find.text(
           'Algunos adicionales de tu turno ya no están disponibles y se '

@@ -16,50 +16,61 @@ import 'free_slots.dart';
 import 'recipient.dart';
 import 'salon_time.dart';
 
-/// Día, hora de inicio, servicio o combo, y adicionales marcados.
+/// Día, hora de inicio y los servicios y combos elegidos, cada uno con sus
+/// adicionales (spec 014, RF-1).
 class BookingSelection {
-  const BookingSelection({
-    this.day,
-    this.start,
-    this.item,
-    this.addonIds = const {},
-  });
+  const BookingSelection({this.day, this.start, this.items = const []});
 
   static const empty = BookingSelection();
 
   /// Día del salón, a las 0:00.
   final DateTime? day;
   final DateTime? start;
-  final BookableRef? item;
-  final Set<String> addonIds;
+
+  /// Lo elegido, en el orden en que se marcó; cada elemento, una sola vez.
+  final List<SelectedItem> items;
+
+  /// Si [ref] está elegido.
+  bool contains(BookableRef ref) => items.any((item) => item.ref == ref);
+
+  /// La misma selección con otra hora (`null` la quita) u otros elementos.
+  BookingSelection _with({
+    required DateTime? start,
+    List<SelectedItem>? items,
+  }) => BookingSelection(day: day, start: start, items: items ?? this.items);
 
   @override
   bool operator ==(Object other) =>
       other is BookingSelection &&
       other.day == day &&
       other.start == start &&
-      other.item == item &&
-      other.addonIds.length == addonIds.length &&
-      other.addonIds.containsAll(addonIds);
+      _sameItems(other.items, items);
 
   @override
-  int get hashCode =>
-      Object.hash(day, start, item, Object.hashAllUnordered(addonIds));
+  int get hashCode => Object.hash(day, start, Object.hashAll(items));
 
   @override
   String toString() =>
-      'BookingSelection(day: $day, start: $start, item: $item, '
-      'addons: $addonIds)';
+      'BookingSelection(day: $day, start: $start, items: $items)';
+}
+
+bool _sameItems(List<SelectedItem> a, List<SelectedItem> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
 }
 
 /// Qué aviso hay que mostrar.
 enum BookingNoticeKind {
-  /// Se tocó un servicio que no cabe en la hora elegida (RF-13). Con
-  /// [BookingNotice.minutes], su duración.
+  /// Se tocó un servicio con el que lo elegido ya no cabe en la hora
+  /// elegida (RF-13; spec 014, RF-6). Con [BookingNotice.minutes], la
+  /// duración total que tendría.
   needsLongerSlot,
 
-  /// Se tocó una hora en la que no cabe el servicio elegido (RF-15). Con
-  /// [BookingNotice.minutes], la duración del servicio.
+  /// Se tocó una hora en la que no cabe lo elegido (RF-15; spec 014, RF-5).
+  /// Con [BookingNotice.minutes], la duración total.
   slotTooShortFor,
 
   /// La hora elegida dejó de ser libre (RF-9).
@@ -68,19 +79,22 @@ enum BookingNoticeKind {
   /// El servicio elegido ya no cabe en la hora elegida (RF-16, D-10).
   slotNoLongerFits,
 
-  /// El servicio elegido ya no está disponible (RF-17, RF-44).
+  /// Un servicio o combo elegido ya no está disponible y se quitó (RF-17,
+  /// RF-44; spec 014, RF-7). Con [BookingNotice.name], cuál, si se conoce.
   itemUnavailable,
 
   /// La fecha elegida ya no se puede elegir y se pasó a otra (casos límite).
   dateMoved,
 
-  /// En la edición, se cambió el servicio desde su detalle (spec 006,
-  /// RF-28). Con [BookingNotice.before] y [BookingNotice.after].
+  /// En la edición, se añadió un servicio desde su detalle (spec 006,
+  /// RF-28; spec 014, D-5). Con [BookingNotice.before] y
+  /// [BookingNotice.after].
   editItemChanged,
 
-  /// En la edición, el servicio pedido desde su detalle no cabe en la hora
-  /// elegida (spec 006, RF-29). Con [BookingNotice.name],
-  /// [BookingNotice.minutes] (su duración) y [BookingNotice.freeMinutes].
+  /// En la edición, con el servicio pedido desde su detalle la duración
+  /// total no cabe en la hora elegida (spec 006, RF-29). Con
+  /// [BookingNotice.name], [BookingNotice.minutes] (la duración total) y
+  /// [BookingNotice.freeMinutes].
   editItemDoesNotFit,
 
   /// Al abrir la edición, algún adicional del turno ya no está disponible y
@@ -162,6 +176,7 @@ class BookingContext {
     required this.nowSalon,
     this.original,
     this.windowDays = bookingWindowDays,
+    this.knownNames = const {},
   });
 
   final BookableCatalog? catalog;
@@ -182,6 +197,10 @@ class BookingContext {
   /// Días de la ventana de reserva: 60 para la clienta, 365 para la admin
   /// (spec 007, RF-12).
   final int windowDays;
+
+  /// Nombres de servicios y combos vistos antes en la lista de precios, para
+  /// decir cuál se quitó cuando uno deja de estar (spec 014, RF-7).
+  final Map<BookableRef, BilingualText> knownNames;
 
   bool get _scheduleKnown =>
       settings != null && busy != null && closures != null;
@@ -233,11 +252,31 @@ class BookingContext {
           );
   }
 
-  /// La duración de [ref], o `null` si no se conoce o no está disponible.
-  int? durationOf(BookableRef? ref) {
+  /// La duración total de [items]: la suma de sus servicios y combos
+  /// disponibles; los adicionales cuentan 0 minutos (spec 014, RF-4, D-6).
+  /// `null` sin elementos o si el catálogo aún no ha llegado.
+  int? durationOfSelection(List<SelectedItem> items) {
     final catalog = this.catalog;
-    if (ref == null || catalog == null) return null;
-    return findBookable(catalog, ref)?.durationMinutes;
+    if (catalog == null || items.isEmpty) return null;
+    return items.fold<int>(
+      0,
+      (total, item) =>
+          total + (findBookable(catalog, item.ref)?.durationMinutes ?? 0),
+    );
+  }
+
+  /// El nombre de [ref]: el de la lista de precios, el visto antes o el de
+  /// la copia del turno en edición. `null` si no se conoce.
+  BilingualText? nameOf(BookableRef ref) {
+    final catalog = this.catalog;
+    final bookable = catalog == null ? null : findBookable(catalog, ref);
+    if (bookable != null) return bookable.name;
+    final known = knownNames[ref];
+    if (known != null) return known;
+    for (final booked in original?.bookedItems ?? const []) {
+      if (booked.kind == ref.kind && booked.id == ref.id) return booked.name;
+    }
+    return null;
   }
 
   /// La hora libre de [start], o `null` si ya no lo es.
@@ -254,105 +293,108 @@ BookingUpdate _unchanged(BookingSelection selection, [BookingNotice? notice]) =>
 
 /// Cambia de fecha: quita la hora y conserva lo reservado (RF-8).
 BookingSelection selectDay(BookingSelection selection, DateTime day) =>
-    BookingSelection(
-      day: salonDay(day),
-      item: selection.item,
-      addonIds: selection.addonIds,
-    );
+    BookingSelection(day: salonDay(day), items: selection.items);
 
-/// Elige la hora [slot], salvo que el servicio elegido no quepa en ella
-/// (RF-15). Si ya era la elegida, la quita (RF-59).
+/// Elige la hora [slot], salvo que lo elegido no quepa en ella (RF-15; spec
+/// 014, RF-5). Si ya era la elegida, la quita (RF-59).
 BookingUpdate selectSlot(
   BookingSelection selection,
   BookingContext context,
   FreeSlot slot,
 ) {
   if (slot.start == selection.start) {
-    return _unchanged(
-      BookingSelection(
-        day: selection.day,
-        item: selection.item,
-        addonIds: selection.addonIds,
-      ),
-    );
+    return _unchanged(selection._with(start: null));
   }
-  final duration = context.durationOf(selection.item);
+  final duration = context.durationOfSelection(selection.items);
   if (duration != null && !fits(duration, slot)) {
     return _unchanged(
       selection,
       BookingNotice(BookingNoticeKind.slotTooShortFor, minutes: duration),
     );
   }
-  return _unchanged(
-    BookingSelection(
-      day: selection.day,
-      start: slot.start,
-      item: selection.item,
-      addonIds: selection.addonIds,
-    ),
-  );
+  return _unchanged(selection._with(start: slot.start));
 }
 
-/// Elige el servicio o combo [ref], salvo que no quepa en la hora elegida
-/// (RF-13), y desmarca los adicionales (RF-20). Si ya era el elegido, lo
-/// quita con sus adicionales (RF-59).
-BookingUpdate selectItem(
+/// Si con [items] la duración total cabe en la hora elegida en [selection].
+/// Sin hora, sin catálogo o si la hora ya no es libre, cabe: lo decide
+/// [reconcile].
+({bool fits, int? minutes}) _fitsAtStart(
+  BookingSelection selection,
+  BookingContext context,
+  List<SelectedItem> items,
+) {
+  final total = context.durationOfSelection(items);
+  final start = selection.start;
+  if (total == null || start == null) return (fits: true, minutes: total);
+  final slot = context.slotAt(start);
+  return (fits: slot == null || fits(total, slot), minutes: total);
+}
+
+/// Marca o desmarca el servicio o combo [ref] (spec 014, RF-1 a RF-3, RF-6):
+/// - si ya estaba, lo quita con sus adicionales y conserva lo demás;
+/// - si no, lo añade al final sin adicionales, salvo que con él la duración
+///   total no quepa en la hora elegida: entonces avisa con esa duración.
+BookingUpdate toggleItem(
   BookingSelection selection,
   BookingContext context,
   BookableRef ref,
 ) {
-  if (ref == selection.item) {
+  if (selection.contains(ref)) {
     return _unchanged(
-      BookingSelection(day: selection.day, start: selection.start),
+      selection._with(
+        start: selection.start,
+        items: [
+          for (final item in selection.items)
+            if (item.ref != ref) item,
+        ],
+      ),
     );
   }
-  final duration = context.durationOf(ref);
-  final start = selection.start;
-  if (duration != null && start != null) {
-    final slot = context.slotAt(start);
-    if (slot != null && !fits(duration, slot)) {
-      return _unchanged(
-        selection,
-        BookingNotice(BookingNoticeKind.needsLongerSlot, minutes: duration),
-      );
-    }
+  final items = [...selection.items, SelectedItem(ref)];
+  final check = _fitsAtStart(selection, context, items);
+  if (!check.fits) {
+    return _unchanged(
+      selection,
+      BookingNotice(BookingNoticeKind.needsLongerSlot, minutes: check.minutes),
+    );
   }
-  return _unchanged(
-    BookingSelection(
-      day: selection.day,
-      start: selection.start,
-      item: ref,
-      addonIds: const {},
-    ),
-  );
+  return _unchanged(selection._with(start: selection.start, items: items));
 }
 
-/// Marca o desmarca el adicional [addonId], si es de los disponibles para el
-/// servicio elegido (RF-18).
+/// Marca o desmarca el adicional [addonId] del servicio [ref], si [ref] está
+/// elegido y el adicional es de los disponibles para él (RF-18; spec 014,
+/// RF-2). Los adicionales no suman minutos (D-6): no cambian lo que cabe.
 BookingSelection toggleAddon(
   BookingSelection selection,
   BookingContext context,
+  BookableRef ref,
   String addonId,
 ) {
-  final item = selection.item;
   final catalog = context.catalog;
-  if (item == null || catalog == null) return selection;
-  final available = availableAddons(catalog, item).any((a) => a.id == addonId);
+  if (catalog == null || !selection.contains(ref)) return selection;
+  final available = availableAddons(catalog, ref).any((a) => a.id == addonId);
   if (!available) return selection;
-
-  final addons = {...selection.addonIds};
-  if (!addons.remove(addonId)) addons.add(addonId);
-  return BookingSelection(
-    day: selection.day,
+  return selection._with(
     start: selection.start,
-    item: item,
-    addonIds: addons,
+    items: [
+      for (final item in selection.items)
+        if (item.ref != ref)
+          item
+        else
+          SelectedItem(
+            ref,
+            item.addonIds.contains(addonId)
+                ? {...item.addonIds}.difference({addonId})
+                : {...item.addonIds, addonId},
+          ),
+    ],
   );
 }
 
-/// Elige [ref] al llegar desde el detalle de un servicio (RF-40): sustituye
-/// el servicio, desmarca los adicionales y conserva la fecha. La hora se
-/// conserva solo si el servicio cabe; si no, se quita y se avisa (D-10).
+/// Añade [ref] al llegar desde el detalle de un servicio (RF-40; spec 014,
+/// D-5): conserva lo elegido y la fecha; si ya estaba, no cambia nada. La
+/// hora se conserva solo si la duración total cabe; si no, se quita y se
+/// avisa (D-10).
 ///
 /// Si el servicio aún no se conoce (la lista de precios está cargando), se
 /// guarda tal cual: [reconcile] lo quita y avisa si al llegar la lista no
@@ -362,36 +404,31 @@ BookingUpdate requestItem(
   BookingContext context,
   BookableRef ref,
 ) {
-  var start = selection.start;
-  BookingNotice? notice;
-  final duration = context.durationOf(ref);
-  if (start != null && duration != null) {
-    final slot = context.slotAt(start);
-    if (slot != null && !fits(duration, slot)) {
-      start = null;
-      notice = const BookingNotice(BookingNoticeKind.slotNoLongerFits);
-    }
+  if (selection.contains(ref)) return _unchanged(selection);
+  final items = [...selection.items, SelectedItem(ref)];
+  if (_fitsAtStart(selection, context, items).fits) {
+    return _unchanged(selection._with(start: selection.start, items: items));
   }
   return _unchanged(
-    BookingSelection(day: selection.day, start: start, item: ref),
-    notice,
+    selection._with(start: null, items: items),
+    const BookingNotice(BookingNoticeKind.slotNoLongerFits),
   );
 }
 
 /// Mantiene [selection] coherente con [context] cuando cambian los datos:
 /// - sin fecha, o con una que ya no se puede elegir, pasa a la de RF-1; en
 ///   la edición, el día original sigue valiendo (spec 006, RF-5);
-/// - quita el servicio que ya no está disponible, con sus adicionales
-///   (RF-17), y desmarca los adicionales que ya no lo están (RF-21); en la
+/// - quita cada servicio o combo que ya no está disponible, con sus
+///   adicionales, avisa de cuál y conserva los demás (RF-17; spec 014,
+///   RF-7), y desmarca los adicionales que ya no lo están (RF-21); en la
 ///   edición, avisa si alguno era del turno original (spec 006, RF-6);
-/// - quita la hora que dejó de ser libre (RF-9) o en la que el servicio ya
-///   no cabe (RF-16).
+/// - quita la hora que dejó de ser libre (RF-9) o en la que la duración
+///   total ya no cabe (RF-16; spec 014, RF-8).
 BookingUpdate reconcile(BookingSelection selection, BookingContext context) {
   final notices = <BookingNotice>[];
   var day = selection.day;
   var start = selection.start;
-  var item = selection.item;
-  var addonIds = selection.addonIds;
+  var items = selection.items;
 
   final settings = context.settings;
   if (settings != null && context._scheduleKnown) {
@@ -412,32 +449,45 @@ BookingUpdate reconcile(BookingSelection selection, BookingContext context) {
   }
 
   final catalog = context.catalog;
-  if (catalog != null && item != null) {
-    if (findBookable(catalog, item) == null) {
-      item = null;
-      addonIds = const {};
-      notices.add(const BookingNotice(BookingNoticeKind.itemUnavailable));
-    } else {
-      final available = {for (final a in availableAddons(catalog, item)) a.id};
-      if (!available.containsAll(addonIds)) {
-        final removed = addonIds.where((id) => !available.contains(id));
-        final originalIds = {
-          for (final addon in context.original?.booked?.addons ?? const [])
-            addon.id,
-        };
-        if (removed.any(originalIds.contains)) {
-          notices.add(
-            const BookingNotice(BookingNoticeKind.editAddonsUnavailable),
-          );
-        }
-        addonIds = addonIds.where(available.contains).toSet();
+  if (catalog != null && items.isNotEmpty) {
+    final originalIds = {
+      for (final booked in context.original?.bookedItems ?? const [])
+        for (final addon in booked.addons) addon.id,
+    };
+    var lostOriginalAddon = false;
+    final kept = <SelectedItem>[];
+    for (final item in items) {
+      if (findBookable(catalog, item.ref) == null) {
+        notices.add(
+          BookingNotice(
+            BookingNoticeKind.itemUnavailable,
+            name: context.nameOf(item.ref),
+          ),
+        );
+        continue;
       }
+      final available = {
+        for (final a in availableAddons(catalog, item.ref)) a.id,
+      };
+      if (available.containsAll(item.addonIds)) {
+        kept.add(item);
+        continue;
+      }
+      final removed = item.addonIds.where((id) => !available.contains(id));
+      if (removed.any(originalIds.contains)) lostOriginalAddon = true;
+      kept.add(
+        SelectedItem(item.ref, item.addonIds.where(available.contains).toSet()),
+      );
     }
+    if (lostOriginalAddon) {
+      notices.add(const BookingNotice(BookingNoticeKind.editAddonsUnavailable));
+    }
+    items = kept;
   }
 
   if (start != null && context._scheduleKnown) {
     final slot = context.slotAt(start);
-    final duration = context.durationOf(item);
+    final duration = context.durationOfSelection(items);
     if (slot == null) {
       start = null;
       notices.add(const BookingNotice(BookingNoticeKind.slotGone));
@@ -448,12 +498,7 @@ BookingUpdate reconcile(BookingSelection selection, BookingContext context) {
   }
 
   return (
-    selection: BookingSelection(
-      day: day,
-      start: start,
-      item: item,
-      addonIds: addonIds,
-    ),
+    selection: BookingSelection(day: day, start: start, items: items),
     notices: notices,
   );
 }
@@ -475,34 +520,37 @@ Set<BookingPart> missingParts(
           (recipient is GuestRecipient && guestErrors(recipient).isNotEmpty)))
     BookingPart.recipient,
   if (selection.start == null) BookingPart.slot,
-  if (selection.item == null) BookingPart.item,
+  if (selection.items.isEmpty) BookingPart.item,
 };
 
 /// La selección al abrir la edición de [original] (spec 006, RF-4 a RF-6):
-/// su día, su hora, su servicio y sus adicionales. Lo que ya no está
-/// disponible se quita y se avisa; si el catálogo aún carga, lo hace
-/// [reconcile] cuando llega.
-BookingUpdate selectionOf(EditOriginal original, BookingContext context) {
-  final booked = original.booked;
-  return reconcile(
-    BookingSelection(
-      day: salonDay(original.start),
-      start: original.start,
-      item: booked == null ? null : BookableRef(booked.kind, booked.id),
-      addonIds: {for (final addon in booked?.addons ?? const []) addon.id},
-    ),
-    context,
-  );
-}
+/// su día, su hora y todos sus servicios y combos con sus adicionales, en
+/// su orden (spec 014). Lo que ya no está disponible se quita y se avisa; si
+/// el catálogo aún carga, lo hace [reconcile] cuando llega.
+BookingUpdate selectionOf(EditOriginal original, BookingContext context) =>
+    reconcile(
+      BookingSelection(
+        day: salonDay(original.start),
+        start: original.start,
+        items: [
+          for (final booked in original.bookedItems)
+            SelectedItem(BookableRef(booked.kind, booked.id), {
+              for (final addon in booked.addons) addon.id,
+            }),
+        ],
+      ),
+      context,
+    );
 
 /// "Reservar cita" en el detalle de [ref] con la edición abierta (spec 006,
-/// RF-27 a RF-30):
-/// - el mismo servicio: sin cambios, con sus adicionales;
+/// RF-27 a RF-30; spec 014, D-5):
+/// - ya elegido: sin cambios, con sus adicionales;
 /// - no disponible: sin cambios, y avisa (RF-30);
-/// - no cabe en la hora elegida (sin contar el propio turno): sin cambios, y
-///   avisa con su duración y los minutos libres (RF-29);
-/// - si cabe, o no hay hora: lo elige, desmarca los adicionales y avisa con
-///   el antes y el después (RF-28).
+/// - con él la duración total no cabe en la hora elegida (sin contar el
+///   propio turno): sin cambios, y avisa con su nombre, la duración total y
+///   los minutos libres (RF-29);
+/// - si cabe, o no hay hora: lo añade al final y avisa con el antes y el
+///   después (RF-28).
 ///
 /// `null` si aún no se puede decidir: el catálogo carga o, con hora, aún no
 /// se conocen el calendario y los turnos ocupados. Quien la llama la vuelve
@@ -512,7 +560,7 @@ BookingUpdate? requestItemInEdit(
   BookingContext context,
   BookableRef ref,
 ) {
-  if (ref == selection.item) return _unchanged(selection);
+  if (selection.contains(ref)) return _unchanged(selection);
   final catalog = context.catalog;
   if (catalog == null) return null;
   final bookable = findBookable(catalog, ref);
@@ -522,23 +570,25 @@ BookingUpdate? requestItemInEdit(
       const BookingNotice(BookingNoticeKind.itemUnavailable),
     );
   }
+  final items = [...selection.items, SelectedItem(ref)];
   final start = selection.start;
   if (start != null) {
     if (!context._scheduleKnown) return null;
     final slot = context.slotAt(start);
-    if (slot == null || !fits(bookable.durationMinutes, slot)) {
+    final total = context.durationOfSelection(items)!;
+    if (slot == null || !fits(total, slot)) {
       return _unchanged(
         selection,
         BookingNotice(
           BookingNoticeKind.editItemDoesNotFit,
           name: bookable.name,
-          minutes: bookable.durationMinutes,
+          minutes: total,
           freeMinutes: slot?.coverageMinutes ?? 0,
         ),
       );
     }
   }
-  final next = BookingSelection(day: selection.day, start: start, item: ref);
+  final next = selection._with(start: start, items: items);
   return _unchanged(
     next,
     BookingNotice(

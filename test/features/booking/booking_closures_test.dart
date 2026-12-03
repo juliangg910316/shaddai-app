@@ -249,7 +249,7 @@ void main() {
             .read(freeSlotsOfDayProvider(salonDay(start)))!
             .firstWhere((s) => s.start == start),
       );
-      if (selector.selection.item == null) selector.selectItem(s1);
+      if (selector.selection.items.isEmpty) selector.toggleItem(s1);
     }
 
     test('closuresProvider pide los cierres desde hoy a las 0:00 del salón '
@@ -325,7 +325,7 @@ void main() {
         // Llega al servidor, todavía no a la vista.
         config.closures = [closure('c1', at(10, 10), at(10, 11))];
 
-        final result = await c.read(bookingSubmitProvider).confirm();
+        final result = (await c.read(bookingSubmitProvider).confirm()).result;
 
         expect(result, BookingSubmitResult.slotTaken);
         expect(bookings.created, isEmpty);
@@ -337,7 +337,7 @@ void main() {
         choose(at(10, 10));
         config.fetchClosuresError = Exception('unavailable');
 
-        final result = await c.read(bookingSubmitProvider).confirm();
+        final result = (await c.read(bookingSubmitProvider).confirm()).result;
 
         expect(result, BookingSubmitResult.failed);
         expect(bookings.created, isEmpty);
@@ -354,13 +354,15 @@ void main() {
           endTime: fromSalon(at(10, 9, 45)),
           status: 'confirmed',
           createdAt: bookingTestNow,
-          booked: BookedServiceModel(
-            kind: BookedKind.service,
-            id: 's1',
-            name: text('Manicura'),
-            priceCents: 3000,
-            durationMinutes: 45,
-          ),
+          bookedItems: [
+            BookedServiceModel(
+              kind: BookedKind.service,
+              id: 's1',
+              name: text('Manicura'),
+              priceCents: 3000,
+              durationMinutes: 45,
+            ),
+          ],
         );
         final own = BusySlot(
           id: 't1',

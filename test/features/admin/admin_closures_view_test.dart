@@ -299,13 +299,15 @@ void main() {
       endTime: fromSalon(at(10, 10, 15)),
       status: 'confirmed',
       createdAt: DateTime.utc(2026, 11, 1),
-      booked: const BookedServiceModel(
-        kind: BookedKind.service,
-        id: 's1',
-        name: BilingualText(es: 'Manicura', pt: 'Manicure'),
-        priceCents: 3000,
-        durationMinutes: 45,
-      ),
+      bookedItems: [
+        const BookedServiceModel(
+          kind: BookedKind.service,
+          id: 's1',
+          name: BilingualText(es: 'Manicura', pt: 'Manicure'),
+          priceCents: 3000,
+          durationMinutes: 45,
+        ),
+      ],
     );
 
     /// La lista de cierres, con "Nuevo cierre" ya abierto.
@@ -552,6 +554,41 @@ void main() {
       }
     });
 
+    testWidgets('un turno con dos servicios los muestra a los dos (spec 014, '
+        'RF-11)', (tester) async {
+      bookings.active = [
+        AppointmentModel(
+          id: 'a1',
+          clientId: 'ana',
+          clientName: 'Ana Souza',
+          clientPhone: '41 99111-0000',
+          startTime: ana.startTime,
+          endTime: ana.endTime,
+          status: 'confirmed',
+          createdAt: DateTime.utc(2026, 11, 1),
+          bookedItems: [
+            ...ana.bookedItems,
+            const BookedServiceModel(
+              kind: BookedKind.service,
+              id: 'p1',
+              name: BilingualText(es: 'Pedicura', pt: 'Pedicure'),
+              priceCents: 4000,
+              durationMinutes: 60,
+            ),
+          ],
+        ),
+      ];
+      await open(tester);
+      await save(tester);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('closure-conflict-a1')),
+          matching: find.text('Manicura + Pedicura'),
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('"Cancelar" pide confirmación y cancela; luego "Guardar" '
         'vuelve a comprobar y guarda (RF-5, RF-6)', (tester) async {
       bookings.active = [ana];
@@ -612,7 +649,7 @@ void main() {
           endTime: ana.endTime,
           status: 'cancelled',
           createdAt: ana.createdAt,
-          booked: ana.booked,
+          bookedItems: ana.bookedItems,
           cancelledByClient: true,
         ),
       );

@@ -51,7 +51,7 @@ AppointmentModel appointment(
     endTime: start.add(const Duration(minutes: 45)),
     status: status,
     createdAt: bookingTestNow,
-    booked: booked,
+    bookedItems: [booked],
     cancelledByClient: byClient,
   );
 }

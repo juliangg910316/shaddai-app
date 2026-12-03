@@ -60,20 +60,22 @@ AppointmentModel anaAppointment() => AppointmentModel(
   endTime: fromSalon(at(20, 10, 45)),
   status: 'confirmed',
   createdAt: DateTime.utc(2026, 11, 1),
-  booked: const BookedServiceModel(
-    kind: BookedKind.service,
-    id: 'spa',
-    name: BilingualText(es: 'Spa de manos', pt: 'Spa das mãos'),
-    priceCents: 5500,
-    durationMinutes: 45,
-  ),
+  bookedItems: [
+    const BookedServiceModel(
+      kind: BookedKind.service,
+      id: 'spa',
+      name: BilingualText(es: 'Spa de manos', pt: 'Spa das mãos'),
+      priceCents: 5500,
+      durationMinutes: 45,
+    ),
+  ],
 );
 
 /// Lo que la admin tenía a medio agendar.
 final halfBooked = BookingSelection(
   day: at(12, 0),
   start: at(12, 9),
-  item: spaRef,
+  items: [SelectedItem(spaRef)],
 );
 
 const slotGone = 'La hora elegida ya no está disponible. Elige otra.';

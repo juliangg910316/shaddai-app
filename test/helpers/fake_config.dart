@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:shaddai/data/models/calendar_settings_model.dart';
 import 'package:shaddai/data/models/closure_model.dart';
+import 'package:shaddai/data/models/payment_settings_model.dart';
 import 'package:shaddai/data/repositories/config_repository.dart';
 
 /// El calendario y los cierres en memoria, sin Firebase (spec 008, plan § 9).
@@ -16,11 +17,45 @@ import 'package:shaddai/data/repositories/config_repository.dart';
 /// registra ([created], [deleted], [removedBlockedDates], [margins],
 /// [updatedSettings]) y lo envía en vivo. [updateSettings] conserva el
 /// margen y las fechas bloqueadas, como `merge` sin esos campos.
+///
+/// La seña y los datos de Pix (spec 014): [payment] llega en vivo con
+/// [watchPaymentSettings]; [emitPayment] lo cambia; [updatePaymentSettings]
+/// lanza [saveError] o lo registra en [updatedPayments] y lo envía.
 class FakeConfigRepository implements ConfigRepository {
   FakeConfigRepository({
     CalendarSettingsModel? settings,
     this.closures = const [],
+    this.payment = const PaymentSettingsModel(),
   }) : settings = settings ?? CalendarSettingsModel.defaultSettings();
+
+  PaymentSettingsModel payment;
+  final _paymentListeners = <StreamController<PaymentSettingsModel>>[];
+  final updatedPayments = <PaymentSettingsModel>[];
+
+  void emitPayment(PaymentSettingsModel value) {
+    payment = value;
+    for (final listener in List.of(_paymentListeners)) {
+      listener.add(value);
+    }
+  }
+
+  @override
+  Stream<PaymentSettingsModel> watchPaymentSettings() {
+    late final StreamController<PaymentSettingsModel> controller;
+    controller = StreamController(
+      onListen: () => controller.add(payment),
+      onCancel: () => _paymentListeners.remove(controller),
+    );
+    _paymentListeners.add(controller);
+    return controller.stream;
+  }
+
+  @override
+  Future<void> updatePaymentSettings(PaymentSettingsModel value) async {
+    _checkSave();
+    updatedPayments.add(value);
+    emitPayment(value);
+  }
 
   CalendarSettingsModel settings;
   List<ClosureModel> closures;

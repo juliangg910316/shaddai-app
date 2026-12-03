@@ -1,11 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../data/models/deposit_model.dart';
 import '../../../data/repositories/agenda_functions.dart';
 import '../../services/providers/price_list_provider.dart';
 import '../logic/bookable_catalog.dart';
 import '../logic/booking_edit.dart';
 import '../logic/booking_rules.dart';
+import '../logic/deposit.dart';
 import '../logic/salon_time.dart';
 import 'agenda_functions_provider.dart';
 import 'booking_provider.dart';
@@ -77,12 +79,14 @@ EditSaveOutcome editOutcomeOf(AgendaRejection? rejection) =>
     };
 
 /// El resultado de guardar la edición. Con [EditSaveOutcome.ok], [changes]
-/// son los valores que cambiaron (vacío si no cambió nada, RF-17).
+/// son los valores que cambiaron (vacío si no cambió nada, RF-17) y
+/// [payment], los datos de pago si la seña subió (spec 014, RF-22, RF-23).
 class EditSaveResult {
-  const EditSaveResult(this.outcome, [this.changes = const {}]);
+  const EditSaveResult(this.outcome, [this.changes = const {}, this.payment]);
 
   final EditSaveOutcome outcome;
   final Set<EditField> changes;
+  final DepositPaymentData? payment;
 }
 
 /// Guarda la edición del turno tras comprobarla en el servidor (plan D-5).
@@ -100,18 +104,18 @@ class BookingEditor {
     final original = _ref.read(editTargetProvider);
     final selection = _ref.read(bookingSelectionProvider).selection;
     final start = selection.start;
-    final item = selection.item;
     final settings = _ref.read(calendarSettingsProvider).value;
     final catalog = switch (_ref.read(bookableCatalogProvider)) {
       PriceViewReady(:final value) => value,
       _ => null,
     };
-    final bookable = item == null || catalog == null
+    // La copia de cada servicio elegido, en su orden (spec 014, RF-12).
+    final items = selection.items.isEmpty || catalog == null
         ? null
-        : findBookable(catalog, item);
+        : snapshotsOf(catalog, selection.items);
     if (original == null ||
         start == null ||
-        bookable == null ||
+        items == null ||
         settings == null) {
       return failed;
     }
@@ -121,6 +125,7 @@ class BookingEditor {
     final target = _ref.read(editTargetProvider.notifier);
     final day = salonDay(start);
     final EditSaveOutcome outcome;
+    DepositModel? deposit;
     try {
       final data = await repository.fetchEditCheck(
         appointmentId: original.id,
@@ -132,7 +137,7 @@ class BookingEditor {
         original: original,
         current: data.appointment,
         start: start,
-        durationMinutes: bookable.durationMinutes,
+        durationMinutes: durationOfItems(items),
         settings: settings,
         busy: [
           for (final slot in data.busy)
@@ -152,10 +157,6 @@ class BookingEditor {
           EditCheck.changed || EditCheck.ok => EditSaveOutcome.changed,
         };
       } else {
-        final addons = [
-          for (final addon in availableAddons(catalog!, item!))
-            if (selection.addonIds.contains(addon.id)) addon,
-        ];
         // Guarda el servidor, con lo que tenía el turno al comprobarlo, que
         // es lo que se abrió (spec 012, D-1).
         final agenda = _ref.read(agendaFunctionsProvider);
@@ -163,11 +164,13 @@ class BookingEditor {
             .edit(
               id: original.id,
               start: fromSalon(start),
-              booked: snapshotOf(bookable, addons),
+              items: items,
               expected: data.appointment!,
             )
             .timeout(agenda.timeout);
         outcome = editOutcomeOf(saved.rejection);
+        // Lo que pide el servidor: la diferencia si la seña subió (RF-22).
+        deposit = saved.deposit;
       }
     } catch (error) {
       debugPrint('No se pudo guardar la edición del turno: $error');
@@ -183,7 +186,16 @@ class BookingEditor {
           draftOfSelection(selection, catalog!)!,
         );
         target.end();
-        return EditSaveResult(outcome, changes);
+        final payment = paymentAfterSave(
+          deposit: deposit,
+          settings: _ref.read(paymentSettingsProvider).value,
+          appointmentId: original.id,
+          start: fromSalon(start),
+          end: fromSalon(start).add(Duration(minutes: durationOfItems(items))),
+          items: items,
+          difference: true,
+        );
+        return EditSaveResult(outcome, changes, payment);
       case EditSaveOutcome.notEditable ||
           EditSaveOutcome.notActive ||
           EditSaveOutcome.changed:

@@ -16,6 +16,7 @@ import '../../helpers/fake_price_list.dart';
 import '../../helpers/fake_session.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/pump_web_app.dart';
+import '../../helpers/selection_refs.dart';
 
 // "Ahora" es el martes 10/11/2026 a las 7:00 en Curitiba. En la lista de los
 // tests, "Spa de manos" (spa) dura 45 min y cuesta R$ 55; "Mantenimiento"
@@ -39,20 +40,22 @@ final appointment = AppointmentModel(
   endTime: fromSalon(at(10, 45)),
   status: 'confirmed',
   createdAt: bookingTestNow,
-  booked: BookedServiceModel(
-    kind: BookedKind.service,
-    id: 'spa',
-    name: text('Spa de manos', 'Spa das mãos'),
-    priceCents: 5500,
-    durationMinutes: 45,
-    addons: [
-      BookedAddonModel(
-        id: 'chrome',
-        name: text('Cromado', 'Cromado'),
-        priceCents: 1500,
-      ),
-    ],
-  ),
+  bookedItems: [
+    BookedServiceModel(
+      kind: BookedKind.service,
+      id: 'spa',
+      name: text('Spa de manos', 'Spa das mãos'),
+      priceCents: 5500,
+      durationMinutes: 45,
+      addons: [
+        BookedAddonModel(
+          id: 'chrome',
+          name: text('Cromado', 'Cromado'),
+          priceCents: 1500,
+        ),
+      ],
+    ),
+  ],
 );
 
 BusySlot busy(String id, DateTime start, DateTime end) =>
@@ -82,10 +85,10 @@ void main() {
   late FakeBookingRepository bookings;
 
   setUp(() {
-    // Su propio turno y otro de 11:30 a 12:30: a las 10:00 quedan 1 h 30 min
+    // Su propio turno y otro de 12:30 a 13:30: a las 10:00 quedan 2 h 30 min
     // libres sin contar el propio turno.
     bookings = FakeBookingRepository(
-      busy: [busy('t1', at(10), at(10, 45)), busy('x', at(11, 30), at(12, 30))],
+      busy: [busy('t1', at(10), at(10, 45)), busy('x', at(12, 30), at(13, 30))],
     );
   });
 
@@ -102,8 +105,8 @@ void main() {
     );
     await _tap(tester, find.text('EDITAR TURNO'));
     expect(find.byType(BookingForm), findsOneWidget);
-    expect(_selection(tester).item, spa);
-    expect(_selection(tester).addonIds, {'chrome'});
+    expect(_selection(tester).refs, [spa]);
+    expect(_selection(tester).allAddonIds, {'chrome'});
   }
 
   /// "Reservar cita" en el detalle del servicio [id].
@@ -116,9 +119,11 @@ void main() {
   for (final isWeb in [false, true]) {
     final platform = isWeb ? 'Web' : 'Android/iOS';
 
-    testWidgets('$platform: un servicio que cabe vuelve a la edición con la '
-        'misma fecha y hora, el servicio nuevo sin adicionales y el aviso '
-        'con antes → después (RF-27, RF-28)', (tester) async {
+    testWidgets('$platform: un servicio que cabe se añade y vuelve a la '
+        'edición con la misma fecha y hora, el servicio nuevo sin adicionales '
+        'y el aviso con antes → después (RF-27, RF-28; spec 014, D-5)', (
+      tester,
+    ) async {
       await openEdit(tester, isWeb: isWeb);
       await reserveFromDetail(tester, 'gel-maintenance');
 
@@ -126,17 +131,21 @@ void main() {
       expect(find.text('Editar turno'), findsOneWidget);
       expect(_selection(tester).day, DateTime.utc(2026, 11, 10));
       expect(_selection(tester).start, at(10));
-      expect(_selection(tester).item, maintenance);
-      expect(_selection(tester).addonIds, isEmpty);
+      expect(_selection(tester).refs, [spa, maintenance]);
+      expect(_selection(tester).items.first.addonIds, {'chrome'});
+      expect(_selection(tester).items.last.addonIds, isEmpty);
 
-      expect(inSnackBar('Cambiaste el servicio:'), findsOneWidget);
+      expect(inSnackBar('Añadiste un servicio:'), findsOneWidget);
       expect(
-        inSnackBar('Servicio: Spa de manos → Mantenimiento'),
+        inSnackBar(
+          'Servicios: Spa de manos + Cromado → Spa de manos + Cromado, '
+          'Mantenimiento',
+        ),
         findsOneWidget,
       );
-      expect(inSnackBar('Fin: 10:45 → 11:30'), findsOneWidget);
-      expect(inSnackBar('Duración: 45 min → 1 h 30 min'), findsOneWidget);
-      expect(inSnackBar('Total: R\$ 70 → desde R\$ 110'), findsOneWidget);
+      expect(inSnackBar('Fin: 10:45 → 12:15'), findsOneWidget);
+      expect(inSnackBar('Duración: 45 min → 2 h 15 min'), findsOneWidget);
+      expect(inSnackBar('Total: R\$ 70 → desde R\$ 180'), findsOneWidget);
       expect(inSnackBar('Inicio:'), findsNothing);
     });
   }
@@ -148,12 +157,12 @@ void main() {
 
     expect(find.byType(BookingForm), findsOneWidget);
     expect(_selection(tester).start, at(10));
-    expect(_selection(tester).item, spa);
-    expect(_selection(tester).addonIds, {'chrome'});
+    expect(_selection(tester).refs, [spa]);
+    expect(_selection(tester).allAddonIds, {'chrome'});
     expect(
       inSnackBar(
-        'Corto dura 2 h y a esa hora solo hay 1 h 30 min libres. Elige otra '
-        'hora u otro servicio.',
+        'Con Corto el turno dura 2 h 45 min y a esa hora solo hay 2 h 30 min '
+        'libres. Elige otra hora u otro servicio.',
       ),
       findsOneWidget,
     );
@@ -165,8 +174,8 @@ void main() {
     await settleWeb(tester);
 
     expect(find.byType(BookingForm), findsOneWidget);
-    expect(_selection(tester).item, spa);
-    expect(_selection(tester).addonIds, {'chrome'});
+    expect(_selection(tester).refs, [spa]);
+    expect(_selection(tester).allAddonIds, {'chrome'});
     expect(
       inSnackBar('El servicio elegido ya no está disponible.'),
       findsOneWidget,
@@ -181,8 +190,8 @@ void main() {
 
     expect(find.byType(BookingForm), findsOneWidget);
     expect(_selection(tester).start, at(10));
-    expect(_selection(tester).item, spa);
-    expect(_selection(tester).addonIds, {'chrome'});
+    expect(_selection(tester).refs, [spa]);
+    expect(_selection(tester).allAddonIds, {'chrome'});
     expect(find.byType(SnackBar), findsNothing);
   });
 
@@ -220,7 +229,7 @@ void main() {
     expect(find.byType(BookingForm), findsOneWidget);
     expect(find.text('Editar turno'), findsOneWidget);
     expect(_selection(tester).start, at(9));
-    expect(_selection(tester).item, spa);
-    expect(_selection(tester).addonIds, {'chrome'});
+    expect(_selection(tester).refs, [spa]);
+    expect(_selection(tester).allAddonIds, {'chrome'});
   });
 }

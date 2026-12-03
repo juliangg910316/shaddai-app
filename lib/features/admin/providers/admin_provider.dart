@@ -1,9 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
 import '../../../data/models/appointment_model.dart';
 import '../../../data/models/user_model.dart';
 import '../../../data/models/calendar_settings_model.dart';
+import '../../../data/models/payment_settings_model.dart';
 import '../../../data/repositories/config_repository.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../booking/logic/salon_time.dart';
@@ -68,3 +70,25 @@ class AdminController {
 final adminControllerProvider = Provider((ref) {
   return AdminController(ref.watch(configRepositoryProvider));
 });
+
+/// Guarda la seña y los datos de Pix de la admin (spec 014, RF-26, RF-27).
+class AdminDepositSettingsController {
+  AdminDepositSettingsController(this._configRepo);
+
+  final ConfigRepository _configRepo;
+
+  /// Devuelve si se guardó; si no, lo deja en el registro.
+  Future<bool> save(PaymentSettingsModel settings) async {
+    try {
+      await _configRepo.updatePaymentSettings(settings);
+      return true;
+    } catch (error) {
+      debugPrint('No se pudo guardar la seña: $error');
+      return false;
+    }
+  }
+}
+
+final adminDepositSettingsControllerProvider = Provider(
+  (ref) => AdminDepositSettingsController(ref.watch(configRepositoryProvider)),
+);

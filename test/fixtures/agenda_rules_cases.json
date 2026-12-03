@@ -819,7 +819,7 @@
     }
   ],
   "appointmentFields": [
-    "booked",
+    "bookedItems",
     "clientId",
     "clientName",
     "clientPhone",

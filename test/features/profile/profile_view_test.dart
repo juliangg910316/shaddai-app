@@ -29,6 +29,15 @@ DateTime at(int hour, [int minute = 0, int day = 10]) =>
 BilingualText text(String es, String pt) => BilingualText(es: es, pt: pt);
 
 /// Manicura con Decoración.
+/// Un segundo servicio, sin adicionales (spec 014).
+final pedicure = BookedServiceModel(
+  kind: BookedKind.service,
+  id: 'p1',
+  name: text('Pedicura', 'Pedicure'),
+  priceCents: 4000,
+  durationMinutes: 60,
+);
+
 final booked = BookedServiceModel(
   kind: BookedKind.service,
   id: 's1',
@@ -50,6 +59,7 @@ AppointmentModel appointment({
   String status = 'confirmed',
   BookedServiceModel? withBooked,
   bool noBooked = false,
+  List<BookedServiceModel>? items,
 }) {
   final from = fromSalon(start ?? at(9));
   return AppointmentModel(
@@ -61,7 +71,7 @@ AppointmentModel appointment({
     endTime: from.add(const Duration(minutes: 45)),
     status: status,
     createdAt: bookingTestNow,
-    booked: noBooked ? null : (withBooked ?? booked),
+    bookedItems: items ?? (noBooked ? const [] : [withBooked ?? booked]),
   );
 }
 
@@ -146,6 +156,23 @@ void main() {
       );
       expect(inCard(find.text('09:00 – 09:45')), findsOneWidget);
       expect(inCard(find.text('Manicure')), findsOneWidget);
+    });
+
+    testWidgets('con dos servicios, los dos con sus adicionales (spec 014, '
+        'RF-11)', (tester) async {
+      bookings.mine = [
+        appointment(items: [booked, pedicure]),
+      ];
+      await mobile(tester);
+      final manicure = inCard(find.text('Manicura'));
+      final second = inCard(find.text('Pedicura'));
+      expect(manicure, findsOneWidget);
+      expect(second, findsOneWidget);
+      expect(inCard(find.textContaining('Decoración')), findsOneWidget);
+      expect(
+        tester.getTopLeft(second).dy,
+        greaterThan(tester.getTopLeft(manicure).dy),
+      );
     });
 
     testWidgets('esperando confirmación', (tester) async {
@@ -292,6 +319,7 @@ void main() {
       int day,
       String status, {
       bool byClient = false,
+      List<BookedServiceModel> more = const [],
     }) {
       final from = fromSalon(at(15, 0, day));
       return AppointmentModel(
@@ -303,7 +331,7 @@ void main() {
         endTime: from.add(const Duration(minutes: 45)),
         status: status,
         createdAt: bookingTestNow,
-        booked: booked,
+        bookedItems: [booked, ...more],
         cancelledByClient: byClient,
       );
     }
@@ -367,6 +395,21 @@ void main() {
       expect(find.text('Histórico'), findsOneWidget);
       expect(find.text('CANCELADO POR VOCÊ'), findsOneWidget);
       expect(find.text('REALIZADO'), findsOneWidget);
+    });
+
+    testWidgets('un turno pasado con dos servicios los nombra a los dos '
+        '(spec 014, RF-11)', (tester) async {
+      bookings.mine = [
+        past('dos', 3, 'confirmed', more: [pedicure]),
+      ];
+      await mobile(tester);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('history-dos')),
+          matching: find.text('Manicura + Pedicura'),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('sin historial no hay sección (RF-22)', (tester) async {

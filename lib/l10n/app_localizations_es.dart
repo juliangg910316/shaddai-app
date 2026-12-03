@@ -929,7 +929,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get bookingStepTime => 'Hora';
 
   @override
-  String get bookingStepService => 'Servicio';
+  String get bookingServicesTitle => 'Servicios';
 
   @override
   String get bookingStepAddons => 'Adicionales';
@@ -950,12 +950,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String bookingServiceNeedsLongerSlot(String duration) {
-    return 'Este servicio dura $duration: elige una hora con más tiempo libre.';
+    return 'Con este servicio el turno dura $duration: elige una hora con más tiempo libre.';
   }
 
   @override
   String bookingSlotTooShortFor(String duration) {
-    return 'No hay tiempo suficiente a esta hora para un servicio de $duration.';
+    return 'No hay tiempo suficiente a esta hora para un turno de $duration.';
   }
 
   @override
@@ -969,6 +969,11 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get bookingItemUnavailable =>
       'El servicio elegido ya no está disponible.';
+
+  @override
+  String bookingItemRemoved(String name) {
+    return 'Se quitó $name: ya no está disponible.';
+  }
 
   @override
   String get bookingItemChangedOnSave =>
@@ -1027,6 +1032,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get bookingDuration => 'Duración';
 
   @override
+  String get bookingTotalDuration => 'Duración total';
+
+  @override
   String get bookingTotal => 'Total';
 
   @override
@@ -1035,7 +1043,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get bookingEditItemChanged => 'Cambiaste el servicio:';
+  String get bookingEditItemChanged => 'Añadiste un servicio:';
 
   @override
   String bookingEditItemDoesNotFit(
@@ -1043,7 +1051,7 @@ class AppLocalizationsEs extends AppLocalizations {
     String duration,
     String free,
   ) {
-    return '$service dura $duration y a esa hora solo hay $free libres. Elige otra hora u otro servicio.';
+    return 'Con $service el turno dura $duration y a esa hora solo hay $free libres. Elige otra hora u otro servicio.';
   }
 
   @override
@@ -1774,4 +1782,203 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get legalDeleteDeadlineBody =>
       'Desde la app o la web, la cuenta se elimina en el momento. Si nos lo pides por correo o por WhatsApp, lo hacemos en un máximo de 15 días.';
+
+  @override
+  String get adminDepositSection => 'Seña';
+
+  @override
+  String get adminDepositHelp =>
+      'Porcentaje del total que paga la clienta por Pix al agendar, para asegurar el horario. Con 0 no se pide seña.';
+
+  @override
+  String get adminDepositPercent => 'Porcentaje de la seña (%)';
+
+  @override
+  String get adminDepositPercentError => 'Escribe un número entero de 0 a 100.';
+
+  @override
+  String get adminPixKeyType => 'Tipo de clave Pix';
+
+  @override
+  String get adminPixKeyTypeCnpj => 'CNPJ';
+
+  @override
+  String get adminPixKeyTypeCpf => 'CPF';
+
+  @override
+  String get adminPixKeyTypePhone => 'Teléfono';
+
+  @override
+  String get adminPixKeyTypeEmail => 'Correo';
+
+  @override
+  String get adminPixKeyTypeRandom => 'Clave aleatoria';
+
+  @override
+  String get adminPixKeyTypeRequired => 'Elige el tipo de clave.';
+
+  @override
+  String get adminPixKey => 'Clave Pix';
+
+  @override
+  String get adminPixKeyEmpty => 'Escribe la clave Pix.';
+
+  @override
+  String get adminPixKeyInvalid => 'La clave no tiene el formato de ese tipo.';
+
+  @override
+  String get adminPixKeyTooLong => 'La clave es demasiado larga.';
+
+  @override
+  String get adminPixName => 'Nombre del beneficiario';
+
+  @override
+  String get adminPixNameEmpty => 'Escribe el nombre del beneficiario.';
+
+  @override
+  String get adminPixCity => 'Ciudad';
+
+  @override
+  String get adminPixCityEmpty => 'Escribe la ciudad.';
+
+  @override
+  String adminPixTooLong(int max) {
+    return 'Como mucho $max caracteres.';
+  }
+
+  @override
+  String get adminDepositMissingPix =>
+      'Faltan los datos de Pix: hasta completarlos no se pide seña a nadie.';
+
+  @override
+  String get adminDepositSave => 'Guardar seña';
+
+  @override
+  String get adminDepositSaved => 'Seña guardada.';
+
+  @override
+  String get adminDepositSaveError =>
+      'No se pudo guardar la seña. Inténtalo de nuevo.';
+
+  @override
+  String get adminClientDeposit => 'Seña al reservar';
+
+  @override
+  String adminClientDepositSwitch(String name) {
+    return 'Seña al reservar de $name';
+  }
+
+  @override
+  String adminClientDepositError(String name) {
+    return 'No se pudo cambiar la seña de $name. Inténtalo de nuevo.';
+  }
+
+  @override
+  String depositConfirmNote(int percent, String amount) {
+    return 'Para asegurar el horario se cobra una seña del $percent % del total: $amount. Después de agendar verás el QR de Pix.';
+  }
+
+  @override
+  String get depositPaymentTitle => 'Datos de pago';
+
+  @override
+  String depositAmount(String amount) {
+    return 'Seña: $amount';
+  }
+
+  @override
+  String depositDifference(String amount) {
+    return 'Diferencia de la seña: $amount';
+  }
+
+  @override
+  String get depositPaymentHelp =>
+      'Paga con Pix escaneando el QR o copiando el código. Beidis confirmará el turno cuando reciba el pago.';
+
+  @override
+  String get pixCopyAction => 'Copiar código Pix';
+
+  @override
+  String get pixCopied => 'Código copiado';
+
+  @override
+  String pixQrLabel(String amount) {
+    return 'QR de Pix por $amount';
+  }
+
+  @override
+  String get depositViewPayment => 'Ver datos de pago';
+
+  @override
+  String depositPendingChip(String amount) {
+    return 'Seña pendiente · $amount';
+  }
+
+  @override
+  String depositChip(String amount) {
+    return 'Seña $amount';
+  }
+
+  @override
+  String get policyTitle => 'Política de cancelación';
+
+  @override
+  String get policyIntro => 'Nuestra política de reservas:';
+
+  @override
+  String get policyConfirmed =>
+      'El horario se confirma después del pago de la seña.';
+
+  @override
+  String policyDeadline(String margin) {
+    return 'Las cancelaciones y los cambios de horario deben solicitarse con al menos $margin de antelación.';
+  }
+
+  @override
+  String policyLate(String margin) {
+    return 'En caso de inasistencia, cancelación o cambio de horario con menos de $margin, la seña podrá retenerse, según las condiciones informadas previamente y la legislación aplicable.';
+  }
+
+  @override
+  String get policyRefund =>
+      'Para las solicitudes hechas dentro del plazo, el importe podrá devolverse o usarse en una nueva reserva, según lo que elija la clienta.';
+
+  @override
+  String get policyExceptional =>
+      'Se respetarán las situaciones excepcionales y los derechos legales de cancelación.';
+
+  @override
+  String get policyClosing1 =>
+      'Esta medida no es solo una cuestión de dinero. Es una cuestión de respeto, compromiso y valoración de un trabajo que empieza mucho antes de que te sientes a mi mesa.';
+
+  @override
+  String get policyClosing2 =>
+      'Así como respeto tu tiempo, te agradezco que respetes el mío. 💚';
+
+  @override
+  String policyHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count horas',
+      one: '1 hora',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String policyMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutos',
+      one: '1 minuto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String policyHoursAndMinutes(String hours, String minutes) {
+    return '$hours y $minutes';
+  }
 }

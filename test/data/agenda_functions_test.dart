@@ -4,6 +4,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shaddai/data/models/appointment_model.dart';
 import 'package:shaddai/data/models/booked_service_model.dart';
+import 'package:shaddai/data/models/deposit_model.dart';
 import 'package:shaddai/data/models/price_list_model.dart';
 import 'package:shaddai/data/repositories/agenda_functions.dart';
 
@@ -77,7 +78,7 @@ final _current = AppointmentModel(
   endTime: DateTime.utc(2026, 11, 24, 14),
   status: 'waiting_confirmation',
   createdAt: DateTime.utc(2026, 11, 20),
-  booked: _mani,
+  bookedItems: [_mani],
 );
 
 /// Llamar a las funciones de la agenda desde la app (spec 012, RF-16,
@@ -95,7 +96,7 @@ void main() {
       () async {
         final functions = _FakeFunctions(() => {'id': 't1'});
         final result = await agenda(functions)
-            .book(id: 't1', start: _start, booked: _mani);
+            .book(id: 't1', start: _start, items: const [_mani]);
 
         expect(result.isOk, isTrue);
         expect(result.id, 't1');
@@ -105,17 +106,46 @@ void main() {
         expect(call.data, {
           'id': 't1',
           'start': '2026-11-24T13:00:00.000Z',
-          'item': {'kind': 'service', 'id': 'mani'},
-          'addonIds': ['deco'],
-          'booked': _mani.toMap(),
+          'items': [
+            {
+              'kind': 'service',
+              'id': 'mani',
+              'addonIds': ['deco'],
+            },
+          ],
+          'booked': [_mani.toMap()],
         });
       },
     );
 
+    test('varios servicios (spec 014): cada elemento en su orden con sus '
+        'adicionales, una copia por elemento', () async {
+      const combo = BookedServiceModel(
+        kind: BookedKind.combo,
+        id: 'combo1',
+        name: BilingualText(es: 'Manos y pies', pt: 'Mãos e pés'),
+        priceCents: 6000,
+        durationMinutes: 120,
+      );
+      final functions = _FakeFunctions(() => {'id': 't1'});
+      await agenda(functions)
+          .book(id: 't1', start: _start, items: const [combo, _mani]);
+      final data = functions.calls.single.data! as Map;
+      expect(data['items'], [
+        {'kind': 'combo', 'id': 'combo1', 'addonIds': <String>[]},
+        {
+          'kind': 'service',
+          'id': 'mani',
+          'addonIds': ['deco'],
+        },
+      ]);
+      expect(data['booked'], [combo.toMap(), _mani.toMap()]);
+    });
+
     test('el inicio va en UTC aunque llegue en hora local', () async {
       final functions = _FakeFunctions(() => {'id': 't1'});
       await agenda(functions)
-          .book(id: 't1', start: _start.toLocal(), booked: _mani);
+          .book(id: 't1', start: _start.toLocal(), items: const [_mani]);
       expect(
         (functions.calls.single.data! as Map)['start'],
         '2026-11-24T13:00:00.000Z',
@@ -127,13 +157,13 @@ void main() {
       await agenda(functions).book(
         id: 't1',
         start: _start,
-        booked: _mani,
+        items: const [_mani],
         recipient: const AgendaAccountRecipient('bea'),
       );
       await agenda(functions).book(
         id: 't2',
         start: _start,
-        booked: _mani,
+        items: const [_mani],
         recipient: const AgendaGuestRecipient(
           name: 'Carla',
           phone: '41966660000',
@@ -153,7 +183,7 @@ void main() {
       await agenda(functions).edit(
         id: 't1',
         start: DateTime.utc(2026, 11, 24, 17),
-        booked: _mani,
+        items: const [_mani],
         expected: _current,
       );
       final call = functions.calls.single;
@@ -161,14 +191,19 @@ void main() {
       expect(call.data, {
         'id': 't1',
         'start': '2026-11-24T17:00:00.000Z',
-        'item': {'kind': 'service', 'id': 'mani'},
-        'addonIds': ['deco'],
-        'booked': _mani.toMap(),
+        'items': [
+          {
+            'kind': 'service',
+            'id': 'mani',
+            'addonIds': ['deco'],
+          },
+        ],
+        'booked': [_mani.toMap()],
         'expected': {
           'startTime': '2026-11-24T13:00:00.000Z',
           'endTime': '2026-11-24T14:00:00.000Z',
           'status': 'waiting_confirmation',
-          'booked': _mani.toMap(),
+          'bookedItems': [_mani.toMap()],
           'clientId': 'ana',
           'clientName': 'Ana',
           'clientPhone': '41999990000',
@@ -196,7 +231,7 @@ void main() {
         await agenda(functions).edit(
           id: 't1',
           start: _start,
-          booked: _mani,
+          items: const [_mani],
           expected: old,
           recipient: const AgendaGuestRecipient(
             name: 'Carla',
@@ -204,7 +239,8 @@ void main() {
           ),
         );
         final data = functions.calls.single.data! as Map;
-        expect((data['expected'] as Map)['booked'], isNull);
+        expect((data['expected'] as Map)['bookedItems'], isEmpty);
+        expect((data['expected'] as Map).containsKey('booked'), isFalse);
         expect((data['expected'] as Map)['clientId'], isNull);
         expect((data['expected'] as Map)['clientPhotoUrl'], isNull);
         expect(data['recipient'], {'name': 'Carla', 'phone': '41966660000'});
@@ -224,6 +260,38 @@ void main() {
         'start': '2026-11-24T17:00:00.000Z',
         'end': '2026-11-24T19:00:00.000Z',
       });
+    });
+  });
+
+  group('la seña en la respuesta (spec 014, D-4)', () {
+    test('reservar y editar leen la seña que devuelve el servidor', () async {
+      final functions = _FakeFunctions(
+        () => {
+          'id': 't1',
+          'deposit': {'percent': 30, 'cents': 1050, 'dueCents': 150},
+        },
+      );
+      const deposit = DepositModel(percent: 30, cents: 1050, dueCents: 150);
+      final booked = await agenda(functions)
+          .book(id: 't1', start: _start, items: const [_mani]);
+      expect(booked.deposit, deposit);
+      final edited = await agenda(
+        functions,
+      ).edit(id: 't1', start: _start, items: const [_mani], expected: _current);
+      expect(edited.deposit, deposit);
+    });
+
+    test('sin seña, una seña ilegible o un servidor antiguo: null', () async {
+      for (final response in <Object?>[
+        {'id': 't1', 'deposit': null},
+        {'id': 't1', 'deposit': 'x'},
+        {'id': 't1'},
+      ]) {
+        final result = await agenda(_FakeFunctions(() => response))
+            .book(id: 't1', start: _start, items: const [_mani]);
+        expect(result.isOk, isTrue);
+        expect(result.deposit, isNull, reason: '$response');
+      }
     });
   });
 
@@ -255,7 +323,7 @@ void main() {
               details: {'reason': reason},
             ),
           ),
-        ).book(id: 't1', start: _start, booked: _mani);
+        ).book(id: 't1', start: _start, items: const [_mani]);
         expect(result.isOk, isFalse);
         expect(result.rejection, rejection);
         expect(result.conflictIds, isEmpty);
@@ -288,7 +356,7 @@ void main() {
           _FakeFunctions(
             () => throw _error('permission-denied', details: details),
           ),
-        ).book(id: 't1', start: _start, booked: _mani);
+        ).book(id: 't1', start: _start, items: const [_mani]);
         expect(
           result.rejection,
           AgendaRejection.notAllowed,
@@ -300,7 +368,7 @@ void main() {
     test('datos con otra forma → invalid', () async {
       final result = await agenda(
         _FakeFunctions(() => throw _error('invalid-argument')),
-      ).book(id: 't1', start: _start, booked: _mani);
+      ).book(id: 't1', start: _start, items: const [_mani]);
       expect(result.rejection, AgendaRejection.invalid);
     });
   });
@@ -318,7 +386,7 @@ void main() {
     for (final MapEntry(key: why, value: error) in failures.entries) {
       test('$why → failed', () async {
         final result = await agenda(_FakeFunctions(() => throw error()))
-            .book(id: 't1', start: _start, booked: _mani);
+            .book(id: 't1', start: _start, items: const [_mani]);
         expect(result.rejection, AgendaRejection.failed);
       });
     }
@@ -331,7 +399,7 @@ void main() {
         agenda(
           slow,
           timeout: const Duration(milliseconds: 10),
-        ).book(id: 't1', start: _start, booked: _mani),
+        ).book(id: 't1', start: _start, items: const [_mani]),
         throwsA(isA<TimeoutException>()),
       );
     });
@@ -339,7 +407,7 @@ void main() {
     test('el plazo de la función agotado → TimeoutException', () async {
       await expectLater(
         agenda(_FakeFunctions(() => throw _error('deadline-exceeded')))
-            .book(id: 't1', start: _start, booked: _mani),
+            .book(id: 't1', start: _start, items: const [_mani]),
         throwsA(isA<TimeoutException>()),
       );
     });

@@ -78,7 +78,7 @@ describe('la sesión', () => {
       NOW,
       new MemoryLog(),
     );
-    assert.deepEqual(result, { id: 't1' });
+    assert.deepEqual(result, { id: 't1', deposit: null });
     assert.equal(store.appointments.get('t1')?.clientId, 'ana');
   });
 
@@ -223,7 +223,7 @@ describe('los rechazos de la agenda', () => {
       NOW,
       log,
     );
-    assert.deepEqual(edited, { id: 't1' });
+    assert.deepEqual(edited, { id: 't1', deposit: null });
     assert.deepEqual(store.appointments.get('t1')?.startTime, new Date('2026-11-24T17:00:00.000Z'));
 
     const closure = await handleSaveClosure(
@@ -276,8 +276,98 @@ describe('turnos de antes de la spec 005', () => {
       NOW,
       new MemoryLog(),
     );
-    assert.deepEqual(result, { id: 'viejo' });
-    assert.deepEqual(store.appointments.get('viejo')?.booked, MANI);
+    assert.deepEqual(result, { id: 'viejo', deposit: null });
+    assert.deepEqual(store.appointments.get('viejo')?.bookedItems, [MANI]);
+  });
+});
+
+/** La petición con varios elementos (spec 014, plan § 3.2). */
+const itemsData = (overrides: Record<string, unknown> = {}) => ({
+  id: 't1',
+  start: '2026-11-24T13:00:00.000Z',
+  items: [{ kind: 'service', id: 'mani', addonIds: [] }],
+  booked: [MANI],
+  ...overrides,
+});
+
+describe('varios servicios (spec 014)', () => {
+  test('la petición con items y la lista de copias reserva', async () => {
+    const store = salon();
+    const result = await handleBookAppointment({ auth: { uid: 'ana' }, data: itemsData() }, store, NOW, new MemoryLog());
+    assert.deepEqual(result, { id: 't1', deposit: null });
+    assert.deepEqual(store.appointments.get('t1')?.bookedItems, [MANI]);
+  });
+
+  test('la petición antigua (item, addonIds, booked) sigue valiendo (D-3)', async () => {
+    const store = salon();
+    await handleBookAppointment({ auth: { uid: 'ana' }, data: bookData() }, store, NOW, new MemoryLog());
+    assert.deepEqual(store.appointments.get('t1')?.bookedItems, [MANI]);
+  });
+
+  const invalid: [string, unknown][] = [
+    ['items y item a la vez', itemsData({ item: { kind: 'service', id: 'mani' } })],
+    ['items que no son una lista', itemsData({ items: { kind: 'service', id: 'mani', addonIds: [] } })],
+    ['un elemento sin adicionales', itemsData({ items: [{ kind: 'service', id: 'mani' }] })],
+    ['un elemento con campos de más', itemsData({ items: [{ kind: 'service', id: 'mani', addonIds: [], x: 1 }] })],
+    ['copias que no son una lista', itemsData({ booked: MANI })],
+    ['una copia que no es un mapa', itemsData({ booked: ['mani'] })],
+  ];
+  for (const [why, data] of invalid) {
+    test(`invalid-argument: ${why}`, async () => {
+      const error = await httpsError(handleBookAppointment({ auth: { uid: 'ana' }, data }, salon(), NOW, new MemoryLog()));
+      assert.equal(error.code, 'invalid-argument');
+    });
+  }
+
+  test('sin elementos → failed-precondition invalid', async () => {
+    const error = await httpsError(
+      handleBookAppointment({ auth: { uid: 'ana' }, data: itemsData({ items: [], booked: [] }) }, salon(), NOW, new MemoryLog()),
+    );
+    assert.equal(error.code, 'failed-precondition');
+    assert.deepEqual(error.details, { reason: 'invalid' });
+  });
+
+  test('editar: expected con bookedItems, o con el booked de una app antigua', async () => {
+    const base = {
+      startTime: '2026-11-24T13:00:00.000Z',
+      endTime: '2026-11-24T14:00:00.000Z',
+      status: 'waiting_confirmation',
+      clientId: 'ana',
+      clientName: 'Ana',
+      clientPhone: '41999990000',
+      clientPhotoUrl: null,
+      createdByAdmin: false,
+    };
+    for (const expected of [{ ...base, bookedItems: [MANI] }, { ...base, booked: MANI }]) {
+      const store = salon();
+      await handleBookAppointment({ auth: { uid: 'ana' }, data: itemsData() }, store, NOW, new MemoryLog());
+      const result = await handleEditAppointment(
+        { auth: { uid: 'ana' }, data: itemsData({ start: '2026-11-24T17:00:00.000Z', expected }) },
+        store,
+        NOW,
+        new MemoryLog(),
+      );
+      assert.deepEqual(result, { id: 't1', deposit: null });
+    }
+  });
+
+  test('editar: expected con booked y bookedItems a la vez, o sin ninguno → invalid-argument', async () => {
+    const base = {
+      startTime: '2026-11-24T13:00:00.000Z',
+      endTime: '2026-11-24T14:00:00.000Z',
+      status: 'waiting_confirmation',
+      clientId: 'ana',
+      clientName: 'Ana',
+      clientPhone: '41999990000',
+      clientPhotoUrl: null,
+      createdByAdmin: false,
+    };
+    for (const expected of [{ ...base, booked: MANI, bookedItems: [MANI] }, base, { ...base, bookedItems: MANI }]) {
+      const error = await httpsError(
+        handleEditAppointment({ auth: { uid: 'ana' }, data: itemsData({ expected }) }, salon(), NOW, new MemoryLog()),
+      );
+      assert.equal(error.code, 'invalid-argument', JSON.stringify(expected));
+    }
   });
 });
 
@@ -310,5 +400,23 @@ describe('index.ts', () => {
         name,
       );
     }
+  });
+});
+
+describe('la seña en la respuesta (spec 014, T9)', () => {
+  const PAYMENT = {
+    depositPercent: 30,
+    pixKeyType: 'cnpj',
+    pixKey: '12345678000195',
+    pixName: 'Studio Shaddai',
+    pixCity: 'Curitiba',
+  };
+
+  test('la petición antigua de un solo servicio también calcula la seña (D-3)', async () => {
+    const store = salon();
+    store.payment = PAYMENT;
+    const result = await handleBookAppointment({ auth: { uid: 'ana' }, data: bookData() }, store, NOW, new MemoryLog());
+    assert.deepEqual(result, { id: 't1', deposit: { percent: 30, cents: 900, dueCents: 900 } });
+    assert.deepEqual(store.appointments.get('t1')?.deposit, { percent: 30, cents: 900, dueCents: 900 });
   });
 });

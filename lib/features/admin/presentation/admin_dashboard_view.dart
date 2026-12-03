@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../booking/logic/booked_label.dart';
 import '../../../core/platform/external_links.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/theme/brand_colors.dart';
@@ -16,6 +17,7 @@ import '../../booking/logic/whatsapp.dart';
 import '../../booking/logic/closures.dart';
 import '../../booking/presentation/booking_notices.dart';
 import '../../booking/providers/booking_provider.dart';
+import '../../services/logic/price_list_view_logic.dart';
 import '../../services/presentation/price_list_notices.dart';
 import '../logic/admin_agenda.dart';
 import '../providers/admin_appointment_actions_provider.dart';
@@ -26,7 +28,6 @@ import 'admin_closures_view.dart';
 import 'admin_navigation.dart';
 import 'admin_push_disabled_card.dart';
 import '../../../data/models/appointment_model.dart';
-import '../../../data/models/booked_service_model.dart';
 
 class AdminDashboardView extends ConsumerWidget {
   const AdminDashboardView({super.key});
@@ -500,6 +501,9 @@ class _AppointmentCard extends ConsumerWidget {
       if (appointment.status == 'cancelled' && appointment.cancelledByClient)
         l10n.adminAppointmentCancelledByClient,
     ];
+    // La seña pedida, pendiente mientras espera confirmación (spec 014,
+    // RF-34, RF-35).
+    final depositMark = agendaDepositMark(appointment);
 
     return FlatCard(
       key: ValueKey('agenda-appointment-${appointment.id}'),
@@ -594,12 +598,47 @@ class _AppointmentCard extends ConsumerWidget {
               ),
             ],
           ),
+          if (depositMark != null) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Icon(
+                  depositMark.pending
+                      ? Icons.hourglass_top
+                      : Icons.payments_outlined,
+                  size: 18,
+                  color: depositMark.pending
+                      ? brand.accentIcon
+                      : brand.inkMuted,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    depositMark.pending
+                        ? l10n.depositPendingChip(
+                            formatPrice(depositMark.cents),
+                          )
+                        : l10n.depositChip(formatPrice(depositMark.cents)),
+                    style: AppText.sans(
+                      size: 14,
+                      weight: depositMark.pending
+                          ? FontWeight.w600
+                          : FontWeight.w400,
+                      color: depositMark.pending
+                          ? brand.accentText
+                          : brand.inkMuted,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
           // Lo reservado y sus adicionales, en el idioma activo (spec 005,
-          // RF-52). Los turnos sin esa copia no la muestran.
-          if (appointment.booked case final booked?) ...[
+          // RF-52; spec 014, RF-11). Los turnos sin esa copia no la muestran.
+          if (appointment.bookedItems.isNotEmpty) ...[
             const SizedBox(height: 12),
             Text(
-              bookedLabel(booked, l10n.localeName),
+              bookedItemsLabel(appointment.bookedItems, l10n.localeName),
               style: AppText.sans(size: 14, color: brand.ink, height: 1.4),
             ),
           ],
@@ -715,14 +754,6 @@ class _ConfirmButtonState extends ConsumerState<_ConfirmButton> {
     );
   }
 }
-
-/// Lo reservado en un turno: el servicio o combo y sus adicionales, en el
-/// idioma [language]. Lo comparten la agenda y los cierres (spec 008, RF-5).
-String bookedLabel(BookedServiceModel booked, String language) => [
-  booked.name.of(language),
-  if (booked.addons.isNotEmpty)
-    booked.addons.map((addon) => addon.name.of(language)).join(', '),
-].join(' · ');
 
 /// Un cierre en la agenda del día: "CERRADO" y sus horas o "Todo el día"
 /// (spec 008, RF-9).

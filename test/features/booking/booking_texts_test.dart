@@ -17,7 +17,9 @@ const _removedBySpec010 = {
 const _keys = [
   'bookingStepDate',
   'bookingStepTime',
-  'bookingStepService',
+  'bookingServicesTitle',
+  'bookingItemRemoved',
+  'bookingTotalDuration',
   'bookingStepAddons',
   'bookingStepSummary',
   'bookingSalonTimeNote',
