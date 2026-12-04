@@ -30,6 +30,14 @@
           }
         },
         {
+          "client_id": "788834679654-ktcq575l06nh2mr60lga8phm2id346b8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.juliangg.shaddai",
+            "certificate_hash": "da0c0a926b6981ccc2174ab8c2ce262511bab8f7"
+          }
+        },
+        {
           "client_id": "788834679654-lq43mdh37nlgsfbvi8hhumm6if2sou8f.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
