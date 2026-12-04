@@ -177,7 +177,7 @@ LegalPageView.initState: lang = languageFromQuery(uri.queryParameters['lang'])
 
 ## 6. Pasos manuales (en `release-check.md`)
 
-1. **Cuentas:** el número D-U-N-S de Studio Shaddai, la cuenta de organización de Google Play (25 USD) y el Apple Developer Program como organización (99 USD al año). Son del autor.
+1. **Cuentas (cambio del 2026-12-03):** las cuentas personales de desarrollador del autor: Google Play Console «Para mí» (25 USD, pago único) y el Apple Developer Program como persona (99 USD al año). Sin D-U-N-S. En Google Play, la prueba cerrada (12 personas durante 14 días) antes de pedir el acceso a producción (RF-20a).
 2. **Apple:**
    - En el App ID `com.juliangg.shaddai`, activar Sign in with Apple y Push Notifications.
    - Crear un Service ID para Web y Android, con el dominio `shaddai-68df1.firebaseapp.com` y la dirección de retorno `https://shaddai-68df1.firebaseapp.com/__/auth/handler`.

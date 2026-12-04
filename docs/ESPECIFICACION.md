@@ -28,7 +28,7 @@
 | Seña | Pix fuera de la app: la app muestra el QR y el código, y la admin comprueba el pago en su banco y confirma el turno (spec 014) |
 | Hosting web | Hostinger, dominio dshaddai.com |
 | Backend | Firebase (Auth, Firestore, Cloud Messaging, Cloud Functions) |
-| Publicación | Google Play y App Store con cuentas de organización de Studio Shaddai, solo en Brasil, con prueba previa (spec 013); web en dshaddai.com con política de privacidad y página de borrado de la cuenta; versión mínima obligatoria en Android/iOS. Pasos manuales en `specs/013-publicacion/release-check.md` |
+| Publicación | Google Play y App Store con las cuentas personales de desarrollador del autor (cambio del 2026-12-03; la responsable de los datos sigue siendo Studio Shaddai con su CNPJ), solo en Brasil, con prueba previa y, en Google Play, la prueba cerrada de 12 personas y 14 días antes de la primera publicación (spec 013); web en dshaddai.com con política de privacidad y página de borrado de la cuenta; versión mínima obligatoria en Android/iOS. Pasos manuales en `specs/013-publicacion/release-check.md` |
 | Navegación | Cada spec define la suya |
 
 ## 3. Roles

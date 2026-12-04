@@ -9,9 +9,11 @@ Proyecto de Firebase: `shaddai-68df1`. Identificador de la app en Android y en i
 
 ## 1. Cuentas (RF-18)
 
-- [ ] Pedir el número **D-U-N-S** de Studio Shaddai (gratis en la página de Apple para desarrolladores; tarda unos días). Las dos tiendas lo piden para una cuenta de organización.
-- [ ] Crear la cuenta de **organización** de Google Play Console (25 USD, pago único), a nombre de Studio Shaddai, con el D-U-N-S.
-- [ ] Inscribirse en el **Apple Developer Program como organización** (99 USD al año), con el D-U-N-S.
+Cuentas personales del autor (cambio del 2026-12-03): en ellas publicará también sus otras apps. No hace falta el D-U-N-S.
+
+- [ ] Crear la cuenta **personal** de Google Play Console («Para mí», 25 USD, pago único), con el nombre de desarrollador público del autor, y verificar la identidad, el teléfono y un dispositivo Android.
+- [ ] Inscribirse en el **Apple Developer Program como persona** (99 USD al año). La App Store mostrará el nombre legal del autor como vendedor.
+- [ ] Cumplir las políticas de las tiendas en todas las apps de la cuenta: una suspensión por otra app afectaría también a esta. Si el salón necesita su propia cuenta más adelante, la app se transfiere conservando su identificador, sus instalaciones y sus reseñas.
 
 ## 2. Apple (RF-7, RF-8, RF-21)
 
@@ -24,7 +26,7 @@ En [developer.apple.com](https://developer.apple.com/account/resources):
 - [ ] Crear una clave `.p8` con **Sign in with Apple** y otra con **Apple Push Notifications service (APNs)**. Apuntar el **Key ID** de cada una y el **Team ID** de la cuenta. Apple solo deja bajar cada clave una vez.
 - [ ] En Firebase, **Project settings → Cloud Messaging → Apple app configuration**: subir la clave APNs con su Key ID y el Team ID.
 - [ ] En Firebase, **Authentication → Sign-in method → Apple**: activarlo, con el Services ID, el Team ID, el Key ID y la clave de Sign in with Apple.
-- [ ] En Xcode, abrir `ios/Runner.xcworkspace` y, en **Signing & Capabilities**, elegir el equipo de la organización. Comprobar que aparecen **Sign in with Apple** y **Push Notifications** (vienen de `Runner.entitlements`).
+- [ ] En Xcode, abrir `ios/Runner.xcworkspace` y, en **Signing & Capabilities**, elegir el equipo personal del autor. Comprobar que aparecen **Sign in with Apple** y **Push Notifications** (vienen de `Runner.entitlements`).
 
 ## 3. Firebase Authentication y Google (RF-3)
 
@@ -97,6 +99,8 @@ Apple revisa la app con una cuenta que le damos; sin ella, suele rechazarla.
 
 La prueba interna de Play y TestFlight, con la admin y al menos dos clientas invitadas, con la app que baja de las tiendas (no la de `flutter run`).
 
+- [ ] **Prueba cerrada de Google Play** (RF-20a, solo antes de la primera publicación): crear la pista de prueba cerrada con el mismo `.aab`, invitar a unas 15 personas con cuenta de Google (mínimo 12), que acepten, instalen y sigan apuntadas **14 días seguidos**. Anotar lo que encuentren y, al terminar, pedir el **acceso a producción** en el panel (cuestionario sobre la prueba).
+
 - [ ] **Google en las apps de las tiendas** (RF-7): entrar con Google en Android y en iPhone.
 - [ ] **Apple en las tres plataformas** (RF-21 a RF-26):
   - [ ] iPhone: la hoja de Apple del sistema. Probar a ocultar el correo.
@@ -130,7 +134,8 @@ La prueba interna de Play y TestFlight, con la admin y al menos dos clientas inv
 
 ## Resultado
 
-- [ ] Cuentas de organización activas en las dos tiendas.
+- [ ] Cuentas personales del autor activas en las dos tiendas.
+- [ ] Prueba cerrada de Google Play terminada (12 personas, 14 días) y acceso a producción concedido.
 - [ ] Apple configurado: App ID, Services ID, claves en Firebase.
 - [ ] Dominios y orígenes de Google autorizados.
 - [ ] Web publicada en `https://dshaddai.com` y comprobada (paso 6).

@@ -10,7 +10,7 @@ El objetivo es que cualquier clienta de Curitiba pueda instalar la app desde Goo
 - **Visitante sin sesión**: abre dshaddai.com o instala la app; ve la política de privacidad y cómo borrar la cuenta sin iniciar sesión.
 - **Clienta**: usa la app publicada como hasta ahora, y puede entrar con Google o con Apple. Si su app es demasiado vieja, se le pide que la actualice.
 - **Admin**: usa la app publicada y recibe los avisos push también en iPhone.
-- **Autor**: publica las versiones, fija la versión mínima y mantiene las fichas de las tiendas.
+- **Autor**: desarrollador y dueño de la app (el salón es suyo y de su esposa). La publica con sus cuentas personales de desarrollador, fija la versión mínima y mantiene las fichas de las tiendas.
 
 ## Historias de usuario
 - HU-1. Como clienta, quiero instalar la app desde la tienda de mi teléfono o abrir dshaddai.com para reservar sin pedírselo a nadie.
@@ -26,6 +26,8 @@ El objetivo es que cualquier clienta de Curitiba pueda instalar la app desde Goo
 - **Versión mínima**: la versión más antigua de la app de Android/iOS que el servidor deja usar. La fija el autor.
 - **Correo oculto de Apple**: la dirección que Apple da en lugar del correo real si la persona elige ocultarlo; los mensajes que se le envíen llegan a su correo real.
 - **Prueba previa**: la prueba interna de Google Play y TestFlight de Apple, con la admin y algunas clientas invitadas, antes de publicar para todas.
+- **Cuenta de desarrollador**: la cuenta personal del autor en cada tienda, con la que también publica sus otras apps (cambio del 2026-12-03). En la tienda, el desarrollador es el autor; el nombre de la app es «Studio Shaddai», y la responsable de los datos sigue siendo Studio Shaddai con su CNPJ.
+- **Prueba cerrada**: la prueba de Google Play que exige a las cuentas personales nuevas antes de su primera publicación: al menos 12 personas invitadas con la app instalada durante 14 días seguidos.
 
 ## Requisitos funcionales
 
@@ -55,9 +57,10 @@ El objetivo es que cualquier clienta de Curitiba pueda instalar la app desde Goo
 - RF-17: CUANDO una persona toca uno de esos enlaces en Android/iOS, EL SISTEMA abre la página en el navegador.
 
 ### Tiendas
-- RF-18: EL SISTEMA está en Google Play y en la App Store con cuentas de organización a nombre de Studio Shaddai, disponible en Brasil, con su ficha en portugués y en español: nombre, descripción, icono, capturas de pantalla de Android/iOS y el enlace a la política de privacidad.
+- RF-18: EL SISTEMA está en Google Play y en la App Store, publicada con las cuentas personales de desarrollador del autor (cambio del 2026-12-03), disponible en Brasil, con su ficha en portugués y en español: nombre, descripción, icono, capturas de pantalla de Android/iOS y el enlace a la política de privacidad.
 - RF-19: EL SISTEMA declara en cada tienda los datos que recoge y para qué, igual que la política de privacidad, y que la cuenta se puede borrar desde la app y desde la página de borrado.
 - RF-20: CUANDO hay una versión nueva, EL SISTEMA pasa primero por la prueba previa (prueba interna de Google Play y TestFlight) con la admin y las clientas invitadas, y solo después de que el autor la apruebe se publica para todas.
+- RF-20a: ANTES de la primera publicación en Google Play, EL SISTEMA pasa por la prueba cerrada (al menos 12 personas invitadas durante 14 días seguidos) y el autor pide el acceso a producción; sin él no se publica (cambio del 2026-12-03).
 
 ### Iniciar sesión con Apple (cambio del 2026-11-24)
 - RF-21: EL SISTEMA ofrece «Iniciar sesión con Apple» junto a «Iniciar sesión con Google» en la pantalla de inicio de sesión y en la invitación a iniciar sesión de Reservas, en Android, iOS y Web.
@@ -77,8 +80,8 @@ El objetivo es que cualquier clienta de Curitiba pueda instalar la app desde Goo
 
 ## Plataformas
 - **Web:** se publica en dshaddai.com (Hostinger). Lleva las páginas legales y su enlace en el pie de la landing y en el inicio de sesión. No tiene versión mínima. Iniciar sesión con Apple abre la ventana de Apple.
-- **Android:** Google Play, cuenta de organización, prueba interna antes de cada publicación. Versión mínima y enlaces legales en el inicio de sesión y el perfil. Iniciar sesión con Apple abre la página de Apple.
-- **iOS:** App Store, cuenta de organización, TestFlight antes de cada publicación. Avisos push reales a la admin. Iniciar sesión con Apple usa la hoja del sistema (Face ID o código). Versión mínima y enlaces legales en el inicio de sesión y el perfil.
+- **Android:** Google Play, cuenta personal del autor; prueba cerrada antes de la primera publicación y prueba interna antes de cada una. Versión mínima y enlaces legales en el inicio de sesión y el perfil. Iniciar sesión con Apple abre la página de Apple.
+- **iOS:** App Store, cuenta personal del autor (la tienda muestra su nombre legal como vendedor), TestFlight antes de cada publicación. Avisos push reales a la admin. Iniciar sesión con Apple usa la hoja del sistema (Face ID o código). Versión mínima y enlaces legales en el inicio de sesión y el perfil.
 
 ## Navegación
 - **Web:** pie de la landing → política de privacidad; inicio de sesión → política de privacidad; perfil → política de privacidad. Desde la política se llega a la página de borrado y se vuelve a la landing con el logo. Las páginas legales tienen su propia dirección, que se puede abrir y compartir.
@@ -97,6 +100,9 @@ El objetivo es que cualquier clienta de Curitiba pueda instalar la app desde Goo
 - Una clienta entra con Apple por segunda vez en otro dispositivo: Apple ya no da su nombre, pero su ficha ya lo tiene y no se le vuelve a pedir (RF-23).
 - Una clienta con cuenta de Google usa Apple con el mismo correo: no se crea otra cuenta; se le dice que entre con Google (RF-24).
 - Una clienta bloqueada entra con Apple: se la rechaza igual que con Google (RF-22).
+- Menos de 12 personas siguen en la prueba cerrada los 14 días: Google no da el acceso a producción y la prueba se repite; por eso se invita a unas 15 (RF-20a).
+- Google o Apple suspenden la cuenta del autor por otra de sus apps: la app del salón cae con ella. El autor cumple las políticas de las tiendas en todas sus apps; si el salón necesita su propia cuenta más adelante, la app se transfiere a ella conservando su identificador, sus instalaciones y sus reseñas.
+- Una clienta ve el nombre del autor como desarrollador en la tienda: la ficha y la política dicen que la app es de Studio Shaddai, responsable de los datos (RF-13).
 
 ## Fuera de alcance
 - Términos de uso que la clienta acepte al registrarse.
@@ -108,11 +114,13 @@ El objetivo es que cualquier clienta de Curitiba pueda instalar la app desde Goo
 - Instalar la web como app (PWA) o usarla sin conexión.
 - Unir en una sola cuenta la de Google y la de Apple de la misma persona.
 - Otros métodos de inicio de sesión (correo y contraseña, teléfono, Facebook).
+- Cuentas de organización a nombre de Studio Shaddai y el número D-U-N-S (cambio del 2026-12-03); transferir la app a ellas queda para más adelante.
 
 ## Criterios de finalización
 - dshaddai.com abre la landing con HTTPS; recargar cualquier página de la web muestra esa página; el inicio de sesión con Google funciona allí.
 - La app está publicada en Google Play y en la App Store en Brasil, con su ficha en PT y ES, la declaración de datos y la política de privacidad aprobadas por las tiendas.
 - La versión publicada pasó por la prueba previa con la admin y al menos dos clientas en Android y en iOS.
+- La prueba cerrada de Google Play terminó con al menos 12 personas durante 14 días y Google dio el acceso a producción.
 - La admin recibe un aviso push real en un iPhone.
 - Con la versión mínima por encima de la instalada, la app muestra la pantalla de actualizar en ES y PT; al bajarla, deja usar la app.
 - Las páginas legales están publicadas en ES y PT y enlazadas desde la landing, el inicio de sesión y el perfil.
@@ -124,10 +132,11 @@ Ninguna. Resueltas por el autor el 2026-11-24:
 - Se publica en Web, Android e iOS a la vez.
 - Política de privacidad y página de borrado como páginas de la web, en ES y PT, enlazadas desde la app.
 - Responsable de los datos: Studio Shaddai con su CNPJ.
-- Cuentas de organización en las dos tiendas y prueba previa (prueba interna y TestFlight) antes de publicar.
+- Cuentas de organización en las dos tiendas y prueba previa (prueba interna y TestFlight) antes de publicar. Sustituido el 2026-12-03, ver abajo.
 - Versión mínima que obliga a actualizar en Android/iOS.
 - Cambio del 2026-11-24: añadir «Iniciar sesión con Apple», porque la App Store lo exige a las apps que ofrecen Google.
 - Cambio del 2026-11-26 (autor): retirar el acceso de Apple al borrar la cuenta solo desde iOS. `firebase_auth` 7.0.1 no lo hace en Android (responde «hecho» sin hacerlo) ni en la web (falla). La revisión de la App Store mira la app de iOS, donde sí se cumple. Se descartó hacerlo en el servidor (más piezas, y no está claro que Firebase dé el código de Apple en Android y Web).
+- Cambio del 2026-12-03 (autor): publicar con las cuentas personales de desarrollador del autor, no con cuentas de organización del salón. El autor es el desarrollador y dueño (el salón es suyo y de su esposa), quiere la app en su portafolio y publicará otras apps personales en la misma cuenta. A cambio: Google exige la prueba cerrada (RF-20a), la tienda muestra al autor como desarrollador, y una suspensión de su cuenta afectaría también a la app del salón. Ya no hace falta el D-U-N-S. Se descartó la cuenta de organización (otros 25 USD en Google y 99 USD al año en Apple, D-U-N-S, y la app fuera del portafolio del autor). La responsable de los datos sigue siendo Studio Shaddai con su CNPJ.
 
 Decisiones tomadas en la redacción (cámbialas si no te convencen):
 - La versión mínima la cambia el autor en el servidor; no hay pantalla para la admin.
