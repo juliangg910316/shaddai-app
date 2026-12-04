@@ -79,7 +79,7 @@ Copia antes las reglas publicadas en un archivo aparte. Publica `firestore.rules
 
 ## 8. Fichas de las tiendas (RF-18, RF-19)
 
-- [ ] Ficha en **portugués (Brasil)** y en **español**, en las dos tiendas: nombre «Studio Shaddai», descripción, icono (el sello) y capturas de Android y de iPhone (claro y oscuro, inicio, servicios, reservas y perfil).
+- [ ] Ficha en **portugués (Brasil)** y en **español**, en las dos tiendas: nombre «Studio Shaddai», descripción (textos listos en `store-listing.md`), icono (el sello) y capturas de Android y de iPhone (claro y oscuro, inicio, servicios, reservas y perfil).
 - [ ] Enlace a la política de privacidad: `https://dshaddai.com/privacy`.
 - [ ] Enlace al borrado de la cuenta (Play lo pide aparte): `https://dshaddai.com/delete-account`.
 - [ ] **Data safety** (Play) y **App Privacy** (App Store Connect), igual que la política: nombre, correo y foto de la cuenta de Google o Apple; WhatsApp; turnos; los dispositivos de los avisos, solo de la admin. Nada se vende ni se usa para publicidad. Los datos viajan cifrados, y la cuenta se puede borrar desde la app y desde la página de borrado.
