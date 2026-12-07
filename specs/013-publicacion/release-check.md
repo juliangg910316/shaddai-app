@@ -86,13 +86,22 @@ Copia antes las reglas publicadas en un archivo aparte. Publica `firestore.rules
 - [ ] Clasificación por edades (cuestionario de cada tienda) y disponibilidad **solo en Brasil**.
 - [ ] Revisar con la autora los textos legales pendientes: el plazo de conservación de los turnos, la edad mínima (18) y el plazo de respuesta (15 días).
 
-## 9. Cuenta de prueba para la revisión de Apple
+## 9. Cuenta de prueba para la revisión de las tiendas
 
-Apple revisa la app con una cuenta que le damos; sin ella, suele rechazarla.
+Google Play y Apple revisan la app con una cuenta que les damos; sin ella, suelen rechazarla. La misma cuenta sirve para las dos.
 
-- [ ] Crear una cuenta de Google solo para la revisión, sin verificación en dos pasos (Apple no puede recibir el código).
-- [ ] Entrar con ella una vez en la app y completar su WhatsApp, para que tenga ficha de clienta. No darle el rol de admin.
-- [ ] En **App Store Connect → App Review Information**: el correo y la contraseña de esa cuenta, y una nota en inglés: se entra con «Sign in with Google», se reserva en la pestaña Reservas, y la cuenta se borra en Perfil → «Eliminar mi cuenta».
+- [ ] Crear una cuenta de Google solo para la revisión, sin verificación en dos pasos (el revisor no puede recibir el código).
+- [ ] Entrar con ella una vez en la app y completar su nombre y su WhatsApp, para que tenga ficha de clienta. No darle el rol de admin: el revisor vería los datos de las clientas reales.
+- [ ] Nota en inglés para las dos tiendas (con un móvil en inglés, la app sale en español):
+  ```
+  The app has no username/password of its own. Tap "Continuar con Google" (Spanish) / "Continuar com o Google" (Portuguese) and choose the Google account above. Its name and WhatsApp are already saved.
+  To book: open the "Turnos" / "Horários" tab, pick a service, a day and a time, and confirm.
+  The account can be deleted in "Perfil" > "Eliminar mi cuenta"; please keep it for future reviews.
+  The "Admin" area is only for the salon owner and is not available to clients.
+  ```
+- [ ] **Play Console → Contenido de la app → Acceso a la app**: «Client account», el correo y la contraseña de esa cuenta y la nota. En los métodos de creación de cuentas, solo **OAuth** (Google y Apple), y el enlace de borrado `https://dshaddai.com/delete-account`.
+- [ ] **App Store Connect → App Review Information**: el correo, la contraseña y la nota.
+- [ ] Si cambia la contraseña de la cuenta, actualizarla en las dos tiendas: la usan en cada versión nueva.
 - [ ] Cancelar después en la agenda los turnos que deje la revisión.
 
 ## 10. Prueba previa (RF-7, RF-8, RF-20, RF-21)
@@ -128,6 +137,7 @@ La prueba interna de Play y TestFlight, con la admin y al menos dos clientas inv
 ## 12. Publicar, y después (RF-9, RF-20)
 
 - [ ] Publicar en las dos tiendas, para todas, solo después de aprobar la prueba previa.
+- [ ] El mismo día: quitar de `web/index.html` el `<meta name="robots" content="noindex">` provisional (la web sube antes que las apps porque las tiendas piden sus páginas legales, pero no se indexa hasta el lanzamiento), `flutter build web --release` y volver a subirla (§ 6). Después, en **Google Search Console**, añadir `dshaddai.com` y pedir la indexación de `https://dshaddai.com`.
 - [ ] Cuando la App Store dé el id de la app (el número de `https://apps.apple.com/app/id…`), ponerlo en `appStoreId` (`lib/core/app_version.dart`). Llega a las clientas con la **siguiente** versión; hasta entonces, el botón busca la app en la tienda de Brasil.
 - [ ] Solo cuando **las dos** tiendas tengan la versión publicada: crear `settings/app` con `minBuild` (entero) igual a la compilación más antigua que se acepta. Nunca por encima de la publicada: las clientas quedarían bloqueadas hasta bajarla (casos límite de la spec).
 - [ ] En cada versión nueva: subir la compilación en `pubspec.yaml` (tras el `+`) y en `appBuild` (`lib/core/app_version.dart`); `app_version_test` comprueba que coinciden.
