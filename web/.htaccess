@@ -18,10 +18,12 @@
   RewriteRule ^ index.html [L]
 </IfModule>
 
-# Sin caché para lo que dice qué versión cargar: tras subir una versión
-# nueva, el navegador la usa en la siguiente visita (RF-12).
+# Sin caché para los archivos de la app que no llevan huella en el nombre:
+# tras subir una versión nueva, el navegador la usa en la siguiente visita
+# (RF-12). Hostinger guarda los .js una semana; con no-cache el navegador
+# los guarda igual, pero pregunta si cambiaron y, si no, no los descarga.
 <IfModule mod_headers.c>
-  <FilesMatch "^(index\.html|flutter_bootstrap\.js|version\.json)$">
+  <FilesMatch "^(index\.html|flutter_bootstrap\.js|version\.json|main\.dart\.js|flutter\.js|flutter_service_worker\.js|manifest\.json|AssetManifest\.bin|AssetManifest\.bin\.json|FontManifest\.json)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
 </IfModule>

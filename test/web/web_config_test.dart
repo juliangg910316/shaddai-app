@@ -37,13 +37,29 @@ void main() {
       expect(htaccess, contains('RewriteRule ^ index.html [L]'));
     });
 
-    test('index.html, flutter_bootstrap.js y version.json no se guardan en '
+    // Los archivos de Flutter sin huella en el nombre: si el navegador los
+    // guarda (Hostinger pone una semana a los .js), una versión nueva
+    // cargaría index.html nuevo con el código viejo. Con no-cache el
+    // navegador los guarda, pero pregunta si cambiaron (304 si no).
+    test('los archivos de la app sin huella en el nombre no se guardan en '
         'caché: siempre la última versión (RF-12)', () {
+      final match = RegExp(r'<FilesMatch "\^\((.+)\)\$">').firstMatch(htaccess);
+      expect(match, isNotNull);
+      final files = match!.group(1)!.replaceAll(r'\.', '.').split('|');
       expect(
-        htaccess,
-        contains(
-          r'<FilesMatch "^(index\.html|flutter_bootstrap\.js|version\.json)$">',
-        ),
+        files,
+        containsAll([
+          'index.html',
+          'flutter_bootstrap.js',
+          'version.json',
+          'main.dart.js',
+          'flutter.js',
+          'flutter_service_worker.js',
+          'manifest.json',
+          'AssetManifest.bin',
+          'AssetManifest.bin.json',
+          'FontManifest.json',
+        ]),
       );
       expect(htaccess, contains('Header set Cache-Control "no-cache"'));
     });
