@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -183,4 +185,57 @@ void main() {
       });
     }
   });
+
+  // En la app, Firestore manda la ficha nueva antes de que termine la
+  // escritura: el router sale de la captura y la pantalla ya no está cuando
+  // vuelve el guardado (pasó en dshaddai.com, 2026-12-07).
+  testWidgets('si la ficha nueva llega antes de que termine el guardado y la '
+      'captura se cierra, no falla', (tester) async {
+    final session = FakeWebSession(
+      testClientWithoutPhone.copyWith(displayName: ''),
+    );
+    final users = _LiveProfileRepository(session);
+    await pumpWebApp(
+      tester,
+      location: '/booking',
+      session: session,
+      userRepository: users,
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(PhoneCaptureView), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Tu nombre'),
+      'Bia Souza',
+    );
+    await tester.enterText(find.byType(TextField).last, '+55 41 99999-0000');
+    await tester.tap(find.text('GUARDAR Y CONTINUAR'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PhoneCaptureView), findsNothing);
+
+    users.finish.complete();
+    await tester.pumpAndSettle();
+    expect(session.user!.displayName, 'Bia Souza');
+  });
+}
+
+/// Como Firestore: la ficha nueva llega en vivo (aquí, por la sesión) antes
+/// de que la escritura termine, que espera a [finish].
+class _LiveProfileRepository extends FakeUserRepository {
+  _LiveProfileRepository(this.session);
+
+  final FakeWebSession session;
+  final finish = Completer<void>();
+
+  @override
+  Future<void> completeProfile(
+    String uid, {
+    required String phone,
+    String? name,
+  }) async {
+    session.signIn(
+      session.user!.copyWith(phoneNumber: phone, displayName: name),
+    );
+    await finish.future;
+  }
 }

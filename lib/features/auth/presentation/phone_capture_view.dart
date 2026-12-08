@@ -78,6 +78,10 @@ class _PhoneCaptureViewState extends ConsumerState<PhoneCaptureView> {
       await ref
           .read(userRepositoryProvider)
           .completeProfile(user.uid, phone: phone, name: askName ? name : null);
+      // Firestore suele mandar la ficha nueva antes de que termine la
+      // escritura: el router ya ha salido de la captura y esta pantalla no
+      // está, así que no queda nada que refrescar.
+      if (!mounted) return;
       // Forzar refresco para que GoRouter detecte que ya está completa
       ref.invalidate(currentUserProvider);
     }
