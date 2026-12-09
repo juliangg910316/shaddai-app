@@ -9,7 +9,7 @@ Spec: `spec.md` (aprobada). Plan: `plan.md` (aprobado el 2026-12-08). Cada tarea
   - Hecho cuando: `flutter build appbundle --release` y `flutter build ios --release --no-codesign` compilan; la fase aparece en Xcode después de «Embed Frameworks»; `firebase_crashlytics` no cambia la versión de ningún otro plugin de Firebase en `pubspec.lock`.
   - Hecha (2026-12-08): `firebase_crashlytics` 6.1.0 (el `pubspec.lock` solo añade este paquete y su interfaz); plugin de Gradle **3.0.8** (compila con AGP 9.0.1); fase «Crashlytics dSYM» al final de las del target Runner (tras «Embed Frameworks»), con el guion de SPM: busca `firebase-ios-sdk/Crashlytics/run` en `SourcePackages` de Xcode o en `build/ios/SourcePackages`, y falla la compilación si no lo encuentra.
 
-- [ ] **T2. Lógica pura.** RF-4, RF-7, RF-9, RF-10, RF-11, RF-14 (plan § 3)
+- [x] **T2. Lógica pura.** RF-4, RF-7, RF-9, RF-10, RF-11, RF-14 (plan § 3)
   - Tests: `test/core/errors/error_reporting_logic_test.dart`:
     - `reportsToCrashlytics`: solo `isWeb: false, isRelease: true` da `true`;
     - `screenOf`: el patrón sin consulta (`/capture_phone?next=/booking` → `/capture_phone`), `null` o vacío → `/`;
@@ -18,6 +18,7 @@ Spec: `spec.md` (aprobada). Plan: `plan.md` (aprobado el 2026-12-08). Cada tarea
     - `isUnexpectedAgendaRejection`: solo `failed`, recorriendo todos los valores del enum;
     - `isReportableProviderError`: una `Exception` o un `Error` sí; cada valor de `AuthFailure`, `AgendaRejection` y `AccountDeletionFailure`, no.
   - Hecho cuando: `lib/core/errors/error_reporting_logic.dart` sin imports de Flutter ni Firebase y los tests en verde.
+  - Hecha (2026-12-09): 30 tests, uno de ellos comprueba que el archivo no importa Flutter ni Firebase. El enum `AgendaRejection` pasa a `lib/data/repositories/agenda_rejection.dart` (sin imports), y `agenda_functions.dart` lo reexporta: ningún otro import cambia.
 
 - [ ] **T3. El informador y su provider.** RF-5, RF-10, RF-11, RF-14, RNF-2, RNF-3 (plan § 2 `lib/data/error_reporter.dart`, `errorReporterProvider`)
   - `ErrorReporter`, `DebugErrorReporter`, `CrashlyticsErrorReporter` (con `reportedMessage`, claves `kind`, `reason`, `role` y `screen`, y cada llamada en `try/catch`), `ReportedError`. `errorReporterProvider` en `lib/core/errors/error_reporting.dart`.
