@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:shaddai/core/preferences/preferences_logic.dart';
 import 'package:shaddai/features/legal/legal_content.dart';
 import 'package:shaddai/features/legal/logic/legal_links.dart';
@@ -177,4 +178,42 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  group('los informes de errores en la política (spec 015, RF-15)', () {
+    for (final (language, words) in [
+      ('es', ['informes de errores', 'Firebase Crashlytics', '90 días']),
+      ('pt', ['relatórios de erros', 'Firebase Crashlytics', '90 dias']),
+    ]) {
+      testWidgets('/privacy en $language', (tester) async {
+        await pumpWebApp(tester, location: '/privacy?lang=$language');
+        await tester.pumpAndSettle();
+        final l10n = lookupAppLocalizations(Locale(language));
+        // Lo que se envía, por qué (y su base legal), quién y cuánto tiempo.
+        expect(l10n.legalPrivacyDataBody, contains(words[0]));
+        expect(l10n.legalPrivacyPurposeBody, contains('art. 7'));
+        expect(l10n.legalPrivacySharingBody, contains(words[1]));
+        expect(l10n.legalPrivacyRetentionBody, contains(words[2]));
+        // Y la página los muestra, con la fecha nueva.
+        final scrollable = inPage(find.byType(Scrollable)).first;
+        for (final text in [
+          DateFormat.yMMMMd(language).format(DateTime(2026, 12, 9)),
+          l10n.legalPrivacyDataBody,
+          l10n.legalPrivacyPurposeBody,
+          l10n.legalPrivacySharingBody,
+          l10n.legalPrivacyRetentionBody,
+        ]) {
+          await tester.scrollUntilVisible(
+            inPage(find.textContaining(text)),
+            300,
+            scrollable: scrollable,
+          );
+          expect(inPage(find.textContaining(text)), findsOneWidget);
+        }
+      });
+    }
+
+    test('la fecha de actualización es la del cambio', () {
+      expect(LegalContent.lastUpdated, DateTime(2026, 12, 9));
+    });
+  });
 }

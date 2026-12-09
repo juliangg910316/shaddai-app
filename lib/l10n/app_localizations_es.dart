@@ -1688,28 +1688,28 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get legalPrivacyDataBody =>
-      '• Los de tu cuenta de Google o de Apple: nombre, correo y foto de perfil. Con Apple puedes ocultar tu correo; entonces guardamos la dirección que Apple nos da.\n• Tu número de WhatsApp, que nos das al crear la cuenta.\n• Tus turnos: el día, la hora, los servicios, el precio, el estado, y tu nombre y tu WhatsApp.\n• Si el salón reserva para ti sin cuenta, solo tu nombre y tu WhatsApp, con tu permiso.\n• Solo de la administradora: un identificador de cada dispositivo suyo en el que recibe los avisos de la agenda.\n\nEl idioma y el tema que eliges se guardan solo en tu dispositivo. No usamos publicidad ni herramientas de análisis.';
+      '• Los de tu cuenta de Google o de Apple: nombre, correo y foto de perfil. Con Apple puedes ocultar tu correo; entonces guardamos la dirección que Apple nos da.\n• Tu número de WhatsApp, que nos das al crear la cuenta.\n• Tus turnos: el día, la hora, los servicios, el precio, el estado, y tu nombre y tu WhatsApp.\n• Si el salón reserva para ti sin cuenta, solo tu nombre y tu WhatsApp, con tu permiso.\n• Solo de la administradora: un identificador de cada dispositivo suyo en el que recibe los avisos de la agenda.\n• Solo en las apps de Android e iPhone: informes de errores, con datos técnicos del dispositivo (modelo, sistema, versión de la app), la pantalla en la que estabas, qué falló y el identificador interno de tu cuenta, sin tu nombre, correo ni WhatsApp.\n\nEl idioma y el tema que eliges se guardan solo en tu dispositivo. No usamos publicidad ni herramientas de análisis de uso.';
 
   @override
   String get legalPrivacyPurposeTitle => 'Para qué los usamos';
 
   @override
   String get legalPrivacyPurposeBody =>
-      '• Identificarte cuando inicias sesión.\n• Agendar, cambiar y cancelar tus turnos, y avisar a la administradora de los cambios.\n• Contactarte por WhatsApp sobre tus turnos.\n• Evitar abusos de la agenda, como reservas repetidas a las que no se acude.\n\nLa base legal es la prestación del servicio que pides (art. 7, V, de la LGPD) y, para evitar abusos, el interés legítimo del salón (art. 7, IX). No vendemos tus datos ni los usamos para publicidad.';
+      '• Identificarte cuando inicias sesión.\n• Agendar, cambiar y cancelar tus turnos, y avisar a la administradora de los cambios.\n• Contactarte por WhatsApp sobre tus turnos.\n• Evitar abusos de la agenda, como reservas repetidas a las que no se acude.\n• Encontrar y corregir errores de la app.\n\nLa base legal es la prestación del servicio que pides (art. 7, V, de la LGPD) y, para evitar abusos y corregir errores, el interés legítimo del salón (art. 7, IX). No vendemos tus datos ni los usamos para publicidad.';
 
   @override
   String get legalPrivacySharingTitle => 'Con quién los compartimos';
 
   @override
   String get legalPrivacySharingBody =>
-      'Solo con los servicios que hacen funcionar la app:\n• Google (Firebase), que guarda los datos, gestiona el inicio de sesión y envía los avisos. Sus servidores pueden estar fuera de Brasil, con las garantías que exige la LGPD.\n• Apple, si inicias sesión con Apple.\n• Google Maps, que muestra el mapa del salón.\n• Hostinger, que aloja la web dshaddai.com.\n\nTambién podemos entregar datos a una autoridad cuando la ley lo exija.';
+      'Solo con los servicios que hacen funcionar la app:\n• Google (Firebase), que guarda los datos, gestiona el inicio de sesión, envía los avisos y recibe los informes de errores de las apps (Firebase Crashlytics). Sus servidores pueden estar fuera de Brasil, con las garantías que exige la LGPD.\n• Apple, si inicias sesión con Apple.\n• Google Maps, que muestra el mapa del salón.\n• Hostinger, que aloja la web dshaddai.com.\n\nTambién podemos entregar datos a una autoridad cuando la ley lo exija.';
 
   @override
   String get legalPrivacyRetentionTitle => 'Cuánto tiempo los guardamos';
 
   @override
   String get legalPrivacyRetentionBody =>
-      'Los datos de tu cuenta se guardan mientras la tengas. Si la eliminas, se borran tu cuenta y tu perfil (nombre, correo, foto y WhatsApp); tus turnos se conservan, con tu nombre y tu WhatsApp y sin tu foto, como registro de la agenda del salón. Los identificadores de los dispositivos de la administradora se borran cuando cierra sesión o cuando dejan de ser válidos.';
+      'Los datos de tu cuenta se guardan mientras la tengas. Si la eliminas, se borran tu cuenta y tu perfil (nombre, correo, foto y WhatsApp); tus turnos se conservan, con tu nombre y tu WhatsApp y sin tu foto, como registro de la agenda del salón. Los identificadores de los dispositivos de la administradora se borran cuando cierra sesión o cuando dejan de ser válidos. Los informes de errores se borran solos a los 90 días.';
 
   @override
   String get legalPrivacyRightsTitle => 'Tus derechos';

@@ -74,10 +74,11 @@ Spec: `spec.md` (aprobada). Plan: `plan.md` (aprobado el 2026-12-08). Cada tarea
   - Hecho cuando: los tests en verde; `grep -rn "debugPrint(" lib` solo deja los de § 4.4 marcados «no» (vistas con observador, `main.dart`, `firestore_cache.dart`, enlace sin app) y los que ahora escribe el propio informador.
   - Hecha (2026-12-09): 18 sitios (`admin_provider` ×1, `admin_clients_provider` ×3, `admin_appointment_actions_provider` ×2, `admin_closures_provider` ×3, `admin_services_provider` ×3, `admin_push_provider` ×4, `admin_settings_view` ×1). Tests: los cierres, los avisos push y el margen en sus tests (un choque, también el que responde el servidor, no se registra); la seña, las clientas, cancelar/confirmar y la lista de precios en `test/features/errors/admin_caught_errors_test.dart`. `AdminDepositSettingsController` y `AdminServicesController` reciben `errorReporter:`. Quedan `debugPrint` solo en lo marcado «no» en § 4.4, en los rechazos y cancelaciones de `lib/data/` (T6) y en el informador.
 
-- [ ] **T9. Política de privacidad.** RF-15 (plan § 7)
+- [x] **T9. Política de privacidad.** RF-15 (plan § 7)
   - Tests: `legal_page_test`: `/privacy` en ES contiene «informes de errores», «Firebase Crashlytics» y «90 días»; en PT, «relatórios de erros», «Firebase Crashlytics» y «90 dias»; la fecha de actualización es la nueva.
   - Cambiar `legalPrivacyDataBody`, `legalPrivacyPurposeBody`, `legalPrivacySharingBody` y `legalPrivacyRetentionBody` en `app_es.arb` y `app_pt.arb` (editando el texto, sin reescribir el archivo), `LegalContent.lastUpdated` y `flutter gen-l10n`.
   - Hecho cuando: los tests en verde y las cuatro secciones se leen bien en las dos lenguas.
+  - Hecha (2026-12-09): 3 tests en `legal_page_test` (la página construye las secciones al desplazarse: el test baja hasta cada una). Además de lo del plan, la base legal dice «para evitar abusos y corregir errores, el interés legítimo» y Google (Firebase) «envía los avisos y recibe los informes de errores de las apps (Firebase Crashlytics)». Fecha: 9 de diciembre de 2026. Hay que volver a subir la web para que `/privacy` la muestre.
 
 - [ ] **T10. Pasos manuales y documentación.** RF-1, RF-5, RF-6, RF-12 (plan § 10)
   - Crear `specs/015-crashlytics/release-check.md`:

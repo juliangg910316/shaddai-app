@@ -1693,28 +1693,28 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get legalPrivacyDataBody =>
-      '• Os da sua conta do Google ou da Apple: nome, e-mail e foto de perfil. Com a Apple, você pode ocultar seu e-mail; nesse caso, guardamos o endereço que a Apple nos fornece.\n• Seu número de WhatsApp, que você informa ao criar a conta.\n• Seus horários: dia, hora, serviços, preço, situação, e seu nome e seu WhatsApp.\n• Se o salão agendar para você sem conta, apenas seu nome e seu WhatsApp, com a sua permissão.\n• Somente da administradora: um identificador de cada aparelho dela em que recebe os avisos da agenda.\n\nO idioma e o tema que você escolhe ficam salvos apenas no seu aparelho. Não usamos publicidade nem ferramentas de análise.';
+      '• Os da sua conta do Google ou da Apple: nome, e-mail e foto de perfil. Com a Apple, você pode ocultar seu e-mail; nesse caso, guardamos o endereço que a Apple nos fornece.\n• Seu número de WhatsApp, que você informa ao criar a conta.\n• Seus horários: dia, hora, serviços, preço, situação, e seu nome e seu WhatsApp.\n• Se o salão agendar para você sem conta, apenas seu nome e seu WhatsApp, com a sua permissão.\n• Somente da administradora: um identificador de cada aparelho dela em que recebe os avisos da agenda.\n• Somente nos apps de Android e iPhone: relatórios de erros, com dados técnicos do aparelho (modelo, sistema, versão do app), a tela em que você estava, o que falhou e o identificador interno da sua conta, sem seu nome, e-mail ou WhatsApp.\n\nO idioma e o tema que você escolhe ficam salvos apenas no seu aparelho. Não usamos publicidade nem ferramentas de análise de uso.';
 
   @override
   String get legalPrivacyPurposeTitle => 'Para que usamos';
 
   @override
   String get legalPrivacyPurposeBody =>
-      '• Identificar você quando entra na sua conta.\n• Agendar, alterar e cancelar seus horários, e avisar a administradora das mudanças.\n• Falar com você pelo WhatsApp sobre seus horários.\n• Evitar abusos da agenda, como agendamentos repetidos sem comparecimento.\n\nA base legal é a execução do serviço que você pede (art. 7º, V, da LGPD) e, para evitar abusos, o legítimo interesse do salão (art. 7º, IX). Não vendemos seus dados nem os usamos para publicidade.';
+      '• Identificar você quando entra na sua conta.\n• Agendar, alterar e cancelar seus horários, e avisar a administradora das mudanças.\n• Falar com você pelo WhatsApp sobre seus horários.\n• Evitar abusos da agenda, como agendamentos repetidos sem comparecimento.\n• Encontrar e corrigir erros do app.\n\nA base legal é a execução do serviço que você pede (art. 7º, V, da LGPD) e, para evitar abusos e corrigir erros, o legítimo interesse do salão (art. 7º, IX). Não vendemos seus dados nem os usamos para publicidade.';
 
   @override
   String get legalPrivacySharingTitle => 'Com quem compartilhamos';
 
   @override
   String get legalPrivacySharingBody =>
-      'Somente com os serviços que fazem o app funcionar:\n• Google (Firebase), que guarda os dados, cuida do login e envia os avisos. Seus servidores podem ficar fora do Brasil, com as garantias exigidas pela LGPD.\n• Apple, se você entrar com a Apple.\n• Google Maps, que mostra o mapa do salão.\n• Hostinger, que hospeda o site dshaddai.com.\n\nTambém podemos entregar dados a uma autoridade quando a lei exigir.';
+      'Somente com os serviços que fazem o app funcionar:\n• Google (Firebase), que guarda os dados, cuida do login, envia os avisos e recebe os relatórios de erros dos apps (Firebase Crashlytics). Seus servidores podem ficar fora do Brasil, com as garantias exigidas pela LGPD.\n• Apple, se você entrar com a Apple.\n• Google Maps, que mostra o mapa do salão.\n• Hostinger, que hospeda o site dshaddai.com.\n\nTambém podemos entregar dados a uma autoridade quando a lei exigir.';
 
   @override
   String get legalPrivacyRetentionTitle => 'Por quanto tempo guardamos';
 
   @override
   String get legalPrivacyRetentionBody =>
-      'Os dados da sua conta ficam guardados enquanto você a tiver. Se você excluir a conta, são apagados sua conta e seu perfil (nome, e-mail, foto e WhatsApp); seus horários são mantidos, com seu nome e seu WhatsApp e sem sua foto, como registro da agenda do salão. Os identificadores dos aparelhos da administradora são apagados quando ela sai da conta ou quando deixam de ser válidos.';
+      'Os dados da sua conta ficam guardados enquanto você a tiver. Se você excluir a conta, são apagados sua conta e seu perfil (nome, e-mail, foto e WhatsApp); seus horários são mantidos, com seu nome e seu WhatsApp e sem sua foto, como registro da agenda do salão. Os identificadores dos aparelhos da administradora são apagados quando ela sai da conta ou quando deixam de ser válidos. Os relatórios de erros são apagados automaticamente após 90 dias.';
 
   @override
   String get legalPrivacyRightsTitle => 'Seus direitos';
