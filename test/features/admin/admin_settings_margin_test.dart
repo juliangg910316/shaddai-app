@@ -9,11 +9,13 @@ import '../../helpers/fake_auth.dart';
 import '../../helpers/fake_booking.dart';
 import '../../helpers/fake_config.dart';
 import '../../helpers/pump_app.dart';
+import '../../helpers/fake_error_reporter.dart';
 
 /// El margen de edición en los ajustes del horario (spec 008, RF-36 a
 /// RF-39, RF-41).
 void main() {
   late FakeConfigRepository config;
+  late FakeErrorReporter reporter;
 
   CalendarSettingsModel settingsWith(int margin) => CalendarSettingsModel(
     openingHours: CalendarSettingsModel.defaultSettings().openingHours,
@@ -31,10 +33,12 @@ void main() {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(800, 2400);
     addTearDown(tester.view.reset);
+    reporter = FakeErrorReporter();
     await pumpApp(
       tester,
       stored: {'language': language},
       home: const AdminSettingsView(),
+      errorReporter: reporter,
       overrides: [
         configRepositoryProvider.overrideWithValue(config),
         bookingRepositoryProvider.overrideWithValue(FakeBookingRepository()),
@@ -123,6 +127,8 @@ void main() {
     expect(find.text('No se pudo guardar el margen.'), findsOneWidget);
     expect(shown('24 horas'), findsOneWidget);
     expect(shown('2 horas'), findsNothing);
+    // El fallo va al informe de errores (spec 015, RF-3).
+    expect(reporter.reasons, ['No se pudo guardar el margen']);
   });
 
   testWidgets('"Guardar" del horario no cambia el margen ni las fechas '

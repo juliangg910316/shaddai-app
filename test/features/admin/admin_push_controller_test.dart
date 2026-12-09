@@ -12,8 +12,10 @@ import 'package:shaddai/features/admin/providers/admin_provider.dart';
 import 'package:shaddai/features/admin/providers/admin_push_provider.dart';
 import 'package:shaddai/features/auth/providers/auth_provider.dart';
 import 'package:shaddai/features/booking/providers/booking_provider.dart';
+import 'package:shaddai/core/errors/error_reporting.dart';
 
 import '../../helpers/fake_push.dart';
+import '../../helpers/fake_error_reporter.dart';
 
 /// El controlador de los avisos push: registrar el dispositivo de la admin,
 /// volver a registrarlo y darlo de baja (spec 011, plan D-7, D-15, § 6, T5).
@@ -53,6 +55,7 @@ class Harness {
        ) {
     container = ProviderContainer(
       overrides: [
+        errorReporterProvider.overrideWithValue(reporter),
         isWebProvider.overrideWithValue(isWeb),
         pushRepositoryProvider.overrideWithValue(push),
         currentUserProvider.overrideWith((ref) => users.stream),
@@ -73,6 +76,9 @@ class Harness {
 
   final bool isWeb;
   final FakePushRepository push;
+
+  /// Los errores que llegan al informe (spec 015).
+  final reporter = FakeErrorReporter();
   final users = StreamController<UserModel?>.broadcast();
   late final ProviderContainer container;
 
@@ -235,6 +241,8 @@ void main() {
       final h = Harness()..push.registerError = StateError('sin red');
       await h.startWith(admin);
       expect(h.push.devices, isEmpty);
+      // El fallo va al informe de errores (spec 015, RF-3).
+      expect(h.reporter.reasons, ['Avisos push']);
     });
 
     test('FCM no da el FID a tiempo: sin error ni registro', () async {
@@ -289,6 +297,8 @@ void main() {
 
         await h.controller.unregister();
         expect(h.push.pendingUnregister, isTrue);
+        // El fallo va al informe de errores (spec 015, RF-3).
+        expect(h.reporter.reasons, ['No se pudo dar de baja el dispositivo']);
       });
     }
 
