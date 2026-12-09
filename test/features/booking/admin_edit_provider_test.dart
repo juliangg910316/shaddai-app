@@ -24,6 +24,7 @@ import 'package:shaddai/features/booking/providers/admin_edit_provider.dart';
 import 'package:shaddai/features/booking/providers/booking_provider.dart';
 import 'package:shaddai/features/services/logic/price_list_view_logic.dart';
 import 'package:shaddai/features/services/providers/price_list_provider.dart';
+import 'package:shaddai/core/errors/error_reporting.dart';
 
 import '../../helpers/fake_auth.dart';
 import '../../helpers/fake_agenda.dart';
@@ -31,6 +32,7 @@ import '../../helpers/fake_booking.dart';
 import '../../helpers/fake_config.dart';
 import '../../helpers/fake_session.dart';
 import '../../helpers/selection_refs.dart';
+import '../../helpers/fake_error_reporter.dart';
 
 /// Abrir y cerrar la edición de la admin sin perder lo que tenía elegido
 /// para agendar (spec 008, RF-19, RF-23 a RF-25, RF-33, RF-35; plan § 5, D-2).
@@ -128,11 +130,13 @@ void main() {
   late FakeUserRepository users;
   late StreamController<UserModel?> session;
   late ProviderContainer c;
+  late FakeErrorReporter reporter;
 
   Future<void> start() async {
     session = StreamController<UserModel?>.broadcast();
     c = ProviderContainer(
       overrides: [
+        errorReporterProvider.overrideWithValue(reporter = FakeErrorReporter()),
         bookingRepositoryProvider.overrideWithValue(bookings),
         configRepositoryProvider.overrideWithValue(FakeConfigRepository()),
         userRepositoryProvider.overrideWithValue(users),
@@ -702,6 +706,8 @@ void main() {
       expect((await save()).outcome, AdminEditOutcome.failed);
       expect(selection().start, at(20, 11));
       expect(c.read(adminEditProvider), 't1');
+      // El fallo va al informe de errores (spec 015, RF-3).
+      expect(reporter.reasons, ['No se pudo guardar la edición de la admin']);
     });
 
     FakeAgendaFunctions agenda() =>

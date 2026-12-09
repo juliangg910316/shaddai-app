@@ -1,8 +1,8 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../auth/providers/auth_provider.dart';
 import '../../booking/logic/whatsapp.dart';
+import '../../../core/errors/error_reporting.dart';
 import 'profile_provider.dart';
 
 /// El resultado de cambiar el WhatsApp (spec 009, RF-27, RF-28, RF-30).
@@ -31,8 +31,10 @@ class WhatsAppChanger {
             activeAppointmentId: active?.id,
           );
       return WhatsAppChangeOutcome.ok;
-    } catch (error) {
-      debugPrint('Error al cambiar el WhatsApp: $error');
+    } catch (error, stack) {
+      _ref
+          .read(errorReporterProvider)
+          .record(error, stack, reason: 'Error al cambiar el WhatsApp');
       return WhatsAppChangeOutcome.failed;
     }
   }

@@ -21,6 +21,7 @@ import 'package:shaddai/features/booking/providers/booking_edit_provider.dart';
 import 'package:shaddai/features/booking/providers/booking_provider.dart';
 import 'package:shaddai/features/services/logic/price_list_view_logic.dart';
 import 'package:shaddai/features/services/providers/price_list_provider.dart';
+import 'package:shaddai/core/errors/error_reporting.dart';
 
 import '../../helpers/fake_agenda.dart';
 import '../../helpers/fake_booking.dart';
@@ -28,6 +29,7 @@ import '../../helpers/fake_price_list.dart';
 import '../../helpers/fake_session.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/selection_refs.dart';
+import '../../helpers/fake_error_reporter.dart';
 
 // Horas de pared del salón. "Ahora" es el martes 10/11/2026 a las 7:00
 // (bookingTestNow); el calendario por defecto abre de 9:00 a 18:00.
@@ -112,12 +114,14 @@ Future<void> settle() async {
 void main() {
   late FakeBookingRepository bookings;
   late ProviderContainer c;
+  late FakeErrorReporter reporter;
 
   /// Abre la edición de [target] (por defecto, el turno de las 9:00).
   Future<void> start({int margin = 0, AppointmentModel? target}) async {
     final defaults = CalendarSettingsModel.defaultSettings();
     c = ProviderContainer(
       overrides: [
+        errorReporterProvider.overrideWithValue(reporter = FakeErrorReporter()),
         ...bookingDataOverrides(
           bookings: bookings,
           settings: CalendarSettingsModel(
@@ -353,6 +357,8 @@ void main() {
         expect(bookings.edited, isEmpty);
         expect(c.read(bookingSelectionProvider).selection, before);
         expect(c.read(editTargetProvider), isNotNull);
+        // El fallo va al informe de errores (spec 015, RF-3).
+        expect(reporter.reasons, ['No se pudo guardar la edición del turno']);
       });
     }
 

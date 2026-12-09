@@ -44,12 +44,18 @@ class AccountDeleter {
         final code = await auth.reauthenticateWithAppleForDeletion();
         if (code == null) return AccountDeletionFailure.cancelled;
         await auth.revokeAppleToken(code);
-      } catch (error) {
+      } catch (error, stack) {
         if (error is FirebaseAuthException &&
             authFailureForCode(error.code) == AuthFailure.cancelled) {
           return AccountDeletionFailure.cancelled;
         }
-        debugPrint('No se pudo retirar el acceso de Apple: $error');
+        _ref
+            .read(errorReporterProvider)
+            .record(
+              error,
+              stack,
+              reason: 'No se pudo retirar el acceso de Apple',
+            );
         return AccountDeletionFailure.failed;
       }
     }

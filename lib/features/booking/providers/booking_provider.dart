@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/models/appointment_model.dart';
@@ -31,6 +30,7 @@ import '../logic/booking_window.dart';
 import '../logic/deposit.dart';
 import '../logic/free_slots.dart';
 import '../logic/salon_time.dart';
+import '../../../core/errors/error_reporting.dart';
 import 'agenda_functions_provider.dart';
 
 final bookingRepositoryProvider = Provider((ref) => BookingRepository());
@@ -648,8 +648,10 @@ class BookingSubmitter {
         items: items,
       );
       if (payment != null) onPayment(payment);
-    } catch (error) {
-      debugPrint('No se pudo agendar el turno: $error');
+    } catch (error, stack) {
+      _ref
+          .read(errorReporterProvider)
+          .record(error, stack, reason: 'No se pudo agendar el turno');
       return BookingSubmitResult.failed;
     }
     selector.clear();

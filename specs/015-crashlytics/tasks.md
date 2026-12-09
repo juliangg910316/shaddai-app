@@ -61,12 +61,13 @@ Spec: `spec.md` (aprobada). Plan: `plan.md` (aprobado el 2026-12-08). Cada tarea
   - Hecho cuando: los tests en verde y no queda en esos archivos ningún `debugPrint` de un error que no pase por el informador.
   - Hecha (2026-12-09): 16 tests (uno nuevo, `test/data/auth_repository_test.dart`, con un `GoogleSignIn` falso). Los rechazos del negocio de la agenda que la tarea nombraba `outsideMargin` no existen en el enum: se prueban `slotTaken`, `notEditable`, `blocked`, `changed` y `conflicts`, y además `notAllowed` e `invalid`, que tampoco se registran. Los `debugPrint` que quedan son de lo que no se registra: rechazos, la cancelación de Google y `deadline-exceeded`, que sale como `TimeoutException` hacia el controlador (T7). `pushRepositoryProvider` también recibe el informador, y `main.dart` lo pasa a `PreferencesRepository` y `PushRepository` (lo que quedó de T4).
 
-- [ ] **T7. Errores controlados de la clienta, la sesión y `core/`.** RF-3, RF-4 (§ 4.4: `auth_provider`, los cinco de `booking/providers`, `whatsapp_change_provider`, `account_deletion_provider`, `app_update_provider`, `external_links`)
+- [x] **T7. Errores controlados de la clienta, la sesión y `core/`.** RF-3, RF-4 (§ 4.4: `auth_provider`, los cinco de `booking/providers`, `whatsapp_change_provider`, `account_deletion_provider`, `app_update_provider`, `external_links`)
   - Tests, en los tests de cada controlador, con el repositorio falso fallando (`saveError`, `updateError`…) y el fake inyectado:
     - un registro con el motivo de ese sitio;
     - `AuthController` con `AuthFailure.cancelled`/`useGoogle` → ninguno; retirar Apple cancelado → ninguno;
     - un enlace que no abre sin excepción → ninguno.
   - Hecho cuando: los tests en verde; los `catch` llevan `(error, stack)`.
+  - Hecha (2026-12-09): 13 tests en `test/features/errors/caught_errors_test.dart` (sesión, WhatsApp, Apple al borrar, versión mínima, enlaces: sus tests están repartidos y montados de formas distintas, así que van juntos con `ProviderContainer`) y comprobaciones en los cinco tests de reservas (su `ProviderContainer` lleva el fake). `AuthController` y `externalLinkLauncher` reciben `errorReporter:`. El motivo del enlace no lleva la dirección (puede llevar un WhatsApp, RF-10). Solo queda el `debugPrint` de un enlace que no abre sin excepción (RF-4).
 
 - [ ] **T8. Errores controlados de la admin.** RF-3 (§ 4.4: `admin_provider`, `admin_clients_provider`, `admin_appointment_actions_provider`, `admin_closures_provider`, `admin_services_provider`, `admin_push_provider`, `admin_settings_view`)
   - Tests: en los tests de cada controlador, un fallo de su repositorio → un registro con su motivo; un cierre que choca con turnos (`conflicts`) → ninguno.

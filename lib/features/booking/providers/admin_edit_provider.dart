@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/models/appointment_model.dart';
@@ -13,6 +12,7 @@ import '../logic/booking_edit.dart';
 import '../logic/booking_selection.dart';
 import '../logic/recipient.dart';
 import '../logic/salon_time.dart';
+import '../../../core/errors/error_reporting.dart';
 import 'admin_booking_provider.dart';
 import 'agenda_functions_provider.dart';
 import 'booking_edit_provider.dart';
@@ -220,8 +220,14 @@ class AdminEditController extends Notifier<String?> {
         GuestRecipient(name: final guestName) => guestName.trim(),
       };
       end();
-    } catch (error) {
-      debugPrint('No se pudo guardar la edición de la admin: $error');
+    } catch (error, stack) {
+      ref
+          .read(errorReporterProvider)
+          .record(
+            error,
+            stack,
+            reason: 'No se pudo guardar la edición de la admin',
+          );
       return _failed;
     } finally {
       saving.set(false);

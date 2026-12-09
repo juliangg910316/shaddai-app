@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/models/deposit_model.dart';
@@ -9,6 +8,7 @@ import '../logic/booking_edit.dart';
 import '../logic/booking_rules.dart';
 import '../logic/deposit.dart';
 import '../logic/salon_time.dart';
+import '../../../core/errors/error_reporting.dart';
 import 'agenda_functions_provider.dart';
 import 'booking_provider.dart';
 
@@ -172,8 +172,14 @@ class BookingEditor {
         // Lo que pide el servidor: la diferencia si la seña subió (RF-22).
         deposit = saved.deposit;
       }
-    } catch (error) {
-      debugPrint('No se pudo guardar la edición del turno: $error');
+    } catch (error, stack) {
+      _ref
+          .read(errorReporterProvider)
+          .record(
+            error,
+            stack,
+            reason: 'No se pudo guardar la edición del turno',
+          );
       return failed;
     }
 
