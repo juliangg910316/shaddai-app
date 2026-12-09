@@ -30,7 +30,7 @@ Spec: `spec.md` (aprobada). Plan: `plan.md` (aprobado el 2026-12-08). Cada tarea
   - Hecho cuando: ningún test crea `CrashlyticsErrorReporter`; `grep firebase_crashlytics lib/` solo da `lib/data/error_reporter.dart` y `main.dart`.
   - Hecha (2026-12-09): 13 tests. El paso de un error a su texto es `reportedErrorOf` (en `error_reporter.dart`, con tests: Firebase, plataforma y Google solo con tipo y código). Los errores de Flutter van por `recordError` con el error saneado, no por `recordFlutterError` de Crashlytics, que mandaría el original. Cada llamada a Crashlytics va en `_safely` (síncrono y asíncrono). `main.dart` aún no lo usa (T4).
 
-- [ ] **T4. Errores no controlados, streams que fallan y `main`.** RF-2, RF-3, RF-11 (plan § 2 `installErrorHandlers`, `ErrorReportingObserver`, `main.dart`; § 4.1; D-3, D-4, D-5)
+- [x] **T4. Errores no controlados, streams que fallan y `main`.** RF-2, RF-3, RF-11 (plan § 2 `installErrorHandlers`, `ErrorReportingObserver`, `main.dart`; § 4.1; D-3, D-4, D-5)
   - Tests:
     - `test/core/errors/error_handlers_test.dart`, que restaura los manejadores al terminar:
       - `installErrorHandlers(fake)`, luego `FlutterError.reportError(...)` → un `recordFlutterError`;
@@ -40,6 +40,7 @@ Spec: `spec.md` (aprobada). Plan: `plan.md` (aprobado el 2026-12-08). Cada tarea
       - un provider en `AsyncError(AuthFailure.cancelled)` → ninguno.
   - `main.dart`: elige el informador con `reportsToCrashlytics(isWeb: kIsWeb, isRelease: kReleaseMode)`, activa o desactiva la recogida, instala los manejadores, y pasa el informador a `ProviderScope` (`overrides`, `observers`) y a `PreferencesRepository`/`PushRepository`.
   - Hecho cuando: los tests en verde y `flutter run` (desarrollo) muestra los errores en la consola como antes.
+  - Hecha (2026-12-09): 6 tests. `startErrorReporter` (en `lib/data/error_reporter.dart`, porque toca Firebase) activa la recogida solo en Android/iOS en publicación, la desactiva en desarrollo y, si Crashlytics falla, deja el de la consola. El motivo del observador es `provider:<name>` o, sin nombre, el tipo del provider (los de la app no tienen `name`). Pasar el informador a `PreferencesRepository`/`PushRepository` en `main.dart` queda para T6, que añade ese parámetro. Falta comprobar a mano con `flutter run` que los errores se ven en la consola.
 
 - [ ] **T5. Cuenta, rol y pantalla.** RF-7, RF-8, RF-9, RNF-1 (plan § 2 `ErrorContextSync`, § 4.3, D-6)
   - Tests: `test/core/errors/error_context_sync_test.dart` con `pumpMobileApp` y el fake:

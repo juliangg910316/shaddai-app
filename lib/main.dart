@@ -7,12 +7,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'core/errors/error_reporting.dart';
 import 'core/preferences/preferences_logic.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/brand_colors.dart';
 import 'core/theme/system_bars.dart';
 import 'core/update/app_update_gate.dart';
+import 'data/error_reporter.dart';
 import 'data/firestore_cache.dart';
 import 'data/repositories/preferences_repository.dart';
 import 'data/repositories/push_repository.dart';
@@ -38,6 +40,14 @@ void main() async {
     debugPrint('Firebase ya estaba inicializado o falta configuración: $e');
   }
 
+  // Los errores van a Crashlytics solo en Android/iOS en modo publicación;
+  // en Web y en desarrollo, a la consola (spec 015, RF-11, RF-14).
+  final reporter = await startErrorReporter(
+    isWeb: kIsWeb,
+    isRelease: kReleaseMode,
+  );
+  installErrorHandlers(reporter);
+
   // En Web, la lista de precios se ve sin conexión con los datos de la última
   // visita (spec 004, RF-40).
   configureFirestoreCache(isWeb: kIsWeb);
@@ -61,7 +71,10 @@ void main() async {
         // Las marcas de los avisos push van en el mismo almacenamiento del
         // dispositivo (spec 011, plan D-7, D-8).
         pushRepositoryProvider.overrideWithValue(PushRepository(store: store)),
+        errorReporterProvider.overrideWithValue(reporter),
       ],
+      // El error de un provider se registra una vez, al fallar (plan D-4).
+      observers: [ErrorReportingObserver(reporter)],
       child: const MyApp(),
     ),
   );

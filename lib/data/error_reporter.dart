@@ -140,6 +140,27 @@ class CrashlyticsErrorReporter implements ErrorReporter {
   }
 }
 
+/// El informador de la app al arrancar, después de `Firebase.initializeApp`
+/// (plan § 2 `main.dart`, D-5). En Android/iOS en modo publicación es el de
+/// Crashlytics, con la recogida activada; en Android/iOS en desarrollo se
+/// desactiva, porque el ajuste persiste y una compilación anterior de
+/// publicación pudo dejarlo activado. En Web no hay Crashlytics (RF-14).
+/// Si Crashlytics no está disponible, queda el de la consola (RNF-2).
+Future<ErrorReporter> startErrorReporter({
+  required bool isWeb,
+  required bool isRelease,
+}) async {
+  if (isWeb) return DebugErrorReporter();
+  final enabled = reportsToCrashlytics(isWeb: isWeb, isRelease: isRelease);
+  try {
+    await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(enabled);
+    return enabled ? CrashlyticsErrorReporter() : DebugErrorReporter();
+  } catch (e) {
+    debugPrint('Crashlytics no disponible: $e');
+    return DebugErrorReporter();
+  }
+}
+
 /// El error que se envía para [error]: los externos (Firebase, la
 /// plataforma, Google) solo con su tipo y su código; los de Dart y de la
 /// app, con su mensaje (RF-10, plan D-2).
