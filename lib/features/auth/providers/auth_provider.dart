@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
+import '../../../core/errors/error_reporting.dart';
 import '../../../data/repositories/user_repository.dart';
 import '../../../data/repositories/auth_repository.dart';
 import '../../../data/models/user_model.dart';
@@ -13,7 +14,9 @@ import '../../admin/providers/admin_push_provider.dart';
 import '../logic/auth_errors.dart';
 import 'auth_failure.dart';
 
-final authRepositoryProvider = Provider((ref) => AuthRepository());
+final authRepositoryProvider = Provider(
+  (ref) => AuthRepository(errorReporter: ref.watch(errorReporterProvider)),
+);
 final userRepositoryProvider = Provider((ref) => UserRepository());
 
 final authStateProvider = StreamProvider((ref) {

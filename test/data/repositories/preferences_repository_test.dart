@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shaddai/data/repositories/preferences_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/fake_error_reporter.dart';
+
 import '../../helpers/throwing_preferences.dart';
 
 Future<SharedPreferences> _store([Map<String, Object> values = const {}]) {
@@ -70,5 +72,22 @@ void main() {
       await expectLater(repo.saveTheme('dark'), completes);
       await expectLater(repo.saveLanguage('pt'), completes);
     });
+  });
+
+  test('si el almacenamiento falla, se registra (spec 015, RF-3)', () async {
+    final reporter = FakeErrorReporter();
+    final repo = PreferencesRepository(
+      ThrowingPreferences(),
+      errorReporter: reporter,
+    );
+
+    repo.readTheme();
+    await repo.saveLanguage('pt');
+
+    expect(reporter.reasons, [
+      'No se pudo leer la preferencia "theme"',
+      'No se pudo guardar la preferencia "language"',
+    ]);
+    expect(reporter.records.first.error, isA<StateError>());
   });
 }

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
+import '../../../core/errors/error_reporting.dart';
 import '../../../core/platform/platform_provider.dart';
 import '../../../core/router/app_router.dart';
 import '../../../data/models/push_notice.dart';
@@ -17,7 +18,7 @@ import 'admin_provider.dart';
 /// sustituye por uno con el almacenamiento del dispositivo; los tests, por
 /// `FakePushRepository`.
 final pushRepositoryProvider = Provider<PushRepository>(
-  (ref) => PushRepository(),
+  (ref) => PushRepository(errorReporter: ref.watch(errorReporterProvider)),
 );
 
 /// El permiso de notificaciones de este dispositivo, solo para la admin en

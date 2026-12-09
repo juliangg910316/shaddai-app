@@ -51,7 +51,7 @@ Spec: `spec.md` (aprobada). Plan: `plan.md` (aprobado el 2026-12-08). Cada tarea
   - Hecho cuando: `ErrorContextSync` en el `builder` de `MaterialApp.router`, por fuera de `AppUpdateGate`, y los tests en verde.
   - Hecha (2026-12-09): 11 tests. go_router deja fuera de `fullPath` las páginas abiertas con `push` (`ImperativeRouteMatch`): para la edición de la admin en Android/iOS se toma el `fullPath` de esa página. La pantalla solo se anota cuando cambia; la cuenta, cuando `currentUserProvider` tiene valor (no mientras carga ni con error).
 
-- [ ] **T6. Errores controlados en `lib/data/`.** RF-3, RF-4, RF-10 (plan § 2 repositorios, § 4.2, § 4.4 primeras filas)
+- [x] **T6. Errores controlados en `lib/data/`.** RF-3, RF-4, RF-10 (plan § 2 repositorios, § 4.2, § 4.4 primeras filas)
   - `AgendaFunctions`, `AccountRepository`, `AuthRepository`, `PushRepository` y `PreferencesRepository` reciben `ErrorReporter` (opcional, `DebugErrorReporter` por defecto). `agendaFunctionsProvider`, `accountRepositoryProvider` y `authRepositoryProvider` les pasan `ref.watch(errorReporterProvider)`.
   - Tests, en los tests de cada repositorio (con su doble de Firebase o de `SharedPreferences`):
     - `AgendaFunctions` con una respuesta `failed` o un error que no es `HttpsError` → un registro; con `slotTaken`, `outsideMargin`, `blocked`, `changed` y `conflicts` → ninguno;
@@ -59,6 +59,7 @@ Spec: `spec.md` (aprobada). Plan: `plan.md` (aprobado el 2026-12-08). Cada tarea
     - `AuthRepository` con un error de Google → registra; con la cancelación → no;
     - `PushRepository` y `PreferencesRepository` con el almacenamiento fallando → registran.
   - Hecho cuando: los tests en verde y no queda en esos archivos ningún `debugPrint` de un error que no pase por el informador.
+  - Hecha (2026-12-09): 16 tests (uno nuevo, `test/data/auth_repository_test.dart`, con un `GoogleSignIn` falso). Los rechazos del negocio de la agenda que la tarea nombraba `outsideMargin` no existen en el enum: se prueban `slotTaken`, `notEditable`, `blocked`, `changed` y `conflicts`, y además `notAllowed` e `invalid`, que tampoco se registran. Los `debugPrint` que quedan son de lo que no se registra: rechazos, la cancelación de Google y `deadline-exceeded`, que sale como `TimeoutException` hacia el controlador (T7). `pushRepositoryProvider` también recibe el informador, y `main.dart` lo pasa a `PreferencesRepository` y `PushRepository` (lo que quedó de T4).
 
 - [ ] **T7. Errores controlados de la clienta, la sesión y `core/`.** RF-3, RF-4 (§ 4.4: `auth_provider`, los cinco de `booking/providers`, `whatsapp_change_provider`, `account_deletion_provider`, `app_update_provider`, `external_links`)
   - Tests, en los tests de cada controlador, con el repositorio falso fallando (`saveError`, `updateError`…) y el fake inyectado:

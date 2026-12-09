@@ -4,6 +4,8 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shaddai/data/repositories/account_repository.dart';
 
+import '../helpers/fake_error_reporter.dart';
+
 import '../helpers/fake_auth.dart';
 
 /// Un `FirebaseFunctions` falso: registra las llamadas y responde con
@@ -139,6 +141,36 @@ void main() {
       expect(done, isFalse);
       gate.complete();
       expect(await result, AccountDeletionFailure.blocked);
+    });
+  });
+
+  group('el informe de errores (spec 015, RF-3, RF-4)', () {
+    Future<FakeErrorReporter> deleteWith(Object Function() error) async {
+      final reporter = FakeErrorReporter();
+      await AccountRepository(
+        functions: _FakeFunctions(() => throw error()),
+        errorReporter: reporter,
+      ).deleteAccount();
+      return reporter;
+    }
+
+    test('failed se registra', () async {
+      expect((await deleteWith(() => _error('internal'))).reasons, [
+        'Error al borrar la cuenta',
+      ]);
+      expect((await deleteWith(() => StateError('raro'))).reasons, [
+        'Error al borrar la cuenta',
+      ]);
+    });
+
+    test('blocked y notAllowed no se registran', () async {
+      expect(
+        (await deleteWith(
+          () => _error('failed-precondition', details: {'reason': 'blocked'}),
+        )).records,
+        isEmpty,
+      );
+      expect((await deleteWith(() => _error('permission-denied'))).records, []);
     });
   });
 }

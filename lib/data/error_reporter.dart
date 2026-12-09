@@ -35,6 +35,8 @@ abstract interface class ErrorReporter {
 /// El informador de Web, desarrollo y tests: solo escribe en la consola,
 /// como antes de la spec 015 (RF-11, RF-14, RNF-3).
 class DebugErrorReporter implements ErrorReporter {
+  const DebugErrorReporter();
+
   @override
   void record(
     Object error,

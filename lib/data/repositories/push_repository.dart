@@ -5,6 +5,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../error_reporter.dart';
 import '../models/push_notice.dart';
 
 /// Los avisos push de la admin en este dispositivo (spec 011, plan D-1,
@@ -21,8 +22,13 @@ class PushRepository {
     FirebaseMessaging? messaging,
     FirebaseFirestore? firestore,
     this._store,
+    ErrorReporter errorReporter = const DebugErrorReporter(),
   }) : _messagingOverride = messaging,
-       _firestoreOverride = firestore;
+       _firestoreOverride = firestore,
+       _reporter = errorReporter;
+
+  /// Registra los fallos del almacenamiento (spec 015, RF-3).
+  final ErrorReporter _reporter;
 
   // Sin valor por defecto en el constructor: `.instance` se lee al usarlos.
   final FirebaseMessaging? _messagingOverride;
@@ -154,8 +160,8 @@ class PushRepository {
   String? get registeredOwner {
     try {
       return _store?.getString(_ownerKey);
-    } catch (e) {
-      debugPrint('No se pudo leer "$_ownerKey": $e');
+    } catch (e, stack) {
+      _reporter.record(e, stack, reason: 'No se pudo leer "$_ownerKey"');
       return null;
     }
   }
@@ -167,8 +173,8 @@ class PushRepository {
       } else {
         await _store?.setString(_ownerKey, uid);
       }
-    } catch (e) {
-      debugPrint('No se pudo guardar "$_ownerKey": $e');
+    } catch (e, stack) {
+      _reporter.record(e, stack, reason: 'No se pudo guardar "$_ownerKey"');
     }
   }
 
@@ -199,8 +205,8 @@ class PushRepository {
   bool _readBool(String key) {
     try {
       return _store?.getBool(key) ?? false;
-    } catch (e) {
-      debugPrint('No se pudo leer "$key": $e');
+    } catch (e, stack) {
+      _reporter.record(e, stack, reason: 'No se pudo leer "$key"');
       return false;
     }
   }
@@ -208,8 +214,8 @@ class PushRepository {
   Future<void> _write(String key, bool value) async {
     try {
       await _store?.setBool(key, value);
-    } catch (e) {
-      debugPrint('No se pudo guardar "$key": $e');
+    } catch (e, stack) {
+      _reporter.record(e, stack, reason: 'No se pudo guardar "$key"');
     }
   }
 }

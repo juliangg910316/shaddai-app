@@ -67,11 +67,13 @@ void main() async {
     ProviderScope(
       overrides: [
         preferencesRepositoryProvider.overrideWithValue(
-          PreferencesRepository(store),
+          PreferencesRepository(store, errorReporter: reporter),
         ),
         // Las marcas de los avisos push van en el mismo almacenamiento del
         // dispositivo (spec 011, plan D-7, D-8).
-        pushRepositoryProvider.overrideWithValue(PushRepository(store: store)),
+        pushRepositoryProvider.overrideWithValue(
+          PushRepository(store: store, errorReporter: reporter),
+        ),
         errorReporterProvider.overrideWithValue(reporter),
       ],
       // El error de un provider se registra una vez, al fallar (plan D-4).

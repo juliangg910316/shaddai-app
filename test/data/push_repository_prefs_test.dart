@@ -7,6 +7,8 @@ import 'package:shaddai/data/models/push_notice.dart';
 import 'package:shaddai/data/repositories/push_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../helpers/fake_error_reporter.dart';
+
 import '../helpers/throwing_preferences.dart';
 
 /// Lo que el repositorio de push guarda en el dispositivo y cómo traduce el
@@ -199,5 +201,25 @@ void main() {
   test('la plataforma que se guarda con el dispositivo', () {
     expect(PushRepository.platformName(TargetPlatform.android), 'android');
     expect(PushRepository.platformName(TargetPlatform.iOS), 'ios');
+  });
+
+  test('si el almacenamiento falla, se registra (spec 015, RF-3)', () async {
+    final reporter = FakeErrorReporter();
+    final repository = PushRepository(
+      store: ThrowingPreferences(),
+      errorReporter: reporter,
+    );
+
+    expect(repository.permissionAsked, isFalse);
+    expect(repository.registeredOwner, isNull);
+    await repository.setPendingUnregister(true);
+    await repository.setRegisteredOwner('admin');
+
+    expect(reporter.reasons, [
+      'No se pudo leer "pushPermissionAsked"',
+      'No se pudo leer "pushDeviceOwner"',
+      'No se pudo guardar "pushPendingUnregister"',
+      'No se pudo guardar "pushDeviceOwner"',
+    ]);
   });
 }

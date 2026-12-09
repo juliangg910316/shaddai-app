@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../core/errors/error_reporting_logic.dart';
+import '../error_reporter.dart';
 import '../models/appointment_model.dart';
 import '../models/booked_service_model.dart';
 import '../models/deposit_model.dart';
@@ -94,11 +96,16 @@ class AgendaFunctions {
   AgendaFunctions({
     FirebaseFunctions? functions,
     this.timeout = const Duration(seconds: 15),
+    ErrorReporter errorReporter = const DebugErrorReporter(),
   }) : _functions =
            functions ??
-           FirebaseFunctions.instanceFor(region: 'southamerica-east1');
+           FirebaseFunctions.instanceFor(region: 'southamerica-east1'),
+       _reporter = errorReporter;
 
   final FirebaseFunctions _functions;
+
+  /// Registra los fallos, no los rechazos del negocio (spec 015, RF-4).
+  final ErrorReporter _reporter;
 
   /// Tiempo máximo de cada llamada, como el de guardar hasta ahora.
   final Duration timeout;
@@ -190,14 +197,22 @@ class AgendaFunctions {
       );
     } on TimeoutException {
       rethrow;
-    } on FirebaseFunctionsException catch (error) {
-      debugPrint('Error en $name: ${error.code} ${error.message}');
+    } on FirebaseFunctionsException catch (error, stack) {
       if (error.code == 'deadline-exceeded') {
+        debugPrint('Error en $name: ${error.code}');
         throw TimeoutException('$name no respondió', timeout);
       }
-      return _rejection(error);
-    } catch (error) {
-      debugPrint('Error en $name: $error');
+      final result = _rejection(error);
+      final rejection = result.rejection;
+      if (rejection != null && isUnexpectedAgendaRejection(rejection)) {
+        _reporter.record(error, stack, reason: 'Error en $name');
+      } else {
+        // Un rechazo del negocio: solo en la consola (RF-4).
+        debugPrint('Error en $name: ${error.code} ${error.message}');
+      }
+      return result;
+    } catch (error, stack) {
+      _reporter.record(error, stack, reason: 'Error en $name');
       return const AgendaWriteResult.rejected(AgendaRejection.failed);
     }
   }
