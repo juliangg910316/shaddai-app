@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/platform/platform_provider.dart';
 import '../../../../core/theme/app_text.dart';
 import '../../../../core/theme/brand_colors.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -44,11 +45,14 @@ class SignInControls extends ConsumerWidget {
               onPressed: () =>
                   ref.read(authControllerProvider.notifier).signInWithGoogle(),
             ),
-          const SizedBox(height: 12),
-          AppleBrandButton(
-            onPressed: () =>
-                ref.read(authControllerProvider.notifier).signInWithApple(),
-          ),
+          // Solo en dispositivos de Apple (spec 013, RF-21a).
+          if (ref.watch(appleSignInAvailableProvider)) ...[
+            const SizedBox(height: 12),
+            AppleBrandButton(
+              onPressed: () =>
+                  ref.read(authControllerProvider.notifier).signInWithApple(),
+            ),
+          ],
         ],
         if (message != null) ...[
           const SizedBox(height: 24),

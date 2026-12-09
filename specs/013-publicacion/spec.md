@@ -63,7 +63,8 @@ El objetivo es que cualquier clienta de Curitiba pueda instalar la app desde Goo
 - RF-20a: ANTES de la primera publicación en Google Play, EL SISTEMA pasa por la prueba cerrada (al menos 12 personas invitadas durante 14 días seguidos) y el autor pide el acceso a producción; sin él no se publica (cambio del 2026-12-03).
 
 ### Iniciar sesión con Apple (cambio del 2026-11-24)
-- RF-21: EL SISTEMA ofrece «Iniciar sesión con Apple» junto a «Iniciar sesión con Google» en la pantalla de inicio de sesión y en la invitación a iniciar sesión de Reservas, en Android, iOS y Web.
+- RF-21: EL SISTEMA ofrece «Iniciar sesión con Apple» junto a «Iniciar sesión con Google» en la pantalla de inicio de sesión y en la invitación a iniciar sesión de Reservas, solo en los dispositivos de Apple: en la app de iOS y en la web abierta desde un iPhone, un iPad o un Mac (cambio del 2026-12-09).
+- RF-21a: MIENTRAS la app es la de Android, o la web se abre desde otro sistema (Windows, Linux, Android, ChromeOS…), EL SISTEMA no muestra «Iniciar sesión con Apple»; solo ofrece Google (cambio del 2026-12-09).
 - RF-22: CUANDO una persona entra con Apple, EL SISTEMA la trata igual que a quien entra con Google: crea su ficha como clienta la primera vez, le pide su WhatsApp si no lo tiene, y la rechaza si está bloqueada.
 - RF-23: SI Apple no da el nombre de la persona, ENTONCES EL SISTEMA se lo pide junto al WhatsApp, antes de dejarla reservar.
 - RF-24: SI la persona ya tiene una cuenta con Google con el mismo correo, ENTONCES EL SISTEMA no crea otra cuenta y le dice que entre con Google.
@@ -79,8 +80,8 @@ El objetivo es que cualquier clienta de Curitiba pueda instalar la app desde Goo
 - RNF-6: El botón de Apple sigue la guía de Apple (su logotipo, su texto y sus colores, en blanco o negro según el tema), como el de Google sigue la suya.
 
 ## Plataformas
-- **Web:** se publica en dshaddai.com (Hostinger). Lleva las páginas legales y su enlace en el pie de la landing y en el inicio de sesión. No tiene versión mínima. Iniciar sesión con Apple abre la ventana de Apple.
-- **Android:** Google Play, cuenta personal del autor; prueba cerrada antes de la primera publicación y prueba interna antes de cada una. Versión mínima y enlaces legales en el inicio de sesión y el perfil. Iniciar sesión con Apple abre la página de Apple.
+- **Web:** se publica en dshaddai.com (Hostinger). Lleva las páginas legales y su enlace en el pie de la landing y en el inicio de sesión. No tiene versión mínima. Iniciar sesión con Apple solo se ofrece desde un iPhone, un iPad o un Mac, y abre la ventana de Apple.
+- **Android:** Google Play, cuenta personal del autor; prueba cerrada antes de la primera publicación y prueba interna antes de cada una. Versión mínima y enlaces legales en el inicio de sesión y el perfil. Sin «Iniciar sesión con Apple» (cambio del 2026-12-09).
 - **iOS:** App Store, cuenta personal del autor (la tienda muestra su nombre legal como vendedor), TestFlight antes de cada publicación. Avisos push reales a la admin. Iniciar sesión con Apple usa la hoja del sistema (Face ID o código). Versión mínima y enlaces legales en el inicio de sesión y el perfil.
 
 ## Navegación
@@ -95,7 +96,9 @@ El objetivo es que cualquier clienta de Curitiba pueda instalar la app desde Goo
 - Alguien abre una dirección de la web que no existe: ve la landing, como hoy.
 - Alguien que borró la app pide borrar su cuenta por correo: el salón la borra a mano siguiendo lo que dice la página de borrado (RF-14).
 - La admin tiene la app en un iPhone y en un Android: recibe los avisos en los dos (spec 011).
-- Una clienta entra con Apple en el iPhone y después abre la web: entra con Apple también allí y ve su misma cuenta (RF-21).
+- Una clienta entra con Apple en el iPhone y después abre la web desde un Mac o el iPhone: entra con Apple también allí y ve su misma cuenta (RF-21).
+- Una clienta que creó su cuenta con Apple abre la app de Android o la web desde Windows o Linux: no ve el botón de Apple y no puede entrar con esa cuenta ahí; entra desde un dispositivo de Apple. Aceptado por el autor (cambio del 2026-12-09, RF-21a).
+- Un iPad con Safari se presenta a la web como un Mac: sigue siendo un dispositivo de Apple y ve el botón.
 - Una clienta oculta su correo al entrar con Apple: su ficha guarda el correo oculto; la admin ve su nombre y su WhatsApp como siempre.
 - Una clienta entra con Apple por segunda vez en otro dispositivo: Apple ya no da su nombre, pero su ficha ya lo tiene y no se le vuelve a pedir (RF-23).
 - Una clienta con cuenta de Google usa Apple con el mismo correo: no se crea otra cuenta; se le dice que entre con Google (RF-24).
@@ -124,7 +127,7 @@ El objetivo es que cualquier clienta de Curitiba pueda instalar la app desde Goo
 - La admin recibe un aviso push real en un iPhone.
 - Con la versión mínima por encima de la instalada, la app muestra la pantalla de actualizar en ES y PT; al bajarla, deja usar la app.
 - Las páginas legales están publicadas en ES y PT y enlazadas desde la landing, el inicio de sesión y el perfil.
-- Se puede iniciar sesión con Apple en Android, iOS y Web; borrar esa cuenta desde iOS retira el acceso en Apple, y desde Android o la web explica cómo retirarlo.
+- Se puede iniciar sesión con Apple en la app de iOS y en la web desde un dispositivo de Apple, y el botón no aparece en Android ni en la web desde otros sistemas; borrar esa cuenta desde iOS retira el acceso en Apple, y desde Android o la web explica cómo retirarlo.
 - Todos los tests en verde, `dart format` sin cambios y `flutter analyze` sin avisos.
 
 ## Dudas abiertas
@@ -137,6 +140,7 @@ Ninguna. Resueltas por el autor el 2026-11-24:
 - Cambio del 2026-11-24: añadir «Iniciar sesión con Apple», porque la App Store lo exige a las apps que ofrecen Google.
 - Cambio del 2026-11-26 (autor): retirar el acceso de Apple al borrar la cuenta solo desde iOS. `firebase_auth` 7.0.1 no lo hace en Android (responde «hecho» sin hacerlo) ni en la web (falla). La revisión de la App Store mira la app de iOS, donde sí se cumple. Se descartó hacerlo en el servidor (más piezas, y no está claro que Firebase dé el código de Apple en Android y Web).
 - Cambio del 2026-12-03 (autor): publicar con las cuentas personales de desarrollador del autor, no con cuentas de organización del salón. El autor es el desarrollador y dueño (el salón es suyo y de su esposa), quiere la app en su portafolio y publicará otras apps personales en la misma cuenta. A cambio: Google exige la prueba cerrada (RF-20a), la tienda muestra al autor como desarrollador, y una suspensión de su cuenta afectaría también a la app del salón. Ya no hace falta el D-U-N-S. Se descartó la cuenta de organización (otros 25 USD en Google y 99 USD al año en Apple, D-U-N-S, y la app fuera del portafolio del autor). La responsable de los datos sigue siendo Studio Shaddai con su CNPJ.
+- Cambio del 2026-12-09 (autor): «Iniciar sesión con Apple» solo en dispositivos de Apple (app de iOS y web desde iPhone, iPad o Mac). En Android y en la web desde Windows, Linux, Android o ChromeOS se ofrece solo Google, que es lo que usan las clientas allí. La App Store solo exige Apple en la app de iOS. Quien cree su cuenta con Apple solo podrá entrar desde un dispositivo de Apple; el autor lo acepta. Se descartó «todo menos Windows y Linux» y un enlace «¿Creaste tu cuenta con Apple?» en los demás sistemas.
 
 Decisiones tomadas en la redacción (cámbialas si no te convencen):
 - La versión mínima la cambia el autor en el servidor; no hay pantalla para la admin.
@@ -144,5 +148,5 @@ Decisiones tomadas en la redacción (cámbialas si no te convencen):
 - La web, su vista previa y su descripción van en portugués por defecto, porque las clientas son de Curitiba; dentro, el idioma sigue las reglas de siempre (RC-3).
 - Los datos exactos del responsable (razón social, CNPJ, correo, WhatsApp) y el texto final de la política los aporta y revisa el autor; la spec fija qué debe decir, no su redacción legal.
 - RNF-5 fija 3 segundos para la primera carga de la landing en 4G.
-- Apple en las tres plataformas (no solo iOS), para que quien entre con Apple en el iPhone pueda entrar también en la web (RC-4).
+- Apple en la app de iOS y en la web desde dispositivos de Apple, para que quien entre con Apple en el iPhone pueda entrar también en la web (RC-4). Hasta el 2026-12-09 también se ofrecía en Android y en la web desde cualquier sistema.
 - La política de privacidad (RF-13) incluye los datos de la cuenta de Apple igual que los de Google.

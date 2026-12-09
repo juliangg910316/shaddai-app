@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shaddai/core/platform/platform_provider.dart';
 import 'package:shaddai/features/auth/presentation/widgets/apple_brand_button.dart';
 import 'package:shaddai/features/auth/presentation/widgets/google_brand_button.dart';
 import 'package:shaddai/features/auth/presentation/widgets/sign_in_controls.dart';
@@ -35,14 +36,19 @@ void main() {
     String language = 'es',
     String theme = 'light',
     FakeAuthRepository? auth,
+    bool appleDevice = true,
   }) async {
     final stored = {'language': language, 'theme': theme};
+    final overrides = [
+      appleSignInAvailableProvider.overrideWithValue(appleDevice),
+    ];
     if (web) {
       await pumpWebApp(
         tester,
         location: location,
         stored: stored,
         authRepository: auth,
+        overrides: overrides,
       );
     } else {
       await pumpMobileApp(
@@ -50,6 +56,7 @@ void main() {
         location: location,
         stored: stored,
         authRepository: auth,
+        overrides: overrides,
       );
     }
   }
@@ -69,6 +76,15 @@ void main() {
           greaterThan(tester.getBottomLeft(google).dy),
         );
         expect(tester.getSize(apple).height, greaterThanOrEqualTo(44));
+      });
+
+      testWidgets('$platform, $location: fuera de un dispositivo de Apple, '
+          'solo Google (RF-21a)', (tester) async {
+        await pump(tester, web: web, location: location, appleDevice: false);
+        expect(find.byType(SignInControls), findsOneWidget);
+        expect(apple, findsNothing);
+        expect(find.text('Iniciar sesión con Apple'), findsNothing);
+        if (!web) expect(find.byType(GoogleBrandButton), findsOneWidget);
       });
     }
   }
@@ -164,6 +180,7 @@ void main() {
         width: 320,
         height: 640,
         stored: {'language': 'pt', 'theme': theme},
+        overrides: [appleSignInAvailableProvider.overrideWithValue(true)],
       );
       expect(tester.takeException(), isNull);
       await tester.scrollUntilVisible(

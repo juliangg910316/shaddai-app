@@ -128,3 +128,7 @@ Datos que da el autor antes de la tarea que los usa:
     - `docs/ESPECIFICACION.md` tiene la 013 al día, con «Iniciar sesión con Apple» en el acceso;
     - `MEMORY.md` tiene el estado y las lecciones;
     - `dart format`, `flutter analyze`, `flutter test`, `npm test` y `npm run build` pasan.
+
+- [x] **T11. Apple solo en dispositivos de Apple (cambio del 2026-12-09)** (`auth/logic/apple_sign_in.dart`, `platform_provider.dart`, `sign_in_controls.dart`, sus tests; `CLAUDE.md`, `MEMORY.md`; plan § 2, D-11). RF-21, RF-21a
+  - Tests: `apple_sign_in_test.dart` con cada `TargetPlatform`; en `sign_in_controls_test.dart`, sin botón de Apple con el provider en `false` (inicio de sesión e invitación, Web y móvil) y con él en `true` como hasta ahora.
+  - Hecho cuando: en la app de Android y en la web desde Windows o Linux solo se ve Google; en la app de iOS y en la web desde un Mac o un iPhone se ven los dos; `dart format`, `flutter analyze` y `flutter test` pasan.

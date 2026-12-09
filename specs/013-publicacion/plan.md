@@ -58,10 +58,12 @@ Las capas son las de siempre: `features → data → Firebase`.
 
 | Archivo | Cambio | RF |
 | --- | --- | --- |
+| `lib/features/auth/logic/apple_sign_in.dart` (nuevo, cambio del 2026-12-09) | Pura: `offersAppleSignIn(TargetPlatform)` es `true` solo con `iOS` y `macOS`. | RF-21, RF-21a |
+| `lib/core/platform/platform_provider.dart` (cambio del 2026-12-09) | `appleSignInAvailableProvider`: `offersAppleSignIn(defaultTargetPlatform)`. En Web, Flutter saca `defaultTargetPlatform` del navegador (iPhone y iPad → `iOS`, Mac → `macOS`; Windows, Linux, Android y ChromeOS dan otros valores). Los tests lo sustituyen. | RF-21, RF-21a |
 | `lib/features/auth/providers/auth_failure.dart` | Nuevo valor `useGoogle`. | RF-24 |
 | `lib/features/auth/providers/auth_provider.dart` | `AuthController.signInWithApple()` reutiliza `_syncFirestoreUser`: crea la ficha la primera vez, aunque falte el nombre, y rechaza a la bloqueada. Los errores pasan por `authFailureOf`. | RF-22, RF-24, RF-26 |
 | `lib/features/auth/presentation/auth_error_text.dart` | El texto de `useGoogle`. | RF-24 |
-| `lib/features/auth/presentation/widgets/sign_in_controls.dart` (renombra `google_sign_in_controls.dart`) | Debajo del botón de Google, `AppleBrandButton` y el enlace «Política de privacidad». Lo usan `LoginView` y `BookingSignInPrompt`. | RF-16, RF-21 |
+| `lib/features/auth/presentation/widgets/sign_in_controls.dart` (renombra `google_sign_in_controls.dart`) | Debajo del botón de Google, `AppleBrandButton` (solo si `appleSignInAvailableProvider`; cambio del 2026-12-09) y el enlace «Política de privacidad». Lo usan `LoginView` y `BookingSignInPrompt`. | RF-16, RF-21 |
 | `lib/features/auth/presentation/widgets/apple_brand_button.dart` (nuevo) | El botón según la guía de Apple: logotipo SVG en `assets/images/apple_logo.svg`, «Iniciar sesión con Apple» / «Iniciar sessão com a Apple», negro en tema claro y blanco en oscuro, 44 px como mínimo. Es una excepción de marca, como `google_brand_button.dart`, y se añade a la lista de `no_hardcoded_style_test`. | RF-21, RNF-6 |
 | `lib/features/auth/presentation/phone_capture_view.dart` | Si `needsName`, pide antes el campo «Tu nombre» (obligatorio) y guarda los dos con `completeProfile`. Sin nombre vacío, la pantalla queda como hoy. | RF-23 |
 | `lib/core/router/redirect_logic.dart` | «Sin WhatsApp» pasa a ser «perfil incompleto» (`isProfileComplete`), en móvil y en Web. `/privacy` y `/delete-account` son públicas en Web. | RF-15, RF-23 |
@@ -236,6 +238,7 @@ Las líneas de las páginas legales llevan placeholders (`{company}`, `{cnpj}`, 
 | D-8 | La clave de Maps para Web, en `index.html`, limitada por referente | Las claves de Maps del navegador son públicas por diseño, así que no incumplen RNF-4. La protege el límite de dominios. | **Ocultarla tras un servidor**: Maps JavaScript necesita la clave en el navegador. |
 | D-9 | La pantalla de actualizar, en el `builder` de `MaterialApp.router` | Tapa la app entera, también la barra y cualquier ruta, sin tocar las rutas. | **Una ruta y una redirección**: cada ruta tendría que comprobarla, y la barra de navegación seguiría visible. |
 | D-10 | Apple en Android y Web, con el flujo web de Firebase (Service ID) | Cumple RC-4 y el caso «entra con Apple en el iPhone y luego en la web». | **Solo iOS**: quien entrara con Apple no podría usar la web. |
+| D-11 (cambio del 2026-12-09) | El botón de Apple solo en dispositivos de Apple, según `defaultTargetPlatform`. El código de Apple en Android se queda (sin botón, no se llama), y el Service ID sigue para la web desde Mac o iPhone | Sin dependencias: Flutter ya deduce el sistema del navegador. Un provider permite probar los dos casos sin tocar la plataforma global. | **Leer el `userAgent` a mano** con `package:web`: más código para el mismo dato. **Quitar el código de Apple de Android**: más cambios y nada que ganar. |
 
 ## 9. Tests
 
@@ -251,7 +254,8 @@ Ningún test toca Firebase. Se usan los fakes de siempre (`fake_auth.dart`, `fak
 | RF-13, RF-14 | `legal_page_test.dart`: cada página, en ES y PT, tiene todas sus secciones y los datos de `LegalContent` (CNPJ, correo y WhatsApp), y enlaza con la otra. Las claves están en los dos `.arb`. |
 | RF-15 | `pumpWebApp` en `/privacy` y `/delete-account` sin sesión: se ven sin redirigir. `?lang=pt` la muestra en portugués. «Ler em português» cambia el idioma. Tablas de `resolveRedirect`. |
 | RF-16, RF-17 | En Web, el pie de la landing, `/login` y el perfil llevan a `/privacy`. En móvil, `LoginView`, la invitación de Reservas y el perfil abren `https://dshaddai.com/privacy?lang=…` (`RecordingLinkLauncher`). `legal_links_test.dart`. |
-| RF-21, RNF-6 | `sign_in_controls_test.dart`: el botón de Apple está en el inicio de sesión y en la invitación (Web y móvil), y su texto en ES y PT. Tocarlo llama a `signInWithApple`. Negro en tema claro y blanco en oscuro. Es una excepción listada en `no_hardcoded_style_test`. |
+| RF-21a | `apple_sign_in_test.dart`: `offersAppleSignIn` con cada `TargetPlatform` (solo `iOS` y `macOS` dan `true`). `sign_in_controls_test.dart`: con `appleSignInAvailableProvider` en `false`, ni en el inicio de sesión ni en la invitación hay botón de Apple (Web y móvil), y Google sigue. |
+| RF-21, RNF-6 | `sign_in_controls_test.dart` (con `appleSignInAvailableProvider` en `true`): el botón de Apple está en el inicio de sesión y en la invitación (Web y móvil), y su texto en ES y PT. Tocarlo llama a `signInWithApple`. Negro en tema claro y blanco en oscuro. Es una excepción listada en `no_hardcoded_style_test`. |
 | RF-22 | `auth_controller_test.dart`: con Apple, ficha nueva de clienta (sin foto), bloqueada → `blocked` y cierre de sesión, y una cuenta ya existente no se vuelve a crear. |
 | RF-23 | `profile_completion_test.dart`; tablas de `resolveRedirect` (sin nombre → captura); `phone_capture_view_test.dart`: el campo de nombre solo si falta, obligatorio, y guarda los dos con `completeProfile`. |
 | RF-24, RF-26 | `auth_errors_test.dart` (cada código); en el controlador, `useGoogle` muestra el aviso en ES y PT, y la cancelación no muestra nada. |
