@@ -80,7 +80,7 @@ Spec: `spec.md` (aprobada). Plan: `plan.md` (aprobado el 2026-12-08). Cada tarea
   - Hecho cuando: los tests en verde y las cuatro secciones se leen bien en las dos lenguas.
   - Hecha (2026-12-09): 3 tests en `legal_page_test` (la página construye las secciones al desplazarse: el test baja hasta cada una). Además de lo del plan, la base legal dice «para evitar abusos y corregir errores, el interés legítimo» y Google (Firebase) «envía los avisos y recibe los informes de errores de las apps (Firebase Crashlytics)». Fecha: 9 de diciembre de 2026. Hay que volver a subir la web para que `/privacy` la muestre.
 
-- [ ] **T10. Pasos manuales y documentación.** RF-1, RF-5, RF-6, RF-12 (plan § 10)
+- [x] **T10. Pasos manuales y documentación.** RF-1, RF-5, RF-6, RF-12 (plan § 10)
   - Crear `specs/015-crashlytics/release-check.md`:
     - activar Crashlytics en la consola;
     - la prueba de un cierre, un error no controlado y uno controlado en las versiones de Play y TestFlight, también sin red;
@@ -89,3 +89,4 @@ Spec: `spec.md` (aprobada). Plan: `plan.md` (aprobado el 2026-12-08). Cada tarea
   - `CLAUDE.md` (sección «Error reports (spec 015)»: el informador, el fake de los pump y la regla de RF-4), `docs/ESPECIFICACION.md` y `MEMORY.md`.
   - Tests: ninguno nuevo.
   - Hecho cuando: los documentos al día y la suite entera en verde.
+  - Hecha (2026-12-09): `release-check.md` con la activación, la prueba en publicación (punto temporal en `main.dart` que no se publica, `flutter run --release` o las versiones de prueba de las tiendas), sin red, sin sesión y en desarrollo; § 8 de la 013 con «Seguridad de los datos» y App Privacy; `CLAUDE.md` (sección «Error reports» y el fake en los pump) y `docs/ESPECIFICACION.md`.

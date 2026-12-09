@@ -83,6 +83,9 @@ Copia antes las reglas publicadas en un archivo aparte. Publica `firestore.rules
 - [ ] Enlace a la política de privacidad: `https://dshaddai.com/privacy`.
 - [ ] Enlace al borrado de la cuenta (Play lo pide aparte): `https://dshaddai.com/delete-account`.
 - [ ] **Data safety** (Play) y **App Privacy** (App Store Connect), igual que la política: nombre, correo y foto de la cuenta de Google o Apple; WhatsApp; turnos; los dispositivos de los avisos, solo de la admin. Nada se vende ni se usa para publicidad. Los datos viajan cifrados, y la cuenta se puede borrar desde la app y desde la página de borrado.
+- [ ] **Informes de errores (spec 015)**, solo de las apps:
+  - Play, «Seguridad de los datos»: **Registros de fallos** y **Diagnóstico**, recogidos y no compartidos, para el funcionamiento de la app, y **ID de usuario** si no estaba marcado.
+  - Apple, App Privacy: **Crash Data** y **Other Diagnostic Data**, vinculados a la cuenta, para el funcionamiento de la app y sin rastreo.
 - [ ] Clasificación por edades (cuestionario de cada tienda) y disponibilidad **solo en Brasil**.
 - [ ] Revisar con la autora los textos legales pendientes: el plazo de conservación de los turnos, la edad mínima (18) y el plazo de respuesta (15 días).
 
