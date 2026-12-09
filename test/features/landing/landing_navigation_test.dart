@@ -44,7 +44,6 @@ void main() {
   group('desde la barra, en ancho amplio (RF-4)', () {
     for (final (link, section) in [
       ('SERVICIOS', LandingSection.prices),
-      ('CATÁLOGO', LandingSection.catalog),
       ('SOBRE MÍ', LandingSection.about),
     ]) {
       testWidgets('"$link" deja ${section.name} justo debajo de la barra', (
@@ -143,16 +142,16 @@ void main() {
       );
     });
 
-    testWidgets('"Catálogo" desde el perfil vuelve a la landing en el '
-        'catálogo', (tester) async {
+    testWidgets('"Sobre mí" desde el perfil vuelve a la landing en '
+        'sobre mí', (tester) async {
       await pumpWebApp(tester, location: '/profile', user: testClient);
 
-      await tester.tap(_inBar(find.text('CATÁLOGO')));
+      await tester.tap(_inBar(find.text('SOBRE MÍ')));
       await settleWeb(tester);
 
       expect(find.byType(LandingPage), findsOneWidget);
       expect(
-        _offsetBelowBar(tester, LandingSection.catalog),
+        _offsetBelowBar(tester, LandingSection.about),
         moreOrLessEquals(0, epsilon: 1),
       );
     });
@@ -161,7 +160,7 @@ void main() {
   testWidgets('cambiar el tema y el idioma a media página no mueve la landing '
       '(caso límite, spec 001 RF-5)', (tester) async {
     await pumpWebApp(tester, stored: {'theme': 'light', 'language': 'es'});
-    await tester.tap(_inBar(find.text('CATÁLOGO')));
+    await tester.tap(_inBar(find.text('SOBRE MÍ')));
     await settleWeb(tester);
     final scrolled = _landingScroll(tester).pixels;
 

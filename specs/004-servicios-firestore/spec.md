@@ -1,6 +1,8 @@
 # Spec 004 — Servicios y precios en Firestore
 Estado: implementada
 
+> Cambio aprobado el 2026-12-09: se quita el catálogo de imágenes fijas (specs 002 y 003), así que RF-42 se retira: ya no hay precios en imágenes fijas.
+
 ## Contexto y objetivo
 La lista de precios y los combos que se ven en la landing de Web (spec 002) y en la pestaña Servicios de Android/iOS (spec 003) están fijos en el código. Para cambiar un precio hace falta publicar una versión nueva de la app y de la web, y las clientas no pueden ver el detalle de un servicio (qué incluye, cuánto dura).
 
@@ -58,7 +60,7 @@ Cambios en otras specs:
 - RF-9: CUANDO se toca "Reintentar", EL SISTEMA vuelve a cargar los servicios.
 - RF-40: MIENTRAS no hay conexión y hay datos recibidos antes en ese dispositivo, EL SISTEMA muestra la lista de precios, los combos y el detalle con esos datos, y los actualiza al volver la conexión.
 - RF-41: EL SISTEMA muestra al final de cada servicio y combo de la lista una flecha pequeña ("›") que indica que se puede abrir, y lo resalta al pasar el ratón o al pulsarlo.
-- RF-42: EL SISTEMA muestra bajo el catálogo el texto "Los precios vigentes son los de la lista de precios", porque las páginas del catálogo son imágenes fijas que pueden tener precios antiguos.
+- RF-42: *Retirado* (cambio del 2026-12-09: se quita la sección del catálogo).
 - RF-10: SI no hay ninguna categoría visible, ENTONCES EL SISTEMA muestra un aviso de que los precios se consultan por WhatsApp, con el enlace "Agenda por WhatsApp", en lugar de la lista de precios.
 - RF-11: SI no hay ningún combo visible, ENTONCES EL SISTEMA no muestra la sección de combos.
 - RF-12: EL SISTEMA no guarda en el código ningún precio, servicio ni combo para mostrarlo: todos vienen de la base de datos. La única excepción son los datos de la carga inicial (RF-35), que solo se usan para crearla.
@@ -138,7 +140,7 @@ Cambios en otras specs:
 
 ## Fuera de alcance
 - Elegir el servicio al reservar, guardarlo en el turno y usar su duración para los huecos libres (spec 005). Aquí "Reservar cita" abre la reserva sin servicio elegido.
-- Fotos por servicio; las páginas del catálogo siguen fijas.
+- Fotos por servicio.
 - Adicionales elegibles al reservar.
 - Cambiar las cifras del hero ("30+ servicios"), que siguen fijas.
 - Historial de cambios de precios y deshacer un borrado.
@@ -164,7 +166,7 @@ Resueltas el 2026-10-22:
 
 - Principio 6 de la constitución: se precisa (el contenido que gestiona la admin va en la base de datos, en ES y PT).
 - Cómo se ve que un servicio se puede abrir: flecha pequeña y resaltado (RF-41, RNF-1).
-- Precios dentro de textos fijos: la nota de Retiradas pasa a la base de datos; el catálogo sigue fijo con un aviso (RF-42).
+- Precios dentro de textos fijos: la nota de Retiradas pasa a la base de datos; el catálogo de imágenes fijas se quitó el 2026-12-09.
 - Sin combos visibles: la sección se oculta, y se declara el cambio en las specs 002 y 003 (Contexto).
 - Detalle en Android/iOS con las pestañas: RF-45 a RF-47.
 - Detalle en Web y sin conexión: RF-8, RF-40, RF-43 y RF-44.

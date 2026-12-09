@@ -1,6 +1,8 @@
 # Spec 002 — Landing de una página en Web
 Estado: implementada
 
+> Cambio aprobado el 2026-12-09: se quita la sección «Catálogo de servicios» (páginas fijas, tarjeta a Instagram y enlace «Catálogo»). RF-6 y RF-7 se retiran; RF-4 y RF-8 cambian.
+
 ## Contexto y objetivo
 En Web, la app muestra hoy la interfaz móvil con una barra superior provisional (spec 001, RF-27). La web anterior del salón, shaddai-web, es una landing de una sola página con toda la información del salón, pero sin reservas.
 
@@ -12,7 +14,7 @@ Esta spec sustituye esa interfaz provisional por la landing: el mismo contenido 
 - **Admin**: además, entra en su panel.
 
 ## Historias de usuario
-- HU-1. Como visitante, quiero ver en una sola página los servicios, precios, catálogo, normas, trabajos y contacto del salón para decidir si reservo.
+- HU-1. Como visitante, quiero ver en una sola página los servicios, precios, normas, trabajos y contacto del salón para decidir si reservo.
 - HU-2. Como visitante, quiero saltar a una sección desde la barra superior para no tener que buscarla con el scroll.
 - HU-3. Como visitante, quiero pulsar "Reservar" y, tras iniciar sesión, elegir un hueco libre para reservar sin escribir a nadie.
 - HU-4. Como clienta con sesión, quiero llegar a mis turnos desde la web para consultarlos.
@@ -25,22 +27,21 @@ Esta spec sustituye esa interfaz provisional por la landing: el mismo contenido 
   2. franja de servicios;
   3. lista de precios;
   4. combos;
-  5. catálogo;
-  6. cómo funciona la atención;
-  7. galería;
-  8. sobre mí;
-  9. contacto;
-  10. pie.
+  5. cómo funciona la atención;
+  6. galería;
+  7. sobre mí;
+  8. contacto;
+  9. pie.
 - **Contenido de referencia**: los textos, precios, combos, datos de contacto, enlaces, imágenes y orden de secciones de shaddai-web a fecha 2026-10-21. Los textos, en sus versiones en español y en portugués. Hay dos diferencias, porque en Web se reserva con la app:
   - los botones de reserva del hero llevan a la reserva de la app;
   - la sección de contacto añade el botón "Reservar cita" (RF-32).
 - **Barra superior**: barra fija en lo alto de todas las páginas de Web. Contiene:
   - el logotipo con el nombre "Studio Shaddai";
-  - los enlaces a Servicios, Catálogo y Sobre mí;
+  - los enlaces a Servicios y Sobre mí;
   - el selector de tema y el de idioma (los de la spec 001; en ancho estrecho van en el *menú lateral*);
   - el botón "Reservar";
   - el *botón de cuenta*.
-- **Menú lateral**: panel que se abre desde el borde derecho en ancho estrecho. Contiene los selectores de tema e idioma (los de la spec 001) y los enlaces a Servicios, Catálogo y Sobre mí. Se cierra con su botón de cerrar, al pulsar fuera de él o con Esc.
+- **Menú lateral**: panel que se abre desde el borde derecho en ancho estrecho. Contiene los selectores de tema e idioma (los de la spec 001) y los enlaces a Servicios y Sobre mí. Se cierra con su botón de cerrar, al pulsar fuera de él o con Esc.
 - **Ancho estrecho / ancho amplio**: ventana de menos de 900 px de ancho / de 900 px o más.
 - **Botón de cuenta**: sin sesión muestra "Entrar". Con sesión, muestra la foto de la persona (o su inicial si no tiene foto) y abre un menú con:
   - "Mis turnos";
@@ -55,11 +56,11 @@ Esta spec sustituye esa interfaz provisional por la landing: el mismo contenido 
 - RF-1: CUANDO alguien abre la web en su dirección principal, EL SISTEMA muestra la landing con las diez secciones en el orden de la definición.
 - RF-2: EL SISTEMA muestra en cada sección el contenido de referencia, en el idioma activo.
 - RF-3: EL SISTEMA muestra la lista de precios y los combos del contenido de referencia, con los precios en reales (R$), igual en los dos idiomas.
-- RF-4: CUANDO se pulsa un enlace de sección de la barra superior (Servicios, Catálogo o Sobre mí), EL SISTEMA desplaza la landing hasta el comienzo de esa sección sin que quede tapada por la barra superior.
+- RF-4: CUANDO se pulsa un enlace de sección de la barra superior (Servicios o Sobre mí), EL SISTEMA desplaza la landing hasta el comienzo de esa sección sin que quede tapada por la barra superior.
 - RF-5: CUANDO se pulsa "Ver lista de precios" en el hero, EL SISTEMA desplaza la landing hasta la lista de precios.
-- RF-6: CUANDO se pulsa una página del catálogo, EL SISTEMA la muestra ampliada sobre la landing.
-- RF-7: CUANDO la página ampliada del catálogo está abierta y se pulsa cerrar, fuera de la imagen o Esc, EL SISTEMA la cierra y deja la landing en la misma posición de scroll.
-- RF-8: CUANDO se pulsa una foto de la galería, "Ver más en Instagram" o la tarjeta de más páginas del catálogo, EL SISTEMA abre el Instagram del salón en una pestaña nueva.
+- RF-6: *Retirado* (cambio del 2026-12-09: se quita la sección del catálogo).
+- RF-7: *Retirado* (cambio del 2026-12-09: se quita la sección del catálogo).
+- RF-8: CUANDO se pulsa una foto de la galería o "Ver más en Instagram", EL SISTEMA abre el Instagram del salón en una pestaña nueva.
 - RF-9: CUANDO se pulsa la dirección del hero o de contacto, EL SISTEMA abre la ubicación del salón en Google Maps en una pestaña nueva.
 - RF-10: CUANDO se pulsa el teléfono, el correo o una red social de contacto o del pie, EL SISTEMA abre su enlace externo: llamada, cliente de correo o la red en una pestaña nueva.
 - RF-11: EL SISTEMA muestra en todo momento, sobre la landing, un botón flotante de WhatsApp.
@@ -105,7 +106,7 @@ Esta spec sustituye esa interfaz provisional por la landing: el mismo contenido 
 
 ## Plataformas
 - **Web**: todo lo de esta spec. Sustituye la interfaz provisional de la spec 001 (RF-27 de la 001).
-- **Android/iOS**: sin cambios. El contenido de la landing que falta en móvil (catálogo, cómo funciona la atención, galería y sobre mí) se reparte en la spec 003.
+- **Android/iOS**: sin cambios. El contenido de la landing que falta en móvil (cómo funciona la atención, galería y sobre mí) se reparte en la spec 003.
 
 ## Navegación
 - Entrada: dirección principal de la web → landing.

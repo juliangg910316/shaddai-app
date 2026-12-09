@@ -55,7 +55,7 @@ void main() {
   });
 
   testWidgets('la página solo se desplaza en vertical: el único scroll '
-      'horizontal es el carrusel del catálogo (RNF-5)', (tester) async {
+      'horizontal es la franja decorativa (RNF-5)', (tester) async {
     await pumpWebApp(tester, width: 320);
 
     final horizontal = find.byWidgetPredicate(
@@ -65,11 +65,6 @@ void main() {
               widget.axisDirection == AxisDirection.left),
     );
     final allowed = <Finder>[
-      // Carrusel del catálogo: se desplaza con la rueda, el dedo y el foco.
-      find.descendant(
-        of: _section(LandingSection.catalog),
-        matching: horizontal,
-      ),
       // Franja decorativa: se mueve sola y no se puede desplazar a mano.
       find.descendant(
         of: _section(LandingSection.marquee),

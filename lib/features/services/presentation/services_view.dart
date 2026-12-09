@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/theme/brand_colors.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../landing/presentation/sections/catalog_section.dart';
 import '../../landing/presentation/sections/combos_section.dart';
 import '../../landing/presentation/sections/info_section.dart';
 import '../../landing/presentation/sections/prices_section.dart';
@@ -35,7 +34,6 @@ class ServicesView extends ConsumerWidget {
               _ReserveBar(),
               PricesSection(),
               CombosSection(),
-              CatalogSection(),
               InfoSection(),
             ],
           ),

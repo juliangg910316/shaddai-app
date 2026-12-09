@@ -66,9 +66,10 @@ void main() {
     expect(_keys('lib/l10n/app_es.arb'), _keys('lib/l10n/app_pt.arb'));
   });
 
-  for (final (tab, location, view) in [
-    ('Inicio', '/home', HomeView),
-    ('Servicios', '/services', ServicesView),
+  // Servicios ya no tiene imágenes: el catálogo se quitó el 2026-12-09.
+  for (final (tab, location, view, hasImages) in [
+    ('Inicio', '/home', HomeView, true),
+    ('Servicios', '/services', ServicesView, false),
   ]) {
     testWidgets('$tab no carga imágenes de la red: se ve sin conexión, salvo '
         'el mapa (RNF-5)', (tester) async {
@@ -86,11 +87,13 @@ void main() {
         ),
       );
       expect(networkImages, findsNothing);
-      expect(
-        find.descendant(of: find.byType(view), matching: find.byType(Image)),
-        findsWidgets,
-        reason: 'las imágenes son de la app',
-      );
+      if (hasImages) {
+        expect(
+          find.descendant(of: find.byType(view), matching: find.byType(Image)),
+          findsWidgets,
+          reason: 'las imágenes son de la app',
+        );
+      }
     });
   }
 }

@@ -47,36 +47,9 @@ class LandingContent {
   // Imágenes (assets/images/landing/).
   static const heroPhoto = 'assets/images/landing/profile.jpeg';
 
-  /// Páginas del catálogo, en el orden de shaddai-web. Sus descripciones
-  /// están en [catalogDescriptions], en el mismo orden.
-  static const catalogImages = [
-    'assets/images/landing/catalogo/portada.png',
-    'assets/images/landing/catalogo/alongamentos.jpeg',
-    'assets/images/landing/catalogo/soft_gel.jpeg',
-    'assets/images/landing/catalogo/manutencion.jpeg',
-    'assets/images/landing/catalogo/decoraciones.jpeg',
-    'assets/images/landing/catalogo/combos.jpeg',
-    'assets/images/landing/catalogo/naturales.jpeg',
-    'assets/images/landing/catalogo/pies.png',
-    'assets/images/landing/catalogo/agendamiento.jpeg',
-  ];
-
   /// Fotos de la galería (trabajos publicados en Instagram).
   static final galleryImages = [
     for (var n = 1; n <= 9; n++) 'assets/images/landing/galeria/image_$n.jpeg',
-  ];
-
-  /// Descripción de cada página del catálogo, en el orden de [catalogImages].
-  static final catalogDescriptions = <LandingText>[
-    (l) => l.landingCatalogAltPortada,
-    (l) => l.landingCatalogAltAlongamentos,
-    (l) => l.landingCatalogAltSoftGel,
-    (l) => l.landingCatalogAltManutencion,
-    (l) => l.landingCatalogAltDecoraciones,
-    (l) => l.landingCatalogAltCombos,
-    (l) => l.landingCatalogAltNaturales,
-    (l) => l.landingCatalogAltPies,
-    (l) => l.landingCatalogAltAgendamiento,
   ];
 }
 

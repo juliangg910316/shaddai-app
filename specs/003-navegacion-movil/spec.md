@@ -1,6 +1,8 @@
 # Spec 003 — Navegación móvil (Android/iOS)
 Estado: implementada
 
+> Cambio aprobado el 2026-12-09: se quita el catálogo de la pestaña Servicios. RF-13 y RF-14 se retiran; HU-2 y RF-12 cambian.
+
 ## Contexto y objetivo
 En Android/iOS, la app tiene una barra inferior con cuatro pestañas: Inicio, Servicios, Reservas y Perfil. El contenido de Inicio y Servicios es todavía el de ejemplo de la plantilla original (servicios y precios en dólares que no son los del salón). Mientras tanto, la landing de Web (spec 002) ya tiene el contenido real.
 
@@ -15,7 +17,7 @@ Esta spec lleva ese contenido real a Android/iOS, repartido entre las pestañas,
 
 ## Historias de usuario
 - HU-1. Como visitante, quiero ver en el móvil la presentación del salón, sus trabajos, quién es Beidis y cómo contactarla para decidir si reservo.
-- HU-2. Como visitante, quiero ver en una pestaña los precios reales, los combos, el catálogo y las normas de atención para saber qué pedir y cuánto cuesta.
+- HU-2. Como visitante, quiero ver en una pestaña los precios reales, los combos y las normas de atención para saber qué pedir y cuánto cuesta.
 - HU-3. Como visitante, quiero tocar Reservas e iniciar sesión sin perder la barra inferior para no sentir que salgo de la app.
 - HU-4. Como persona con dedos grandes o con el texto del móvil grande, quiero que la barra inferior se pueda tocar y leer bien.
 
@@ -30,7 +32,7 @@ Esta spec lleva ese contenido real a Android/iOS, repartido entre las pestañas,
   - "Reservar cita" y "Agenda por WhatsApp";
   - teléfono, correo, dirección, Instagram y las redes del pie (TikTok, Facebook, YouTube);
   - el mapa incrustado con la ubicación del salón.
-- **Servicios**: pestaña con, en este orden: la lista de precios, los combos, el catálogo y "Cómo funciona la atención".
+- **Servicios**: pestaña con, en este orden: la lista de precios, los combos y "Cómo funciona la atención".
 - **Aviso de inicio de sesión**: contenido de la pestaña Reservas cuando no hay sesión. Lleva un texto que explica que hace falta iniciar sesión para reservar y el botón de Google, sin salir de las pestañas.
 - **Enlace externo**: WhatsApp, Google Maps, Instagram, TikTok, Facebook, YouTube, teléfono y correo. En el móvil se abren en su app, si está instalada, o en el navegador.
 
@@ -52,9 +54,9 @@ Esta spec lleva ese contenido real a Android/iOS, repartido entre las pestañas,
 - RF-11: CUANDO se toca "Agenda por WhatsApp", el teléfono, el correo, Instagram o una red social del contacto, EL SISTEMA abre su enlace externo.
 
 ### Servicios
-- RF-12: EL SISTEMA muestra en Servicios la lista de precios, los combos, el catálogo y "Cómo funciona la atención", en ese orden, con el contenido de la landing y los precios en reales (R$).
-- RF-13: CUANDO se toca una página del catálogo, EL SISTEMA la muestra ampliada. CUANDO se cierra con su botón, tocando fuera o con el gesto o botón "atrás" del sistema, vuelve a Servicios en la misma posición.
-- RF-14: CUANDO se toca la tarjeta de más páginas del catálogo, EL SISTEMA abre el Instagram del salón.
+- RF-12: EL SISTEMA muestra en Servicios la lista de precios, los combos y "Cómo funciona la atención", en ese orden, con el contenido de la landing y los precios en reales (R$).
+- RF-13: *Retirado* (cambio del 2026-12-09: se quita la sección del catálogo).
+- RF-14: *Retirado* (cambio del 2026-12-09: se quita la sección del catálogo).
 - RF-15: EL SISTEMA muestra en Servicios un botón "Reservar cita" que abre la pestaña Reservas.
 
 ### Reservas sin sesión
@@ -81,7 +83,7 @@ Esta spec lleva ese contenido real a Android/iOS, repartido entre las pestañas,
 ## Navegación
 - Barra inferior: Inicio · Servicios · Reservas · Perfil, siempre visibles.
 - Inicio → "Reservar cita" → Reservas · "Ver lista de precios" → Servicios · enlaces externos (WhatsApp, Maps, Instagram, redes, teléfono y correo).
-- Servicios → "Reservar cita" → Reservas · página del catálogo ampliada → vuelve a Servicios.
+- Servicios → "Reservar cita" → Reservas.
 - Reservas sin sesión → aviso → Google → (captura de WhatsApp) → reserva, dentro de la pestaña.
 - Perfil: sin cambios (spec 001; su rediseño es de la spec 006).
 
@@ -97,7 +99,7 @@ Esta spec lleva ese contenido real a Android/iOS, repartido entre las pestañas,
   - si la persona inicia sesión desde Perfil y luego toca Reservas, ve directamente la reserva.
 - **Tema o idioma a media pestaña:** se mantienen la pestaña y la posición de scroll (spec 001, RF-5).
 - **Pantallas estrechas:** en 320 px y con el texto al 200 %, las etiquetas de la barra inferior no se cortan (pueden ocupar dos líneas o reducirse a los iconos con su nombre accesible).
-- **Gesto "atrás" de Android:** con una página del catálogo ampliada, la cierra; en la pestaña Inicio, sale de la app como hasta ahora.
+- **Gesto "atrás" de Android:** en la pestaña Inicio, sale de la app como hasta ahora.
 - **Admin:** ve las mismas pestañas; el panel sigue en Perfil.
 
 ## Fuera de alcance

@@ -530,12 +530,6 @@ abstract class AppLocalizations {
   /// **'Servicios'**
   String get webNavServices;
 
-  /// Enlace de la barra superior de Web al catálogo
-  ///
-  /// In es, this message translates to:
-  /// **'Catálogo'**
-  String get webNavCatalog;
-
   /// Enlace de la barra superior de Web a la sección Sobre mí
   ///
   /// In es, this message translates to:
@@ -1082,90 +1076,6 @@ abstract class AppLocalizations {
   /// **'Manicura + Spa de manos + Pedicura Spa'**
   String get landingCombo3Desc;
 
-  /// No description provided for @landingCatalogEyebrow.
-  ///
-  /// In es, this message translates to:
-  /// **'Material del estudio'**
-  String get landingCatalogEyebrow;
-
-  /// No description provided for @landingCatalogTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Catálogo de'**
-  String get landingCatalogTitle;
-
-  /// No description provided for @landingCatalogTitleEm.
-  ///
-  /// In es, this message translates to:
-  /// **'servicios'**
-  String get landingCatalogTitleEm;
-
-  /// No description provided for @landingCatalogNote.
-  ///
-  /// In es, this message translates to:
-  /// **'Toca para ampliar cada página del catálogo.'**
-  String get landingCatalogNote;
-
-  /// No description provided for @landingCatalogAltPortada.
-  ///
-  /// In es, this message translates to:
-  /// **'Studio Shaddai — Catálogo de servicios'**
-  String get landingCatalogAltPortada;
-
-  /// No description provided for @landingCatalogAltAlongamentos.
-  ///
-  /// In es, this message translates to:
-  /// **'Alargamientos'**
-  String get landingCatalogAltAlongamentos;
-
-  /// No description provided for @landingCatalogAltSoftGel.
-  ///
-  /// In es, this message translates to:
-  /// **'Soft Gel'**
-  String get landingCatalogAltSoftGel;
-
-  /// No description provided for @landingCatalogAltManutencion.
-  ///
-  /// In es, this message translates to:
-  /// **'Mantenimiento de uñas'**
-  String get landingCatalogAltManutencion;
-
-  /// No description provided for @landingCatalogAltDecoraciones.
-  ///
-  /// In es, this message translates to:
-  /// **'Decoraciones para uñas'**
-  String get landingCatalogAltDecoraciones;
-
-  /// No description provided for @landingCatalogAltCombos.
-  ///
-  /// In es, this message translates to:
-  /// **'Combos y paquetes especiales'**
-  String get landingCatalogAltCombos;
-
-  /// No description provided for @landingCatalogAltNaturales.
-  ///
-  /// In es, this message translates to:
-  /// **'Uñas naturales'**
-  String get landingCatalogAltNaturales;
-
-  /// No description provided for @landingCatalogAltPies.
-  ///
-  /// In es, this message translates to:
-  /// **'Pies y cuidados especiales'**
-  String get landingCatalogAltPies;
-
-  /// No description provided for @landingCatalogAltAgendamiento.
-  ///
-  /// In es, this message translates to:
-  /// **'Agendamiento de citas'**
-  String get landingCatalogAltAgendamiento;
-
-  /// No description provided for @landingCatalogMoreCta.
-  ///
-  /// In es, this message translates to:
-  /// **'Más páginas del catálogo en Instagram'**
-  String get landingCatalogMoreCta;
-
   /// No description provided for @landingInfoEyebrow.
   ///
   /// In es, this message translates to:
@@ -1495,12 +1405,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{name}, {price}'**
   String priceLineSemantics(String name, String price);
-
-  /// Aviso bajo el catálogo: sus páginas son imágenes fijas (spec 004, RF-42)
-  ///
-  /// In es, this message translates to:
-  /// **'Los precios vigentes son los de la lista de precios.'**
-  String get pricesCatalogDisclaimer;
 
   /// Etiqueta de la duración en el detalle de un servicio o combo (spec 004, RF-14)
   ///

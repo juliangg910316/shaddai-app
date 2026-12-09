@@ -6,7 +6,7 @@
 
 ## 1. Descripción
 
-**Studio Shaddai** es una aplicación Flutter para Android, iOS y Web del salón de uñas **Studio Shaddai · Nail Designer · Beidis Viera** (Capão da Imbuia, Curitiba). Las clientas ven la información del salón (servicios, precios, catálogo, galería y contacto) y **reservan turnos** según la disponibilidad que configura la administradora. La administradora confirma o cancela turnos, contacta por WhatsApp, configura el calendario y bloquea clientas problemáticas. El backend es Firebase.
+**Studio Shaddai** es una aplicación Flutter para Android, iOS y Web del salón de uñas **Studio Shaddai · Nail Designer · Beidis Viera** (Capão da Imbuia, Curitiba). Las clientas ven la información del salón (servicios, precios, galería y contacto) y **reservan turnos** según la disponibilidad que configura la administradora. La administradora confirma o cancela turnos, contacta por WhatsApp, configura el calendario y bloquea clientas problemáticas. El backend es Firebase.
 
 ### Objetivos
 - Un solo código base para Android, iOS y Web.

@@ -19,7 +19,6 @@ const _sectionTexts = {
   LandingSection.marquee: ('ESMALTADO EN GEL', 'ESMALTAÇÃO EM GEL'),
   LandingSection.prices: ('Lista de precios', 'Tabela de preços'),
   LandingSection.combos: ('Ventajas', 'Vantagens'),
-  LandingSection.catalog: ('Material del estudio', 'Material do estúdio'),
   LandingSection.info: ('Información importante', 'Informação importante'),
   LandingSection.gallery: ('Mi trabajo', 'Meu trabalho'),
   LandingSection.about: ('Mi historia', 'Minha história'),
@@ -31,7 +30,7 @@ const _sectionTexts = {
 };
 
 void main() {
-  testWidgets('la landing muestra las diez secciones en orden (RF-1)', (
+  testWidgets('la landing muestra las nueve secciones en orden (RF-1)', (
     tester,
   ) async {
     await pumpWebApp(tester);
@@ -76,16 +75,12 @@ void main() {
     });
   }
 
-  testWidgets('las 19 imágenes de la landing están en los assets de la app', (
+  testWidgets('las 10 imágenes de la landing están en los assets de la app', (
     tester,
   ) async {
-    final images = [
-      LandingContent.heroPhoto,
-      ...LandingContent.catalogImages,
-      ...LandingContent.galleryImages,
-    ];
-    expect(images, hasLength(19));
-    expect(images.toSet(), hasLength(19), reason: 'sin repetidas');
+    final images = [LandingContent.heroPhoto, ...LandingContent.galleryImages];
+    expect(images, hasLength(10));
+    expect(images.toSet(), hasLength(10), reason: 'sin repetidas');
 
     for (final image in images) {
       final bytes = await tester.runAsync(() => rootBundle.load(image));

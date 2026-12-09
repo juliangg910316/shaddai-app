@@ -4,7 +4,6 @@ enum LandingSection {
   marquee,
   prices,
   combos,
-  catalog,
   info,
   gallery,
   about,

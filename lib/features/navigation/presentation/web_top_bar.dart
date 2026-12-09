@@ -15,7 +15,6 @@ import 'web_shell.dart';
 /// Enlaces de sección de la barra y del menú lateral, en orden.
 List<(LandingSection, String)> webSectionLinks(AppLocalizations l10n) => [
   (LandingSection.prices, l10n.webNavServices),
-  (LandingSection.catalog, l10n.webNavCatalog),
   (LandingSection.about, l10n.webNavAbout),
 ];
 

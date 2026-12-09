@@ -63,7 +63,6 @@ flutter:
   - assets/images/apple_logo.svg
   # Imágenes de la landing de Web, traídas de shaddai-web (spec 002).
   - assets/images/landing/
-  - assets/images/landing/catalogo/
   - assets/images/landing/galeria/
   # Tipografías de la identidad Shaddai, incluidas en la app (spec 001, RNF-5):
   # Cormorant Garamond para títulos, Inter para la UI.

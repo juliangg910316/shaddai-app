@@ -9,7 +9,6 @@ import '../landing_section.dart';
 import '../../navigation/presentation/web_shell.dart';
 import 'landing_layout.dart';
 import 'sections/about_section.dart';
-import 'sections/catalog_section.dart';
 import 'sections/combos_section.dart';
 import 'sections/contact_section.dart';
 import 'sections/footer_section.dart';
@@ -161,7 +160,6 @@ class LandingPageState extends ConsumerState<LandingPage> {
     LandingSection.marquee => const MarqueeStrip(),
     LandingSection.prices => const PricesSection(),
     LandingSection.combos => const CombosSection(),
-    LandingSection.catalog => const CatalogSection(),
     LandingSection.info => const InfoSection(),
     LandingSection.gallery => const GallerySection(),
     LandingSection.about => const AboutSection(),

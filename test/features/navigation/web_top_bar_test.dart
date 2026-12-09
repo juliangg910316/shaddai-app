@@ -35,7 +35,7 @@ void main() {
 
       expect(_inBar(find.byType(BrandLogo)), findsOneWidget);
       expect(_inBar(find.text('Studio Shaddai')), findsOneWidget);
-      for (final link in ['SERVICIOS', 'CATÁLOGO', 'SOBRE MÍ']) {
+      for (final link in ['SERVICIOS', 'SOBRE MÍ']) {
         expect(_inBar(find.text(link)), findsOneWidget, reason: link);
       }
       expect(_inBar(find.byType(ThemeMenuButton)), findsOneWidget);
@@ -47,7 +47,7 @@ void main() {
     testWidgets('los textos de la barra van en portugués', (tester) async {
       await pumpWebApp(tester, stored: {'language': 'pt'});
 
-      for (final text in ['SERVIÇOS', 'CATÁLOGO', 'SOBRE MIM', 'AGENDAR']) {
+      for (final text in ['SERVIÇOS', 'SOBRE MIM', 'AGENDAR']) {
         expect(_inBar(find.text(text)), findsOneWidget, reason: text);
       }
     });
@@ -72,7 +72,7 @@ void main() {
 
       expect(_inBar(find.byType(BrandLogo)), findsOneWidget);
       expect(_inBar(find.text('Studio Shaddai')), findsNothing);
-      for (final link in ['SERVICIOS', 'CATÁLOGO', 'SOBRE MÍ']) {
+      for (final link in ['SERVICIOS', 'SOBRE MÍ']) {
         expect(_inBar(find.text(link)), findsNothing, reason: link);
       }
       expect(_inBar(find.byType(ThemeMenuButton)), findsNothing);
@@ -96,7 +96,7 @@ void main() {
         find.descendant(of: drawer, matching: find.byType(LanguageSwitch)),
         findsOneWidget,
       );
-      for (final link in ['SERVICIOS', 'CATÁLOGO', 'SOBRE MÍ']) {
+      for (final link in ['SERVICIOS', 'SOBRE MÍ']) {
         expect(
           find.descendant(of: drawer, matching: find.text(link)),
           findsOneWidget,
@@ -115,14 +115,14 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.byType(Drawer),
-          matching: find.text('CATÁLOGO'),
+          matching: find.text('SOBRE MÍ'),
         ),
       );
       await settleWeb(tester);
 
       expect(find.byType(Drawer), findsNothing);
       expect(webLocation(tester).path, '/');
-      expect(webLocation(tester).queryParameters['section'], 'catalog');
+      expect(webLocation(tester).queryParameters['section'], 'about');
     });
 
     testWidgets('cambiar el idioma desde el menú lo aplica y deja el menú '

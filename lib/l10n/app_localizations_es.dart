@@ -234,9 +234,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get webNavServices => 'Servicios';
 
   @override
-  String get webNavCatalog => 'Catálogo';
-
-  @override
   String get webNavAbout => 'Sobre mí';
 
   @override
@@ -520,50 +517,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get landingCombo3Desc => 'Manicura + Spa de manos + Pedicura Spa';
 
   @override
-  String get landingCatalogEyebrow => 'Material del estudio';
-
-  @override
-  String get landingCatalogTitle => 'Catálogo de';
-
-  @override
-  String get landingCatalogTitleEm => 'servicios';
-
-  @override
-  String get landingCatalogNote =>
-      'Toca para ampliar cada página del catálogo.';
-
-  @override
-  String get landingCatalogAltPortada =>
-      'Studio Shaddai — Catálogo de servicios';
-
-  @override
-  String get landingCatalogAltAlongamentos => 'Alargamientos';
-
-  @override
-  String get landingCatalogAltSoftGel => 'Soft Gel';
-
-  @override
-  String get landingCatalogAltManutencion => 'Mantenimiento de uñas';
-
-  @override
-  String get landingCatalogAltDecoraciones => 'Decoraciones para uñas';
-
-  @override
-  String get landingCatalogAltCombos => 'Combos y paquetes especiales';
-
-  @override
-  String get landingCatalogAltNaturales => 'Uñas naturales';
-
-  @override
-  String get landingCatalogAltPies => 'Pies y cuidados especiales';
-
-  @override
-  String get landingCatalogAltAgendamiento => 'Agendamiento de citas';
-
-  @override
-  String get landingCatalogMoreCta => 'Más páginas del catálogo en Instagram';
-
-  @override
   String get landingInfoEyebrow => 'Información importante';
 
   @override
@@ -742,10 +695,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String priceLineSemantics(String name, String price) {
     return '$name, $price';
   }
-
-  @override
-  String get pricesCatalogDisclaimer =>
-      'Los precios vigentes son los de la lista de precios.';
 
   @override
   String get priceDetailDuration => 'Duración';

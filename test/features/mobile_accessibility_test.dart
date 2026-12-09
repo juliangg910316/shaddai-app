@@ -6,7 +6,6 @@ import 'package:shaddai/features/booking/presentation/booking_sign_in_prompt.dar
 import 'package:shaddai/features/booking/presentation/booking_view.dart';
 import 'package:shaddai/features/home/presentation/home_view.dart';
 import 'package:shaddai/features/landing/presentation/sections/about_section.dart';
-import 'package:shaddai/features/landing/presentation/sections/catalog_section.dart';
 import 'package:shaddai/features/landing/presentation/sections/combos_section.dart';
 import 'package:shaddai/features/landing/presentation/sections/contact_section.dart';
 import 'package:shaddai/features/landing/presentation/sections/gallery_section.dart';
@@ -33,7 +32,7 @@ final _tabs = <(String, String, Widget, List<Type>)>[
     'Servicios',
     '/services',
     const ServicesView(),
-    [PricesSection, CombosSection, CatalogSection, InfoSection],
+    [PricesSection, CombosSection, InfoSection],
   ),
   (
     'el aviso de Reservas',
