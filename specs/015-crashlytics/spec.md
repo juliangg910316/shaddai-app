@@ -1,5 +1,5 @@
 # Spec 015 — Informes de errores (Crashlytics)
-Estado: aprobada
+Estado: implementada
 
 ## Contexto y objetivo
 La app empieza la prueba interna y la prueba cerrada de Google Play (spec 013, RF-20a: 12 personas durante 14 días) y TestFlight. Hoy, cuando algo falla en el móvil de una tester, el autor solo se entera si ella se lo cuenta, y casi nunca con detalle: los errores quedan en la consola de depuración, que solo se ve con la app conectada al ordenador. Un caso real: el 2026-12-07, al guardar el WhatsApp en la captura, la app dio un error que no se habría visto sin `flutter run`.

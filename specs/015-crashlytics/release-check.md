@@ -55,11 +55,13 @@ Está en `specs/013-publicacion/release-check.md` § 8: «Seguridad de los datos
 
 | Comprobación | Android | iOS | Fecha |
 | --- | --- | --- | --- |
-| Cierre | | | |
-| No controlado | | | |
-| Controlado | | | |
-| Cuenta, rol y pantalla | | | |
-| Nombres legibles (iOS) | — | | |
-| Sin datos personales | | | |
-| Sin red | | | |
-| Desarrollo: nada | | | |
+| Cierre | ✅ | pendiente | 2026-12-09 |
+| No controlado | ✅ | pendiente | 2026-12-09 |
+| Controlado | ✅ | pendiente | 2026-12-09 |
+| Cuenta, rol y pantalla | ✅ | pendiente | 2026-12-09 |
+| Nombres legibles (iOS) | — | pendiente | |
+| Sin datos personales | ✅ | pendiente | 2026-12-09 |
+| Sin red | sin confirmar | pendiente | |
+| Desarrollo: nada | sin confirmar | pendiente | |
+
+Android se probó con `flutter run --release` en un dispositivo (2026-12-09), no desde la prueba interna de Play: falta repetirla con esa versión. iOS queda pendiente hasta tener la cuenta de Apple y TestFlight (spec 013). La spec se dio por implementada el 2026-12-09 con estos pendientes, por decisión de la autora.
