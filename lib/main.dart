@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'core/errors/error_context_sync.dart';
 import 'core/errors/error_reporting.dart';
 import 'core/preferences/preferences_logic.dart';
 import 'core/router/app_router.dart';
@@ -131,8 +132,12 @@ class MyApp extends ConsumerWidget {
       // 013, plan D-9), y los avisos push de la admin (spec 011, plan § 6).
       builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
         value: systemBarsStyleFor(context.brand.background),
-        child: AppUpdateGate(
-          child: AdminPushGate(child: child ?? const SizedBox.shrink()),
+        // Por fuera de todo, la cuenta y la pantalla de los informes de
+        // errores (spec 015, RF-7 a RF-9); no pinta nada.
+        child: ErrorContextSync(
+          child: AppUpdateGate(
+            child: AdminPushGate(child: child ?? const SizedBox.shrink()),
+          ),
         ),
       ),
 

@@ -42,13 +42,14 @@ Spec: `spec.md` (aprobada). Plan: `plan.md` (aprobado el 2026-12-08). Cada tarea
   - Hecho cuando: los tests en verde y `flutter run` (desarrollo) muestra los errores en la consola como antes.
   - Hecha (2026-12-09): 6 tests. `startErrorReporter` (en `lib/data/error_reporter.dart`, porque toca Firebase) activa la recogida solo en Android/iOS en publicación, la desactiva en desarrollo y, si Crashlytics falla, deja el de la consola. El motivo del observador es `provider:<name>` o, sin nombre, el tipo del provider (los de la app no tienen `name`). Pasar el informador a `PreferencesRepository`/`PushRepository` en `main.dart` queda para T6, que añade ese parámetro. Falta comprobar a mano con `flutter run` que los errores se ven en la consola.
 
-- [ ] **T5. Cuenta, rol y pantalla.** RF-7, RF-8, RF-9, RNF-1 (plan § 2 `ErrorContextSync`, § 4.3, D-6)
+- [x] **T5. Cuenta, rol y pantalla.** RF-7, RF-8, RF-9, RNF-1 (plan § 2 `ErrorContextSync`, § 4.3, D-6)
   - Tests: `test/core/errors/error_context_sync_test.dart` con `pumpMobileApp` y el fake:
     - con una clienta → `setAccount(uid, 'cliente')`; con la admin → `'admin'`; al cerrar la sesión → `setAccount(null, null)`;
     - abrir `/booking` → `setScreen('/booking')`; la edición de la admin de un turno → `'/admin/appointments/:id/edit'`, sin el id; `/capture_phone?next=…` → `'/capture_phone'`;
     - en Web (`pumpWebApp`), igual;
     - la pantalla se ve igual con `ErrorContextSync` que sin él (mismos widgets visibles).
   - Hecho cuando: `ErrorContextSync` en el `builder` de `MaterialApp.router`, por fuera de `AppUpdateGate`, y los tests en verde.
+  - Hecha (2026-12-09): 11 tests. go_router deja fuera de `fullPath` las páginas abiertas con `push` (`ImperativeRouteMatch`): para la edición de la admin en Android/iOS se toma el `fullPath` de esa página. La pantalla solo se anota cuando cambia; la cuenta, cuando `currentUserProvider` tiene valor (no mientras carga ni con error).
 
 - [ ] **T6. Errores controlados en `lib/data/`.** RF-3, RF-4, RF-10 (plan § 2 repositorios, § 4.2, § 4.4 primeras filas)
   - `AgendaFunctions`, `AccountRepository`, `AuthRepository`, `PushRepository` y `PreferencesRepository` reciben `ErrorReporter` (opcional, `DebugErrorReporter` por defecto). `agendaFunctionsProvider`, `accountRepositoryProvider` y `authRepositoryProvider` les pasan `ref.watch(errorReporterProvider)`.
