@@ -8,6 +8,8 @@ import 'package:shaddai/data/models/deposit_model.dart';
 import 'package:shaddai/data/models/price_list_model.dart';
 import 'package:shaddai/data/repositories/agenda_functions.dart';
 
+import '../helpers/fake_error_reporter.dart';
+
 /// Un `FirebaseFunctions` falso: registra cada llamada (nombre, datos y
 /// tiempo máximo) y responde con [respond].
 class _FakeFunctions implements FirebaseFunctions {
@@ -410,6 +412,58 @@ void main() {
             .book(id: 't1', start: _start, items: const [_mani]),
         throwsA(isA<TimeoutException>()),
       );
+    });
+  });
+
+  group('el informe de errores (spec 015, RF-3, RF-4)', () {
+    Future<FakeErrorReporter> bookWith(Object Function() error) async {
+      final reporter = FakeErrorReporter();
+      await AgendaFunctions(
+        functions: _FakeFunctions(() => throw error()),
+        errorReporter: reporter,
+      ).book(id: 't1', start: _start, items: const [_mani]);
+      return reporter;
+    }
+
+    test('un fallo del servidor se registra', () async {
+      final reporter = await bookWith(() => _error('internal'));
+      expect(reporter.reasons, ['Error en bookAppointment']);
+      expect(reporter.records.single.error, isA<FirebaseFunctionsException>());
+    });
+
+    test('un error que no es de la función se registra', () async {
+      final reporter = await bookWith(() => StateError('roto'));
+      expect(reporter.reasons, ['Error en bookAppointment']);
+      expect(reporter.records.single.error, isA<StateError>());
+    });
+
+    for (final reason in [
+      'slot_taken',
+      'not_editable',
+      'blocked',
+      'changed',
+      'conflicts',
+    ]) {
+      test('el rechazo $reason no se registra', () async {
+        final reporter = await bookWith(
+          () => _error('failed-precondition', details: {'reason': reason}),
+        );
+        expect(reporter.records, isEmpty);
+      });
+    }
+
+    test('sin permiso o datos inválidos no se registran', () async {
+      expect((await bookWith(() => _error('permission-denied'))).records, []);
+      expect((await bookWith(() => _error('invalid-argument'))).records, []);
+    });
+
+    test('si va bien, nada', () async {
+      final reporter = FakeErrorReporter();
+      await AgendaFunctions(
+        functions: _FakeFunctions(() => {'id': 't1'}),
+        errorReporter: reporter,
+      ).book(id: 't1', start: _start, items: const [_mani]);
+      expect(reporter.records, isEmpty);
     });
   });
 }

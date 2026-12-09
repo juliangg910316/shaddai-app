@@ -7,12 +7,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'core/errors/error_context_sync.dart';
+import 'core/errors/error_reporting.dart';
 import 'core/preferences/preferences_logic.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/brand_colors.dart';
 import 'core/theme/system_bars.dart';
 import 'core/update/app_update_gate.dart';
+import 'data/error_reporter.dart';
 import 'data/firestore_cache.dart';
 import 'data/repositories/preferences_repository.dart';
 import 'data/repositories/push_repository.dart';
@@ -38,6 +41,14 @@ void main() async {
     debugPrint('Firebase ya estaba inicializado o falta configuración: $e');
   }
 
+  // Los errores van a Crashlytics solo en Android/iOS en modo publicación;
+  // en Web y en desarrollo, a la consola (spec 015, RF-11, RF-14).
+  final reporter = await startErrorReporter(
+    isWeb: kIsWeb,
+    isRelease: kReleaseMode,
+  );
+  installErrorHandlers(reporter);
+
   // En Web, la lista de precios se ve sin conexión con los datos de la última
   // visita (spec 004, RF-40).
   configureFirestoreCache(isWeb: kIsWeb);
@@ -56,12 +67,17 @@ void main() async {
     ProviderScope(
       overrides: [
         preferencesRepositoryProvider.overrideWithValue(
-          PreferencesRepository(store),
+          PreferencesRepository(store, errorReporter: reporter),
         ),
         // Las marcas de los avisos push van en el mismo almacenamiento del
         // dispositivo (spec 011, plan D-7, D-8).
-        pushRepositoryProvider.overrideWithValue(PushRepository(store: store)),
+        pushRepositoryProvider.overrideWithValue(
+          PushRepository(store: store, errorReporter: reporter),
+        ),
+        errorReporterProvider.overrideWithValue(reporter),
       ],
+      // El error de un provider se registra una vez, al fallar (plan D-4).
+      observers: [ErrorReportingObserver(reporter)],
       child: const MyApp(),
     ),
   );
@@ -118,8 +134,12 @@ class MyApp extends ConsumerWidget {
       // 013, plan D-9), y los avisos push de la admin (spec 011, plan § 6).
       builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
         value: systemBarsStyleFor(context.brand.background),
-        child: AppUpdateGate(
-          child: AdminPushGate(child: child ?? const SizedBox.shrink()),
+        // Por fuera de todo, la cuenta y la pantalla de los informes de
+        // errores (spec 015, RF-7 a RF-9); no pinta nada.
+        child: ErrorContextSync(
+          child: AppUpdateGate(
+            child: AdminPushGate(child: child ?? const SizedBox.shrink()),
+          ),
         ),
       ),
 

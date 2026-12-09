@@ -20,6 +20,7 @@ import 'package:shaddai/features/booking/providers/admin_booking_provider.dart';
 import 'package:shaddai/features/booking/providers/booking_provider.dart';
 import 'package:shaddai/features/services/logic/price_list_view_logic.dart';
 import 'package:shaddai/features/services/providers/price_list_provider.dart';
+import 'package:shaddai/core/errors/error_reporting.dart';
 
 import '../../helpers/fake_auth.dart';
 import '../../helpers/fake_agenda.dart';
@@ -27,6 +28,7 @@ import '../../helpers/fake_booking.dart';
 import '../../helpers/fake_config.dart';
 import '../../helpers/fake_session.dart';
 import '../../helpers/selection_refs.dart';
+import '../../helpers/fake_error_reporter.dart';
 
 /// Providers de la reserva de la admin (spec 007, RF-6, RF-12, RF-14,
 /// RF-15, RF-18 a RF-20, RF-27; plan § 5).
@@ -137,11 +139,13 @@ void main() {
   late FakeUserRepository users;
   late StreamController<UserModel?> session;
   late ProviderContainer c;
+  late FakeErrorReporter reporter;
 
   Future<void> start({UserModel? user}) async {
     session = StreamController<UserModel?>.broadcast();
     c = ProviderContainer(
       overrides: [
+        errorReporterProvider.overrideWithValue(reporter = FakeErrorReporter()),
         bookingRepositoryProvider.overrideWithValue(bookings),
         configRepositoryProvider.overrideWithValue(FakeConfigRepository()),
         userRepositoryProvider.overrideWithValue(users),
@@ -584,6 +588,11 @@ void main() {
       users.fetchError = null;
       bookings.saveError = Exception('permission-denied');
       expect((await confirm()).outcome, AdminBookingOutcome.failed);
+      // Cada fallo va al informe de errores (spec 015, RF-3).
+      expect(
+        reporter.reasons,
+        List.filled(3, 'No se pudo agendar el turno de la admin'),
+      );
 
       expect(bookings.created, isEmpty);
       expect(selection().start, at(10, 9));

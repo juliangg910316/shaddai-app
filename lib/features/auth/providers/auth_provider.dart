@@ -6,14 +6,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
+import '../../../core/errors/error_reporting.dart';
 import '../../../data/repositories/user_repository.dart';
 import '../../../data/repositories/auth_repository.dart';
 import '../../../data/models/user_model.dart';
 import '../../admin/providers/admin_push_provider.dart';
 import '../logic/auth_errors.dart';
+import '../../../data/error_reporter.dart';
 import 'auth_failure.dart';
 
-final authRepositoryProvider = Provider((ref) => AuthRepository());
+final authRepositoryProvider = Provider(
+  (ref) => AuthRepository(errorReporter: ref.watch(errorReporterProvider)),
+);
 final userRepositoryProvider = Provider((ref) => UserRepository());
 
 final authStateProvider = StreamProvider((ref) {
@@ -49,13 +53,19 @@ class AuthController extends StateNotifier<AsyncValue<void>> {
 
   static const defaultBeforeSignOutTimeout = Duration(seconds: 5);
 
+  /// Registra los fallos técnicos; no la cancelación, `blocked` ni
+  /// `useGoogle` (spec 015, RF-4).
+  final ErrorReporter _reporter;
+
   AuthController(
     this._authRepo,
     this._userRepo, {
     void Function()? reloadCurrentUser,
     this._beforeSignOut,
     this._beforeSignOutTimeout = defaultBeforeSignOutTimeout,
+    ErrorReporter errorReporter = const DebugErrorReporter(),
   }) : _reloadCurrentUser = reloadCurrentUser ?? _noop,
+       _reporter = errorReporter,
        super(const AsyncData(null)) {
     // Web has no imperative sign-in call: the user completes sign-in by
     // interacting with the GIS button rendered via renderButton(), and the
@@ -103,7 +113,9 @@ class AuthController extends StateNotifier<AsyncValue<void>> {
       final failure = authFailureForCode(
         e is FirebaseAuthException ? e.code : null,
       );
-      if (failure == AuthFailure.unknown) debugPrint('Error con Apple: $e');
+      if (failure == AuthFailure.unknown) {
+        _reporter.record(e, st, reason: 'Error con Apple');
+      }
       state = AsyncError(failure, st);
     }
   }
@@ -111,7 +123,7 @@ class AuthController extends StateNotifier<AsyncValue<void>> {
   /// Error técnico de un servicio externo: al log, y a la vista solo
   /// [AuthFailure.unknown] (RF-22).
   void _fail(Object error, StackTrace stackTrace) {
-    debugPrint('Error al iniciar sesión: $error');
+    _reporter.record(error, stackTrace, reason: 'Error al iniciar sesión');
     state = AsyncError(AuthFailure.unknown, stackTrace);
   }
 
@@ -157,8 +169,12 @@ class AuthController extends StateNotifier<AsyncValue<void>> {
     if (before != null) {
       try {
         await before().timeout(_beforeSignOutTimeout);
-      } catch (e) {
-        debugPrint('Cierre de sesión sin dar de baja el dispositivo: $e');
+      } catch (e, stack) {
+        _reporter.record(
+          e,
+          stack,
+          reason: 'Cierre de sesión sin dar de baja el dispositivo',
+        );
       }
     }
     await _authRepo.signOut();
@@ -178,5 +194,6 @@ final authControllerProvider =
         ref.read(userRepositoryProvider),
         reloadCurrentUser: () => ref.invalidate(currentUserProvider),
         beforeSignOut: () => ref.read(adminPushControllerProvider).unregister(),
+        errorReporter: ref.read(errorReporterProvider),
       );
     });

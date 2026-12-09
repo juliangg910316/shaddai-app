@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/errors/error_reporting.dart';
 import '../../../core/platform/platform_provider.dart';
 
 import '../../../data/repositories/account_repository.dart';
@@ -13,7 +14,7 @@ import '../logic/account_deletion.dart';
 /// El repositorio del borrado de la cuenta (spec 009). Solo lo usa el
 /// perfil.
 final accountRepositoryProvider = Provider<AccountRepository>(
-  (ref) => AccountRepository(),
+  (ref) => AccountRepository(errorReporter: ref.watch(errorReporterProvider)),
 );
 
 /// Borra la cuenta de la clienta (spec 009, RF-36, RF-39, RF-40; plan D-14).
@@ -43,12 +44,18 @@ class AccountDeleter {
         final code = await auth.reauthenticateWithAppleForDeletion();
         if (code == null) return AccountDeletionFailure.cancelled;
         await auth.revokeAppleToken(code);
-      } catch (error) {
+      } catch (error, stack) {
         if (error is FirebaseAuthException &&
             authFailureForCode(error.code) == AuthFailure.cancelled) {
           return AccountDeletionFailure.cancelled;
         }
-        debugPrint('No se pudo retirar el acceso de Apple: $error');
+        _ref
+            .read(errorReporterProvider)
+            .record(
+              error,
+              stack,
+              reason: 'No se pudo retirar el acceso de Apple',
+            );
         return AccountDeletionFailure.failed;
       }
     }

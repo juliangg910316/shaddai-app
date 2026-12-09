@@ -1,10 +1,10 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/models/appointment_model.dart';
 import '../logic/booking_edit.dart';
 import '../logic/cancel_appointment.dart';
 import '../logic/salon_time.dart';
+import '../../../core/errors/error_reporting.dart';
 import 'booking_provider.dart';
 
 /// Si se puede cancelar ahora el turno que empieza en [start] (instante)
@@ -70,8 +70,10 @@ class AppointmentCanceller {
             },
           );
       if (cancelled) return CancelOutcome.ok;
-    } catch (error) {
-      debugPrint('No se pudo cancelar el turno: $error');
+    } catch (error, stack) {
+      _ref
+          .read(errorReporterProvider)
+          .record(error, stack, reason: 'No se pudo cancelar el turno');
       return CancelOutcome.failed;
     }
     return switch (check) {

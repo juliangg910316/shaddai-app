@@ -14,5 +14,5 @@ abstract final class LegalContent {
   static const whatsappDisplay = '(41) 98771-6330';
 
   /// Fecha de la versión publicada de las dos páginas.
-  static final lastUpdated = DateTime(2026, 11, 26);
+  static final lastUpdated = DateTime(2026, 12, 9);
 }

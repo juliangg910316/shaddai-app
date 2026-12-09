@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shaddai/core/errors/error_reporting.dart';
 import 'package:shaddai/core/platform/platform_provider.dart';
 import 'package:shaddai/core/router/app_router.dart';
 import 'package:shaddai/core/update/app_update_provider.dart';
@@ -30,6 +31,7 @@ import 'package:shaddai/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_auth.dart';
+import 'fake_error_reporter.dart';
 import 'fake_price_list.dart';
 import 'fake_agenda.dart';
 import 'fake_push.dart';
@@ -153,6 +155,7 @@ Future<FakeWebSession> pumpWebApp(
   PushRepository? pushRepository,
   AgendaFunctions? agendaFunctions,
   Future<int?> Function()? fetchMinBuild,
+  FakeErrorReporter? errorReporter,
 }) => _pumpRealApp(
   tester,
   isWeb: true,
@@ -171,6 +174,7 @@ Future<FakeWebSession> pumpWebApp(
   pushRepository: pushRepository,
   agendaFunctions: agendaFunctions,
   fetchMinBuild: fetchMinBuild,
+  errorReporter: errorReporter,
 );
 
 /// Como [pumpWebApp], pero en Android/iOS: la barra inferior y sus pestañas
@@ -193,6 +197,7 @@ Future<FakeWebSession> pumpMobileApp(
   PushRepository? pushRepository,
   AgendaFunctions? agendaFunctions,
   Future<int?> Function()? fetchMinBuild,
+  FakeErrorReporter? errorReporter,
 }) => _pumpRealApp(
   tester,
   isWeb: false,
@@ -210,6 +215,7 @@ Future<FakeWebSession> pumpMobileApp(
   pushRepository: pushRepository,
   agendaFunctions: agendaFunctions,
   fetchMinBuild: fetchMinBuild,
+  errorReporter: errorReporter,
   overrides: overrides,
 );
 
@@ -231,6 +237,7 @@ Future<FakeWebSession> _pumpRealApp(
   required PushRepository? pushRepository,
   required AgendaFunctions? agendaFunctions,
   required Future<int?> Function()? fetchMinBuild,
+  required FakeErrorReporter? errorReporter,
 }) async {
   await loadAppFonts();
   if (reduceMotion) {
@@ -294,6 +301,9 @@ Future<FakeWebSession> _pumpRealApp(
         // Sin versión mínima, salvo que el test la dé (spec 013).
         minBuildFetcherProvider.overrideWithValue(
           fetchMinBuild ?? () async => null,
+        ),
+        errorReporterProvider.overrideWithValue(
+          errorReporter ?? FakeErrorReporter(),
         ),
         ...overrides,
       ],

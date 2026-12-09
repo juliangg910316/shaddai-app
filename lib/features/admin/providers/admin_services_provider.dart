@@ -12,6 +12,8 @@ import '../../booking/providers/booking_provider.dart';
 import '../../services/logic/price_list_edit_logic.dart' as edit;
 import '../../services/providers/price_list_provider.dart';
 import '../initial_price_list.dart';
+import '../../../data/error_reporter.dart';
+import '../../../core/errors/error_reporting.dart';
 
 /// Resultado de un cambio de la gestión de servicios. Nunca lleva el error
 /// técnico, que va a la consola (RNF-6).
@@ -33,7 +35,12 @@ class AdminServicesController {
     this._priceList,
     this._config, {
     String Function()? newId,
-  }) : _newId = newId ?? const Uuid().v4;
+    ErrorReporter errorReporter = const DebugErrorReporter(),
+  }) : _newId = newId ?? const Uuid().v4,
+       _reporter = errorReporter;
+
+  /// Registra los fallos (spec 015, RF-3).
+  final ErrorReporter _reporter;
 
   final PriceListRepository _priceList;
   final ConfigRepository _config;
@@ -53,8 +60,12 @@ class AdminServicesController {
         _settingsTimeout,
       );
       duration = settings.globalSlotDurationMinutes;
-    } catch (e) {
-      debugPrint('Calendario no disponible para la carga inicial: $e');
+    } catch (e, stack) {
+      _reporter.record(
+        e,
+        stack,
+        reason: 'Calendario no disponible para la carga inicial',
+      );
       duration =
           CalendarSettingsModel.defaultSettings().globalSlotDurationMinutes;
     }
@@ -70,8 +81,12 @@ class AdminServicesController {
       return AdminServicesResult.ok;
     } on PriceListAlreadySeeded {
       return AdminServicesResult.ok;
-    } catch (e) {
-      debugPrint('Error en la carga inicial de la lista de precios: $e');
+    } catch (e, stack) {
+      _reporter.record(
+        e,
+        stack,
+        reason: 'Error en la carga inicial de la lista de precios',
+      );
       return AdminServicesResult.failed;
     }
   }
@@ -87,8 +102,12 @@ class AdminServicesController {
       return AdminServicesResult.itemGone;
     } on edit.CategoryNotEmpty {
       return AdminServicesResult.categoryNotEmpty;
-    } catch (e) {
-      debugPrint('Error al guardar la lista de precios: $e');
+    } catch (e, stack) {
+      _reporter.record(
+        e,
+        stack,
+        reason: 'Error al guardar la lista de precios',
+      );
       return AdminServicesResult.failed;
     }
   }
@@ -230,5 +249,6 @@ final adminServicesControllerProvider = Provider(
   (ref) => AdminServicesController(
     ref.watch(priceListRepositoryProvider),
     ref.watch(configRepositoryProvider),
+    errorReporter: ref.watch(errorReporterProvider),
   ),
 );

@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/models/appointment_model.dart';
@@ -8,6 +7,7 @@ import '../../booking/logic/salon_time.dart';
 import '../../booking/providers/admin_booking_provider.dart';
 import '../../booking/providers/booking_provider.dart';
 import '../logic/admin_clients.dart';
+import '../../../core/errors/error_reporting.dart';
 
 /// El turno activo de la clienta [uid], en vivo mientras el diálogo de
 /// bloquear está abierto, o `null` (spec 010, RF-26, plan D-6).
@@ -67,8 +67,10 @@ class ClientBlocker {
                         BlockCheck.ok),
           );
       return saved ? BlockOutcome.ok : BlockOutcome.changed;
-    } catch (error) {
-      debugPrint('No se pudo bloquear a la clienta: $error');
+    } catch (error, stack) {
+      _ref
+          .read(errorReporterProvider)
+          .record(error, stack, reason: 'No se pudo bloquear a la clienta');
       return BlockOutcome.failed;
     }
   }
@@ -78,8 +80,10 @@ class ClientBlocker {
     try {
       await _ref.read(userRepositoryProvider).unblockClient(uid);
       return true;
-    } catch (error) {
-      debugPrint('No se pudo desbloquear a la clienta: $error');
+    } catch (error, stack) {
+      _ref
+          .read(errorReporterProvider)
+          .record(error, stack, reason: 'No se pudo desbloquear a la clienta');
       return false;
     }
   }
@@ -99,8 +103,14 @@ class ClientDepositToggler {
     try {
       await _ref.read(userRepositoryProvider).setDepositRequired(uid, required);
       return true;
-    } catch (error) {
-      debugPrint('No se pudo cambiar la seña de la clienta: $error');
+    } catch (error, stack) {
+      _ref
+          .read(errorReporterProvider)
+          .record(
+            error,
+            stack,
+            reason: 'No se pudo cambiar la seña de la clienta',
+          );
       return false;
     }
   }

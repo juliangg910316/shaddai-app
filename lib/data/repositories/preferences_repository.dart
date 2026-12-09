@@ -1,5 +1,6 @@
-import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../error_reporter.dart';
 
 /// Preferencias de tema e idioma guardadas solo en el dispositivo o navegador
 /// (spec 001, RNF-3): nunca van a Firebase.
@@ -11,7 +12,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 class PreferencesRepository {
   final SharedPreferences? _store;
 
-  const PreferencesRepository(this._store);
+  /// Registra los fallos del almacenamiento (spec 015, RF-3).
+  final ErrorReporter _reporter;
+
+  const PreferencesRepository(
+    this._store, {
+    ErrorReporter errorReporter = const DebugErrorReporter(),
+  }) : _reporter = errorReporter;
 
   static const _themeKey = 'theme';
   static const _languageKey = 'language';
@@ -27,8 +34,12 @@ class PreferencesRepository {
   String? _read(String key) {
     try {
       return _store?.getString(key);
-    } catch (e) {
-      debugPrint('No se pudo leer la preferencia "$key": $e');
+    } catch (e, stack) {
+      _reporter.record(
+        e,
+        stack,
+        reason: 'No se pudo leer la preferencia "$key"',
+      );
       return null;
     }
   }
@@ -36,8 +47,12 @@ class PreferencesRepository {
   Future<void> _save(String key, String value) async {
     try {
       await _store?.setString(key, value);
-    } catch (e) {
-      debugPrint('No se pudo guardar la preferencia "$key": $e');
+    } catch (e, stack) {
+      _reporter.record(
+        e,
+        stack,
+        reason: 'No se pudo guardar la preferencia "$key"',
+      );
     }
   }
 }

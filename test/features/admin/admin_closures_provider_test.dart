@@ -10,11 +10,13 @@ import 'package:shaddai/features/admin/providers/admin_provider.dart';
 import 'package:shaddai/features/booking/logic/closures.dart';
 import 'package:shaddai/features/booking/logic/salon_time.dart';
 import 'package:shaddai/features/booking/providers/booking_provider.dart';
+import 'package:shaddai/core/errors/error_reporting.dart';
 
 import '../../helpers/fake_agenda.dart';
 import '../../helpers/fake_booking.dart';
 import '../../helpers/fake_config.dart';
 import '../../helpers/fake_session.dart';
+import '../../helpers/fake_error_reporter.dart';
 
 /// Guardar y quitar cierres, y los cierres que ve la admin (spec 008, RF-1,
 /// RF-3 a RF-9, RF-11; plan § 5).
@@ -53,6 +55,7 @@ void main() {
   late FakeBookingRepository bookings;
   late FakeConfigRepository config;
   late ProviderContainer c;
+  late FakeErrorReporter reporter;
 
   Future<void> start({List<String> blockedDates = const []}) async {
     config.settings = CalendarSettingsModel(
@@ -62,6 +65,7 @@ void main() {
     );
     c = ProviderContainer(
       overrides: [
+        errorReporterProvider.overrideWithValue(reporter = FakeErrorReporter()),
         bookingRepositoryProvider.overrideWithValue(bookings),
         configRepositoryProvider.overrideWithValue(config),
         clockProvider.overrideWithValue(() => bookingTestNow),
@@ -120,6 +124,8 @@ void main() {
         ['pronto', 'tarde'],
       );
       expect(config.created, isEmpty);
+      // Un choque no es un error (spec 015, RF-4).
+      expect(reporter.records, isEmpty);
     });
 
     test('lee del servidor los turnos activos desde "ahora", justo antes de '
@@ -161,6 +167,8 @@ void main() {
       await start();
       expect(await controller().save(wednesdayRange), isA<ClosureSaveFailed>());
       expect(config.created, isEmpty);
+      // El fallo va al informe de errores (spec 015, RF-3).
+      expect(reporter.reasons, ['No se pudo guardar el cierre']);
     });
 
     FakeAgendaFunctions agenda() =>
@@ -193,6 +201,8 @@ void main() {
         't9',
       ]);
       expect(config.created, isEmpty);
+      // Un choque no es un error (spec 015, RF-4).
+      expect(reporter.records, isEmpty);
     });
 
     test(
@@ -265,6 +275,23 @@ void main() {
       );
       expect(await controller().delete(entry), isFalse);
       expect(config.closures, hasLength(1));
+      // El fallo va al informe de errores (spec 015, RF-3).
+      expect(reporter.reasons, ['No se pudo quitar el cierre']);
+    });
+
+    test('si no se pueden volver a leer los choques, null y se registra '
+        '(spec 015, RF-3)', () async {
+      bookings.activeFetchError = Exception('sin red');
+      await start();
+      expect(
+        await controller().conflicts(
+          RangeDraft(day: dayOf(11), fromMinutes: 13 * 60, toMinutes: 14 * 60),
+        ),
+        isNull,
+      );
+      expect(reporter.reasons, [
+        'No se pudieron comprobar los choques del cierre',
+      ]);
     });
   });
 

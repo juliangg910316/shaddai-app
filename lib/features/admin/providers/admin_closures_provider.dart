@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/models/appointment_model.dart';
@@ -11,6 +10,7 @@ import '../../booking/logic/salon_time.dart';
 import '../../booking/providers/agenda_functions_provider.dart';
 import '../../booking/providers/booking_provider.dart';
 import '../logic/admin_agenda.dart';
+import '../../../core/errors/error_reporting.dart';
 import 'admin_provider.dart';
 
 /// Los cierres de la agenda que ve la admin y los cambios que hace (spec
@@ -146,8 +146,10 @@ class ClosureController {
         if (fresh.isNotEmpty) return ClosureSaveConflicts(fresh);
       }
       return const ClosureSaveFailed();
-    } catch (error) {
-      debugPrint('No se pudo guardar el cierre: $error');
+    } catch (error, stack) {
+      _ref
+          .read(errorReporterProvider)
+          .record(error, stack, reason: 'No se pudo guardar el cierre');
       return const ClosureSaveFailed();
     }
   }
@@ -161,8 +163,14 @@ class ClosureController {
     if (closureErrors(draft, nowSalon: toSalon(now)).isNotEmpty) return null;
     try {
       return await _fetchConflicts(closureRange(draft), now);
-    } catch (error) {
-      debugPrint('No se pudieron comprobar los choques del cierre: $error');
+    } catch (error, stack) {
+      _ref
+          .read(errorReporterProvider)
+          .record(
+            error,
+            stack,
+            reason: 'No se pudieron comprobar los choques del cierre',
+          );
       return null;
     }
   }
@@ -193,8 +201,10 @@ class ClosureController {
         case BlockedDateSource(:final key):
           await config.removeBlockedDate(key);
       }
-    } catch (error) {
-      debugPrint('No se pudo quitar el cierre: $error');
+    } catch (error, stack) {
+      _ref
+          .read(errorReporterProvider)
+          .record(error, stack, reason: 'No se pudo quitar el cierre');
       return false;
     }
     return true;

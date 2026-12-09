@@ -10,6 +10,7 @@ import '../../booking/logic/edit_margin.dart';
 import '../../booking/presentation/booking_notices.dart';
 import '../../booking/providers/booking_provider.dart';
 import '../providers/admin_provider.dart';
+import '../../../core/errors/error_reporting.dart';
 import 'admin_deposit_section.dart';
 
 class AdminSettingsView extends ConsumerStatefulWidget {
@@ -70,8 +71,10 @@ class _AdminSettingsViewState extends ConsumerState<AdminSettingsView> {
     var saved = true;
     try {
       await ref.read(adminControllerProvider).updateEditMargin(minutes);
-    } catch (error) {
-      debugPrint('No se pudo guardar el margen: $error');
+    } catch (error, stack) {
+      ref
+          .read(errorReporterProvider)
+          .record(error, stack, reason: 'No se pudo guardar el margen');
       saved = false;
     }
     if (!mounted) return;

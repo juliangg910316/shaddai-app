@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
+import '../../../core/errors/error_reporting.dart';
 import '../../../core/platform/platform_provider.dart';
 import '../../../core/router/app_router.dart';
 import '../../../data/models/push_notice.dart';
@@ -17,7 +18,7 @@ import 'admin_provider.dart';
 /// sustituye por uno con el almacenamiento del dispositivo; los tests, por
 /// `FakePushRepository`.
 final pushRepositoryProvider = Provider<PushRepository>(
-  (ref) => PushRepository(),
+  (ref) => PushRepository(errorReporter: ref.watch(errorReporterProvider)),
 );
 
 /// El permiso de notificaciones de este dispositivo, solo para la admin en
@@ -40,8 +41,9 @@ final adminPushControllerProvider = Provider<AdminPushController>((ref) {
 ///
 /// En Web no hace nada (Plataformas). Con una clienta o sin sesión no toca
 /// el repositorio, salvo para repetir una baja pendiente de la admin (D-7).
-/// Nunca lanza: los fallos van a `debugPrint` y se reintentan la próxima vez
-/// que se abra la app o vuelva a primer plano (RF-25).
+/// Nunca lanza: los fallos van al informe de errores (spec 015) y se
+/// reintentan la próxima vez que se abra la app o vuelva a primer plano
+/// (RF-25).
 class AdminPushController {
   AdminPushController(this._ref);
 
@@ -124,8 +126,10 @@ class AdminPushController {
       if (pages.isEmpty || pages.last.matchedLocation != '/admin') {
         unawaited(router.push('/admin'));
       }
-    } catch (e) {
-      debugPrint('No se pudo abrir el aviso: $e');
+    } catch (e, stack) {
+      _ref
+          .read(errorReporterProvider)
+          .record(e, stack, reason: 'No se pudo abrir el aviso');
     }
   }
 
@@ -161,8 +165,10 @@ class AdminPushController {
       _fid = null;
       await repository.setRegisteredOwner(null);
       await repository.setPendingUnregister(false);
-    } catch (e) {
-      debugPrint('No se pudo dar de baja el dispositivo: $e');
+    } catch (e, stack) {
+      _ref
+          .read(errorReporterProvider)
+          .record(e, stack, reason: 'No se pudo dar de baja el dispositivo');
       await repository.setPendingUnregister(true);
     }
   }
@@ -178,8 +184,14 @@ class AdminPushController {
     try {
       final notice = await _repository.initialNotice();
       if (notice != null) await open(notice);
-    } catch (e) {
-      debugPrint('No se pudo leer el aviso que abrió la app: $e');
+    } catch (e, stack) {
+      _ref
+          .read(errorReporterProvider)
+          .record(
+            e,
+            stack,
+            reason: 'No se pudo leer el aviso que abrió la app',
+          );
     }
   }
 
@@ -194,8 +206,10 @@ class AdminPushController {
     return _queue = _queue.then((_) async {
       try {
         await task();
-      } catch (e) {
-        debugPrint('Avisos push: $e');
+      } catch (e, stack) {
+        _ref
+            .read(errorReporterProvider)
+            .record(e, stack, reason: 'Avisos push');
       }
     });
   }

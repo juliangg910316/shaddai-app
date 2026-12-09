@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
@@ -13,6 +12,7 @@ import '../logic/bookable_catalog.dart';
 import '../logic/recipient.dart';
 import '../logic/salon_time.dart';
 import '../logic/whatsapp.dart';
+import '../../../core/errors/error_reporting.dart';
 import 'agenda_functions_provider.dart';
 import 'booking_provider.dart';
 
@@ -353,8 +353,14 @@ class AdminBookingSubmitter {
         AccountRecipient() => recipientUser!.displayName,
         GuestRecipient(name: final guestName) => guestName.trim(),
       };
-    } catch (error) {
-      debugPrint('No se pudo agendar el turno de la admin: $error');
+    } catch (error, stack) {
+      _ref
+          .read(errorReporterProvider)
+          .record(
+            error,
+            stack,
+            reason: 'No se pudo agendar el turno de la admin',
+          );
       return _failed;
     }
     selector.reset();

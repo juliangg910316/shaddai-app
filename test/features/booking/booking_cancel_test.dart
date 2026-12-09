@@ -14,10 +14,12 @@ import 'package:shaddai/features/booking/providers/booking_cancel_provider.dart'
 import 'package:shaddai/features/booking/providers/booking_provider.dart';
 import 'package:shaddai/features/services/logic/price_list_view_logic.dart';
 import 'package:shaddai/features/services/providers/price_list_provider.dart';
+import 'package:shaddai/core/errors/error_reporting.dart';
 
 import '../../helpers/fake_booking.dart';
 import '../../helpers/fake_session.dart';
 import '../../helpers/selection_refs.dart';
+import '../../helpers/fake_error_reporter.dart';
 
 // Horas de pared del salón del martes 10/11/2026. "Ahora" por defecto es
 // bookingTestNow (7:00 del salón).
@@ -80,6 +82,7 @@ Future<void> settle() async {
 void main() {
   late FakeBookingRepository bookings;
   late ProviderContainer c;
+  late FakeErrorReporter reporter;
 
   /// Prepara los providers con margen [margin] y "ahora" [nowSalon] (hora de
   /// pared; por defecto, bookingTestNow) o los valores de [nowStream].
@@ -91,6 +94,7 @@ void main() {
     final defaults = CalendarSettingsModel.defaultSettings();
     c = ProviderContainer(
       overrides: [
+        errorReporterProvider.overrideWithValue(reporter = FakeErrorReporter()),
         ...bookingDataOverrides(
           bookings: bookings,
           now: nowSalon == null ? null : fromSalon(nowSalon),
@@ -219,6 +223,8 @@ void main() {
       await start(nowSalon: at(9, 30));
       expect(await cancel(), CancelOutcome.notCancellable);
       expect(bookings.cancelled, isEmpty);
+      // Un rechazo, no un error (spec 015, RF-4).
+      expect(reporter.records, isEmpty);
     });
 
     test('error al guardar: failed, sin cambios (RF-15)', () async {
@@ -227,6 +233,8 @@ void main() {
       expect(await cancel(), CancelOutcome.failed);
       expect(bookings.mine.single.status, 'waiting_confirmation');
       expect(bookings.busy, hasLength(1));
+      // El fallo va al informe de errores (spec 015, RF-3).
+      expect(reporter.reasons, ['No se pudo cancelar el turno']);
     });
 
     test('tiempo agotado: failed (RF-15)', () async {

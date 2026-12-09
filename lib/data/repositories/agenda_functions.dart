@@ -3,70 +3,14 @@ import 'dart:async';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../core/errors/error_reporting_logic.dart';
+import '../error_reporter.dart';
 import '../models/appointment_model.dart';
 import '../models/booked_service_model.dart';
 import '../models/deposit_model.dart';
+import 'agenda_rejection.dart';
 
-/// Por qué el servidor no escribió en la agenda (spec 012, plan § 6). La
-/// app traduce cada motivo al aviso que ya da su propia comprobación.
-enum AgendaRejection {
-  /// Otro turno ocupa esa hora (RF-1 a RF-3).
-  slotTaken,
-
-  /// Un cierre o una fecha bloqueada (RF-4).
-  closed,
-
-  /// Fuera del horario o de la rejilla de horas (RF-9).
-  outsideHours,
-
-  /// Fuera de la ventana de reserva (RF-10).
-  outsideWindow,
-
-  /// La hora ya pasó.
-  past,
-
-  /// El servicio no cabe hasta el siguiente turno o el cierre (RF-9, RF-11).
-  doesNotFit,
-
-  /// La clienta ya tiene un turno activo (RF-6, RF-8).
-  alreadyActive,
-
-  /// La persona de la admin ya tiene un turno activo (RF-6, RF-7).
-  personActive,
-
-  /// La clienta destinataria está bloqueada.
-  recipientBlocked,
-
-  /// El servicio, el combo o un adicional ya no se ofrece (RF-12).
-  itemUnavailable,
-
-  /// Cambió el nombre, el precio o la duración en la lista (RF-12).
-  itemChanged,
-
-  /// La edición encontró el turno cancelado, terminado o borrado.
-  notActive,
-
-  /// Alguien cambió el turno desde que se abrió la edición.
-  changed,
-
-  /// El turno ya no se puede editar (margen, bloqueo u otra dueña).
-  notEditable,
-
-  /// La clienta está bloqueada.
-  blocked,
-
-  /// El cierre pisa turnos activos: sus ids en `conflictIds` (RF-5).
-  conflicts,
-
-  /// Los datos no tienen la forma que espera el servidor.
-  invalid,
-
-  /// Sin ficha, o sin ser la admin.
-  notAllowed,
-
-  /// Sin conexión u otro fallo: se puede reintentar (RF-17).
-  failed,
-}
+export 'agenda_rejection.dart';
 
 const _reasons = {
   'slot_taken': AgendaRejection.slotTaken,
@@ -152,11 +96,16 @@ class AgendaFunctions {
   AgendaFunctions({
     FirebaseFunctions? functions,
     this.timeout = const Duration(seconds: 15),
+    ErrorReporter errorReporter = const DebugErrorReporter(),
   }) : _functions =
            functions ??
-           FirebaseFunctions.instanceFor(region: 'southamerica-east1');
+           FirebaseFunctions.instanceFor(region: 'southamerica-east1'),
+       _reporter = errorReporter;
 
   final FirebaseFunctions _functions;
+
+  /// Registra los fallos, no los rechazos del negocio (spec 015, RF-4).
+  final ErrorReporter _reporter;
 
   /// Tiempo máximo de cada llamada, como el de guardar hasta ahora.
   final Duration timeout;
@@ -248,14 +197,22 @@ class AgendaFunctions {
       );
     } on TimeoutException {
       rethrow;
-    } on FirebaseFunctionsException catch (error) {
-      debugPrint('Error en $name: ${error.code} ${error.message}');
+    } on FirebaseFunctionsException catch (error, stack) {
       if (error.code == 'deadline-exceeded') {
+        debugPrint('Error en $name: ${error.code}');
         throw TimeoutException('$name no respondió', timeout);
       }
-      return _rejection(error);
-    } catch (error) {
-      debugPrint('Error en $name: $error');
+      final result = _rejection(error);
+      final rejection = result.rejection;
+      if (rejection != null && isUnexpectedAgendaRejection(rejection)) {
+        _reporter.record(error, stack, reason: 'Error en $name');
+      } else {
+        // Un rechazo del negocio: solo en la consola (RF-4).
+        debugPrint('Error en $name: ${error.code} ${error.message}');
+      }
+      return result;
+    } catch (error, stack) {
+      _reporter.record(error, stack, reason: 'Error en $name');
       return const AgendaWriteResult.rejected(AgendaRejection.failed);
     }
   }

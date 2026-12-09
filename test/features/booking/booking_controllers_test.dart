@@ -18,12 +18,14 @@ import 'package:shaddai/features/booking/providers/agenda_functions_provider.dar
 import 'package:shaddai/features/booking/providers/booking_provider.dart';
 import 'package:shaddai/features/services/logic/price_list_view_logic.dart';
 import 'package:shaddai/features/services/providers/price_list_provider.dart';
+import 'package:shaddai/core/errors/error_reporting.dart';
 
 import '../../helpers/fake_agenda.dart';
 import '../../helpers/fake_booking.dart';
 import '../../helpers/fake_config.dart';
 import '../../helpers/fake_session.dart';
 import '../../helpers/selection_refs.dart';
+import '../../helpers/fake_error_reporter.dart';
 
 // Horas de pared del salón. "Ahora" es el martes 10/11/2026 a las 7:00
 // (bookingTestNow); el calendario por defecto abre de 9:00 a 18:00.
@@ -96,6 +98,7 @@ void main() {
   late StreamController<CalendarSettingsModel> calendar;
   late StreamController<DateTime> now;
   late ProviderContainer c;
+  late FakeErrorReporter reporter;
 
   setUp(() async {
     bookings = FakeBookingRepository();
@@ -103,6 +106,7 @@ void main() {
     now = StreamController<DateTime>.broadcast();
     c = ProviderContainer(
       overrides: [
+        errorReporterProvider.overrideWithValue(reporter = FakeErrorReporter()),
         bookingRepositoryProvider.overrideWithValue(bookings),
         configRepositoryProvider.overrideWithValue(FakeConfigRepository()),
         currentUserProvider.overrideWith((ref) => Stream.value(testClient)),
@@ -457,6 +461,8 @@ void main() {
         expect(result, BookingSubmitResult.failed);
         expect(bookings.created, isEmpty);
         expect(selection(), before);
+        // El fallo va al informe de errores (spec 015, RF-3).
+        expect(reporter.reasons, ['No se pudo agendar el turno']);
       });
     });
 

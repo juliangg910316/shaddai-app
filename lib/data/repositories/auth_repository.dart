@@ -2,9 +2,15 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
+import '../error_reporter.dart';
+
 class AuthRepository {
   final FirebaseAuth _auth;
   final GoogleSignIn _googleSignIn;
+
+  /// Registra los errores al entrar con Google, salvo que la persona cierre
+  /// la ventana (spec 015, RF-4).
+  final ErrorReporter _reporter;
 
   // OAuth "Web application" client auto-created by Firebase Auth for this
   // project (see android/app/google-services.json, client_type 3). GIS on
@@ -13,9 +19,13 @@ class AuthRepository {
   static const _webClientId =
       '788834679654-nic5seginmam9rtruq46g36g9pet3q9e.apps.googleusercontent.com';
 
-  AuthRepository({FirebaseAuth? auth, GoogleSignIn? googleSignIn})
-    : _auth = auth ?? FirebaseAuth.instance,
-      _googleSignIn = googleSignIn ?? GoogleSignIn.instance;
+  AuthRepository({
+    FirebaseAuth? auth,
+    GoogleSignIn? googleSignIn,
+    ErrorReporter errorReporter = const DebugErrorReporter(),
+  }) : _auth = auth ?? FirebaseAuth.instance,
+       _googleSignIn = googleSignIn ?? GoogleSignIn.instance,
+       _reporter = errorReporter;
 
   Stream<User?> get authStateChanges => _auth.authStateChanges();
   User? get currentUser => _auth.currentUser;
@@ -41,8 +51,14 @@ class AuthRepository {
       await ensureInitialized();
       final googleUser = await _googleSignIn.authenticate();
       return await signInWithGoogleAccount(googleUser);
-    } catch (e) {
-      debugPrint('Error en Google Sign In: $e');
+    } catch (e, stack) {
+      if (e is GoogleSignInException &&
+          e.code == GoogleSignInExceptionCode.canceled) {
+        // La persona cerró la ventana: no es un error (spec 015, RF-4).
+        debugPrint('Google Sign In cancelado');
+      } else {
+        _reporter.record(e, stack, reason: 'Error en Google Sign In');
+      }
       return null;
     }
   }

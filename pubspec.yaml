@@ -30,6 +30,7 @@ dependencies:
   url_launcher: ^6.3.3
   cloud_functions: ^7.1.0
   qr_flutter: ^4.1.0
+  firebase_crashlytics: ^6.1.0
 
 dependency_overrides:
   # TEMP: pin older native Android plugin builds to avoid a Kotlin Build

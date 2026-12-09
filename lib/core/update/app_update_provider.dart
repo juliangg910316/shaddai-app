@@ -1,9 +1,9 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/booking/providers/booking_provider.dart';
 import '../app_version.dart';
 import '../platform/platform_provider.dart';
+import '../errors/error_reporting.dart';
 import 'update_logic.dart';
 
 /// Lee la versión mínima (spec 013, D-1). Los tests la sustituyen para no
@@ -26,8 +26,10 @@ class AppUpdateController extends Notifier<bool> {
     int? minBuild;
     try {
       minBuild = await ref.read(minBuildFetcherProvider)();
-    } catch (error) {
-      debugPrint('No se pudo leer la versión mínima: $error');
+    } catch (error, stack) {
+      ref
+          .read(errorReporterProvider)
+          .record(error, stack, reason: 'No se pudo leer la versión mínima');
       minBuild = null;
     }
     if (!ref.mounted) return;
