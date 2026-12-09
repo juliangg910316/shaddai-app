@@ -20,7 +20,7 @@ Spec: `spec.md` (aprobada). Plan: `plan.md` (aprobado el 2026-12-08). Cada tarea
   - Hecho cuando: `lib/core/errors/error_reporting_logic.dart` sin imports de Flutter ni Firebase y los tests en verde.
   - Hecha (2026-12-09): 30 tests, uno de ellos comprueba que el archivo no importa Flutter ni Firebase. El enum `AgendaRejection` pasa a `lib/data/repositories/agenda_rejection.dart` (sin imports), y `agenda_functions.dart` lo reexporta: ningún otro import cambia.
 
-- [ ] **T3. El informador y su provider.** RF-5, RF-10, RF-11, RF-14, RNF-2, RNF-3 (plan § 2 `lib/data/error_reporter.dart`, `errorReporterProvider`)
+- [x] **T3. El informador y su provider.** RF-5, RF-10, RF-11, RF-14, RNF-2, RNF-3 (plan § 2 `lib/data/error_reporter.dart`, `errorReporterProvider`)
   - `ErrorReporter`, `DebugErrorReporter`, `CrashlyticsErrorReporter` (con `reportedMessage`, claves `kind`, `reason`, `role` y `screen`, y cada llamada en `try/catch`), `ReportedError`. `errorReporterProvider` en `lib/core/errors/error_reporting.dart`.
   - Fake: `test/helpers/fake_error_reporter.dart`. `pumpApp`, `pumpWebApp` y `pumpMobileApp` lo inyectan por defecto, con el parámetro `errorReporter:`.
   - Tests:
@@ -28,6 +28,7 @@ Spec: `spec.md` (aprobada). Plan: `plan.md` (aprobado el 2026-12-08). Cada tarea
     - `DebugErrorReporter.record` no lanza;
     - los tres pump exponen el fake inyectado.
   - Hecho cuando: ningún test crea `CrashlyticsErrorReporter`; `grep firebase_crashlytics lib/` solo da `lib/data/error_reporter.dart` y `main.dart`.
+  - Hecha (2026-12-09): 13 tests. El paso de un error a su texto es `reportedErrorOf` (en `error_reporter.dart`, con tests: Firebase, plataforma y Google solo con tipo y código). Los errores de Flutter van por `recordError` con el error saneado, no por `recordFlutterError` de Crashlytics, que mandaría el original. Cada llamada a Crashlytics va en `_safely` (síncrono y asíncrono). `main.dart` aún no lo usa (T4).
 
 - [ ] **T4. Errores no controlados, streams que fallan y `main`.** RF-2, RF-3, RF-11 (plan § 2 `installErrorHandlers`, `ErrorReportingObserver`, `main.dart`; § 4.1; D-3, D-4, D-5)
   - Tests:

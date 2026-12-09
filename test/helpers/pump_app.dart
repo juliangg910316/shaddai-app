@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shaddai/core/errors/error_reporting.dart';
 import 'package:shaddai/core/router/app_router.dart';
 import 'package:shaddai/core/update/app_update_provider.dart';
 import 'package:shaddai/data/repositories/agenda_functions.dart';
@@ -19,6 +20,7 @@ import 'package:shaddai/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_agenda.dart';
+import 'fake_error_reporter.dart';
 import 'fake_price_list.dart';
 import 'fake_push.dart';
 
@@ -32,7 +34,8 @@ import 'fake_push.dart';
 /// escrituras en la agenda van por [agendaFunctions] o, si no se pasa, por
 /// una [FakeAgendaFunctions.linked], que guarda en los repositorios falsos
 /// de [overrides] (spec 012). La versión mínima la da [fetchMinBuild] o, si
-/// no se pasa, no hay ninguna (spec 013).
+/// no se pasa, no hay ninguna (spec 013). Los errores van a [errorReporter]
+/// o, si no se pasa, a un [FakeErrorReporter] (spec 015).
 Future<void> pumpApp(
   WidgetTester tester, {
   Map<String, Object> stored = const {},
@@ -43,6 +46,7 @@ Future<void> pumpApp(
   PushRepository? pushRepository,
   AgendaFunctions? agendaFunctions,
   Future<int?> Function()? fetchMinBuild,
+  FakeErrorReporter? errorReporter,
 }) async {
   SharedPreferences.setMockInitialValues(stored);
   final store = await SharedPreferences.getInstance();
@@ -75,6 +79,9 @@ Future<void> pumpApp(
           const SizedBox(key: Key('salon-map'), height: 220),
         ),
         minBuildFetcherProvider.overrideWithValue(fetchMinBuild ?? _noMinBuild),
+        errorReporterProvider.overrideWithValue(
+          errorReporter ?? FakeErrorReporter(),
+        ),
         ...overrides,
       ],
       child: const MyApp(),
