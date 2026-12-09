@@ -3,10 +3,11 @@ Estado: aprobada
 
 Spec: `spec.md` (aprobada). Plan: `plan.md` (aprobado el 2026-12-08). Cada tarea: tests primero (rojo), código (verde), `dart format lib test tool` sin cambios, `flutter analyze` sin avisos y `flutter test` en verde.
 
-- [ ] **T1. Dependencia y configuración nativa.** RF-1, RF-6 (plan § 0 A-1, A-2; § 2 «Plataformas»)
+- [x] **T1. Dependencia y configuración nativa.** RF-1, RF-6 (plan § 0 A-1, A-2; § 2 «Plataformas»)
   - `flutter pub add firebase_crashlytics:6.1.0`. Android: el plugin `com.google.firebase.crashlytics` (3.0.x) en `settings.gradle.kts` y `app/build.gradle.kts`. iOS: la fase «Crashlytics dSYM» en `project.pbxproj` con el guion de Swift Package Manager del ejemplo del plugin y sus archivos de entrada.
   - Tests: ninguno nuevo (no hay comportamiento). La suite entera sigue en verde.
   - Hecho cuando: `flutter build appbundle --release` y `flutter build ios --release --no-codesign` compilan; la fase aparece en Xcode después de «Embed Frameworks»; `firebase_crashlytics` no cambia la versión de ningún otro plugin de Firebase en `pubspec.lock`.
+  - Hecha (2026-12-08): `firebase_crashlytics` 6.1.0 (el `pubspec.lock` solo añade este paquete y su interfaz); plugin de Gradle **3.0.8** (compila con AGP 9.0.1); fase «Crashlytics dSYM» al final de las del target Runner (tras «Embed Frameworks»), con el guion de SPM: busca `firebase-ios-sdk/Crashlytics/run` en `SourcePackages` de Xcode o en `build/ios/SourcePackages`, y falla la compilación si no lo encuentra.
 
 - [ ] **T2. Lógica pura.** RF-4, RF-7, RF-9, RF-10, RF-11, RF-14 (plan § 3)
   - Tests: `test/core/errors/error_reporting_logic_test.dart`:
