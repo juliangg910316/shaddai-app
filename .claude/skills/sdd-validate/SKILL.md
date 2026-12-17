@@ -1,19 +1,24 @@
 ---
 name: sdd-validate
-description: SDD · Valida la spec RF por RF (tests + recorrido en Web y en Android o iOS)
+description: SDD · Valida la spec RF por RF con el subagente validador (tests + recorrido en Web y en Android o iOS)
 argument-hint: <NNN-nombre>
 disable-model-invocation: true
 ---
 
-Recorre specs/$0/spec.md requisito por requisito. Usa la skill sdd.
-Para cada RF indica qué código lo cumple, qué test lo cubre y cómo se verifica:
-- Tests: ejecuta `flutter test` e indica para cada RF su test y si pasa.
-- Interfaz: dame los pasos exactos de un recorrido manual para que yo lo ejecute y lo confirme:
-  en Android o iOS con `flutter run` (emulador, simulador o dispositivo) y en Web con
-  `flutter run -d chrome`, según las plataformas que afecte la spec. Incluye tema claro y oscuro,
-  español y portugués, y en Web anchos menores y mayores de 900 px cuando aplique.
+Usa la skill sdd. No valides tú: valida el subagente `validador`, que no participó en la implementación.
 
-Ejecuta también `flutter analyze`.
-Si algún RF no está cubierto, no tiene test o falla, dilo claramente. NO arregles nada todavía.
-Después comprueba los criterios de finalización y dame un veredicto:
-¿la spec está cumplida? Si lo está y lo confirmo, cambia su estado a "implementada" y actualiza MEMORY.md.
+1. Lanza el subagente `validador` con la herramienta Agent. En el prompt pasa **solo** la carpeta
+   de la spec (`specs/$0/`). Nada de resúmenes ni de lo que se hizo.
+2. Muéstrame su informe tal cual: veredicto, RF por RF, fallos clasificados (bug / test mal /
+   spec ambigua), cambios sospechosos en los tests de aceptación, los recorridos manuales que debo
+   hacer (Web y Android/iOS) y los pasos manuales pendientes (despliegue, rules-check.md, consola).
+3. Para cada fallo, propón el siguiente paso: bug → corregir el código (sin tocar los tests de
+   aceptación); test mal → lanzar `qa-aceptacion` con el encargo "revisar los tests <nombres> de
+   specs/$0/, clasificados como test mal por el validador" (solo eso: QA decide con la spec si los
+   cambia); spec ambigua → `/sdd-change`. Máximo 3 rondas; si no se cierra, para y pregúntame.
+   NO arregles nada sin que yo lo diga.
+4. Cuando el veredicto sea CUMPLIDA (o PENDIENTE DE RECORRIDO MANUAL) y yo confirme mis pruebas
+   manuales, cambia el estado de la spec a "implementada" y actualiza MEMORY.md.
+
+Specs anteriores a la 016 (sin tests de aceptación): el validador lo indica y valida con los tests
+que ya existen en test/ y functions/test/.

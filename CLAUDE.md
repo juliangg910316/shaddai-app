@@ -156,14 +156,16 @@ Cloud Functions live in `functions/`, a TypeScript (ESM, Node 22) project, regio
 
 ## Spec-Driven Development
 
-Work follows SDD as taught in the Big School course "Desarrollo con IA" (same setup as the SpinStreak project): skill `sdd` (`.claude/skills/sdd/`) plus the user-invoked skills `/sdd-constitution`, `/sdd-spec`, `/sdd-clarify`, `/sdd-plan`, `/sdd-tasks`, `/sdd-implement`, `/sdd-validate`, `/sdd-change` and `/sdd-status`.
+Work follows SDD as taught in the Big School course "Desarrollo con IA" (same setup as the SpinStreak project): skill `sdd` (`.claude/skills/sdd/`) plus the user-invoked skills `/sdd-constitution`, `/sdd-spec`, `/sdd-clarify`, `/sdd-plan`, `/sdd-tasks`, `/sdd-tests`, `/sdd-implement`, `/sdd-validate`, `/sdd-change` and `/sdd-status`.
 
-- Flow: constitution → spec → clarification → plan → tasks → implementation (one task at a time) → validation. Never move to the next phase without the author's explicit approval; `spec.md`/`plan.md`/`tasks.md` only become `aprobada` when the author says so.
+- Flow: constitution → spec → clarification → plan → tasks → acceptance tests (`/sdd-tests`, subagent `qa-aceptacion`) → implementation (one task at a time, tests first) → validation (`/sdd-validate`, subagent `validador`).
+- **The author only approves the spec** (with its acceptance cases). Plan, tasks, tests and implementation then go on without stopping, except for the **exceptions** in the `sdd` skill: a new dependency; Firestore collections/fields, `firestore.rules` or indexes; a Cloud Function contract; architecture or constitution; an acceptance test; a deviation from the plan. Plans and tasks are `listo` (or `pendiente-autor` with an exception); specs 001–015 used `aprobada` for them.
+- **Roles** (`.claude/agents/`, decided 2026-12-17, same model as SpinStreak): PM (`claude --agent pm`, Opus) writes spec, plan and tasks, launches the others and is the only one who updates `MEMORY.md` and the states; `qa-aceptacion` (Opus) writes `test/acceptance/NNN-nombre/` and `functions/test/acceptance/NNN-nombre/` without reading `lib/` or `functions/src/`; `dev` (Sonnet; Orca workers with `--model sonnet`) implements one task; `validador` (Opus) is read-only. The hook `.claude/hooks/proteger_tests_aceptacion.py` enforces it and blocks `firebase deploy` for every agent.
 - Files: `docs/constitution.md` (non-negotiable principles), `docs/ESPECIFICACION.md` (global vision + common requirements), `specs/NNN-nombre/{spec,plan,tasks}.md`.
-- **Tests first** (author's decision, 2026-10-20): each task writes its tests first (red), then the code (green). Never advance with failing tests. Fakes for Firebase are injected through the repository constructors; never hit real Firebase from a test.
-- Gate for every task: `dart format .` with no changes, `flutter analyze` with no errors or warnings, `flutter test` green.
+- **Tests first** (author's decision, 2026-10-20): each task writes its tests first (red), then the code (green). Never advance with failing tests. Fakes for Firebase are injected through the repository constructors; never hit real Firebase from a test. Nobody but QA touches the acceptance test folders.
+- Gate for every task: `dart format lib test` with no changes, `flutter analyze` with no errors or warnings, `flutter test` green (and `npm test` + `npm run build` in `functions/` if it changed). GitHub Actions checks it on every PR (`.github/workflows/ci.yml`).
 - Fixes and refactors that don't change behaviour don't need a spec.
-- Ask before: adding dependencies, changing the architecture, changing Firestore collections/fields or security rules. Never commit unless asked.
+- Never deploy, push or open a PR unless the author asks; never commit unless asked (Orca workers commit on their own branch).
 
 ## Memory
 
