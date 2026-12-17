@@ -1,0 +1,83 @@
+# CI de Studio Shaddai: la misma verificación que exige la constitución (principio 4) en cada PR.
+# Los jobs "Verificación (app)" y "Verificación (funciones)" son los que se marcan como status check
+# obligatorios en el ruleset de main.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    name: Verificación (app)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          # La misma versión que en el Mac (`flutter --version`). Al actualizar Flutter en local, cámbiala aquí.
+          flutter-version: 3.47.8
+          cache: true
+
+      - name: Dependencias
+        run: |
+          flutter --version
+          flutter pub get
+
+      - name: Textos generados al día (flutter gen-l10n)
+        # lib/l10n/app_localizations*.dart se commitean: si alguien cambió un .arb sin regenerar, falla.
+        run: |
+          flutter gen-l10n
+          git diff --exit-code -- lib/l10n/
+
+      - name: Formato (dart format)
+        # `dart format lib test`, como en CLAUDE.md (`dart format .` también tocaría build/).
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: Análisis estático (flutter analyze)
+        # Cualquier aviso hace fallar el paso, incluidos los "info": la constitución no admite avisos.
+        run: flutter analyze
+
+      - name: Tests (flutter test)
+        run: flutter test
+
+  funciones:
+    name: Verificación (funciones)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: functions
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar Node
+        uses: actions/setup-node@v4
+        with:
+          # Los tests usan `node --test` sobre los .ts (Node quita los tipos): hace falta Node 24.
+          node-version: 24
+          cache: npm
+          cache-dependency-path: functions/package-lock.json
+
+      - name: Dependencias
+        run: npm ci
+
+      - name: Tests (npm test)
+        run: npm test
+
+      - name: Compilación (npm run build)
+        run: npm run build

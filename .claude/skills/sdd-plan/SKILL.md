@@ -16,9 +16,17 @@ funciones puras de lógica y validaciones (sin Flutter ni Firebase, con "ahora" 
 algoritmo en pseudocódigo, cómo se pinta en la interfaz (pantallas en Web y en Android/iOS,
 providers y controladores Riverpod, rutas y guardas de go_router), cambios en Firestore
 (colecciones, campos, compatibilidad con los documentos existentes, firestore.rules e índices),
-textos nuevos en los .arb (ES y PT), decisiones técnicas justificadas (con su alternativa descartada)
-y estrategia de tests (qué test cubre cada RF y qué fakes se usan para Firebase).
+cambios en las Cloud Functions (contrato, reglas en Dart y TypeScript con sus casos en test/fixtures/),
+textos nuevos en los .arb (ES y PT), decisiones técnicas justificadas (con su alternativa descartada),
+la sección "Interfaces para los tests" (firmas públicas exactas, claves de los .arb, Key de los widgets,
+helpers y fakes de test/helpers/ que se añaden), estrategia de tests (qué test cubre cada RF y qué fakes
+se usan para Firebase) y los pasos manuales para el autor (despliegue, rules-check.md, consola).
 
-Todo debe respetar la constitución y cubrir todos los RF y los requisitos comunes. Marca qué RF
-cubre cada parte. Si el plan necesita una dependencia nueva, márcalo como decisión del autor.
-Muéstrame el plan y espera. Si te digo que lo apruebo, cambia su estado a "aprobada".
+Todo debe respetar la constitución y cubrir todos los RF, los casos de aceptación y los requisitos
+comunes. Marca qué RF cubre cada parte.
+
+Revisa tú mismo el plan contra la spec y la constitución. Si incluye una excepción de la skill sdd
+(dependencia nueva; cambio de colecciones, campos, firestore.rules o índices; cambio del contrato de
+una Cloud Function; cambio de arquitectura o de la constitución), ponlo en "Estado: pendiente-autor",
+explícame la excepción y espera. Si no, ponlo en "Estado: listo" y dame un resumen de 3-5 líneas,
+sin esperar aprobación.

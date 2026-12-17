@@ -1,6 +1,6 @@
 ---
 name: sdd-spec
-description: SDD · Entrevista y genera la spec (uso - /sdd-spec 001-nombre idea inicial)
+description: SDD · Entrevista y genera la spec (uso - /sdd-spec 016-nombre idea inicial)
 argument-hint: <NNN-nombre> <idea inicial>
 disable-model-invocation: true
 ---
@@ -16,6 +16,8 @@ Tu trabajo:
    errores, roles, navegación, diferencias entre Web y Android/iOS, qué queda
    fuera de esta versión). Máximo 5 preguntas.
 3. Con mis respuestas, genera (o actualiza) specs/$0/spec.md siguiendo la plantilla de la
-   skill sdd, con los requisitos en EARS y "Estado: borrador".
+   skill sdd, con los requisitos en EARS, el resumen de una página, los casos de aceptación
+   (al menos uno por RF; marca los que solo se pueden comprobar a mano) y "Estado: borrador".
 4. Solo el QUÉ y el POR QUÉ: nada de stack, arquitectura ni nombres de archivos.
-5. Muéstrame la spec y espera. Si te digo que la apruebo, cambia su estado a "aprobada".
+5. Muéstrame la spec y espera. Es la única aprobación del flujo: si te digo que la apruebo
+   (con sus casos de aceptación), cambia su estado a "aprobada".
