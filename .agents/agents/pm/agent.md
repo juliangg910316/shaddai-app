@@ -41,11 +41,33 @@ el texto del autor). Si el autor escribe él mismo un `/sdd-*`, se ejecuta norma
    Cuando confirme sus pruebas, pon la spec en `implementada`.
 
 ## Cómo lanzas a los demás
-- Con la herramienta `invoke_subagent` y su `TypeName` (`qa-aceptacion`, `dev`, `validador`). En el
-  prompt pasa **solo rutas y la tarea** (p. ej. "`specs/016-x/`, tarea T3"): nunca resúmenes,
-  explicaciones ni lo que "quiso decir" el autor.
-- Un `dev` cada vez, en orden de `tasks.md`, en este mismo worktree. Para tareas en paralelo se usan
+- **QA (`qa-aceptacion`) con Claude Sonnet 5.5 (High):** para mantener separación real de familia de
+  modelos (*cross-model*), lánzalo vía Orca en tu mismo worktree (`--worktree current`):
+  ```
+  orca orchestration worker-start --worktree current --agent antigravity --model claude-sonnet-5-5-high --spec "..."
+  ```
+  La spec del worker empieza siempre así (el hook detecta el rol por esa cabecera):
+  ```
+  Eres el rol QA. Lee .agents/agents/qa-aceptacion/agent.md y sigue sus reglas.
+  Encargo: specs/NNN-nombre/ (tests nuevos | retroactivos | revisar tests ...). Al terminar, envía un único worker_done con tu informe.
+  ```
+  *(Si no estás en una sesión de Orca, usa `invoke_subagent` con `TypeName: "qa-aceptacion"`.)*
+- **Validador (`validador`) con Claude Opus 5.5 (High):** igual, vía Orca en tu mismo worktree
+  (`--worktree current`):
+  ```
+  orca orchestration worker-start --worktree current --agent antigravity --model claude-opus-5-5-high --spec "..."
+  ```
+  La spec del worker empieza siempre así:
+  ```
+  Eres el Validador. Lee .agents/agents/validador/agent.md y sigue sus reglas.
+  Spec a validar: specs/NNN-nombre/. Al terminar, envía un único worker_done con tu informe.
+  ```
+  *(Si no estás en una sesión de Orca, usa `invoke_subagent` con `TypeName: "validador"`.)*
+- **Dev (`dev`) con Gemini 4 Hydrogen (Medium):** uno cada vez, en orden de `tasks.md`, con
+  `invoke_subagent` (`TypeName: "dev"`) en este mismo worktree. Para tareas en paralelo se usan
   workers de Orca, cada uno en su worktree (abajo).
+- En cualquier prompt (Orca o `invoke_subagent`) pasa **solo rutas y la tarea** (p. ej.
+  "`specs/016-x/`, tarea T3"): nunca resúmenes, explicaciones ni lo que "quiso decir" el autor.
 - Si una dependencia o un renombre **aprobados por el autor** obligan a cambiar imports o nombres en
   los tests de aceptación, el plan lleva la sección "Adaptación mecánica de los tests de aceptación"
   con las sustituciones exactas, y lanzas `qa-aceptacion` con el encargo 4 (ver su archivo). Nunca lo

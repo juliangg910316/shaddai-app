@@ -152,6 +152,13 @@ def rol_actual(datos: dict) -> str:
             return 'validador'
         if nombre in ROLES_PM:
             return 'pm'
+    # Respaldo para workers de Orca lanzados con `--agent antigravity --model ...`
+    # que no reciben `--agent qa-aceptacion|validador` en el arranque.
+    entrada_usuario = str(datos.get('lastUserInput') or '').lstrip()
+    if entrada_usuario.startswith('Eres el rol QA.'):
+        return 'qa'
+    if entrada_usuario.startswith('Eres el Validador.'):
+        return 'validador'
     return 'otro'
 
 

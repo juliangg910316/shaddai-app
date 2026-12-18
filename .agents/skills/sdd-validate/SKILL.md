@@ -5,8 +5,10 @@ description: SDD · Valida la spec RF por RF con el subagente validador (tests +
 
 Usa la skill sdd. No valides tú: valida el subagente `validador`, que no participó en la implementación.
 
-1. Lanza el subagente `validador` con la herramienta `invoke_subagent`. En el prompt pasa **solo** la
-   carpeta de la spec (`specs/$0/`). Nada de resúmenes ni de lo que se hizo.
+1. Lanza al **`validador`** con **Claude Opus 5.5 (High)** vía Orca en `--worktree current`
+   (`--agent antigravity --model claude-opus-5-5-high`, ver cabecera en `.agents/agents/pm/agent.md`),
+   o con `invoke_subagent` (`TypeName: "validador"`) si no estás en Orca. En el prompt pasa **solo**
+   la carpeta de la spec (`specs/$0/`). Nada de resúmenes ni de lo que se hizo.
 2. Muéstrame su informe tal cual: veredicto, RF por RF, fallos clasificados (bug / test mal /
    spec ambigua), cambios sospechosos en los tests de aceptación, los recorridos manuales que debo
    hacer (Web y Android/iOS) y los pasos manuales pendientes (despliegue, rules-check.md, consola).
