@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -3497,6 +3494,498 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{hours} y {minutes}'**
   String policyHoursAndMinutes(String hours, String minutes);
+
+  /// Título de la sección de stock de tienda en el panel de admin (spec 017, RF-1)
+  ///
+  /// In es, this message translates to:
+  /// **'Stock de tienda'**
+  String get adminShopTitle;
+
+  /// No description provided for @adminShopAddAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo producto'**
+  String get adminShopAddAction;
+
+  /// No description provided for @adminShopSummaryProducts.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 producto} other{{count} productos}}'**
+  String adminShopSummaryProducts(int count);
+
+  /// No description provided for @adminShopSummaryUnits.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 unidad} other{{count} unidades}}'**
+  String adminShopSummaryUnits(int count);
+
+  /// No description provided for @adminShopSummaryOutOfStock.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 agotado} other{{count} agotados}}'**
+  String adminShopSummaryOutOfStock(int count);
+
+  /// No description provided for @adminShopSearchHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar por nombre o código de etiqueta'**
+  String get adminShopSearchHint;
+
+  /// No description provided for @adminShopSearchClear.
+  ///
+  /// In es, this message translates to:
+  /// **'Limpiar búsqueda'**
+  String get adminShopSearchClear;
+
+  /// No description provided for @adminShopStatusActive.
+  ///
+  /// In es, this message translates to:
+  /// **'Activos'**
+  String get adminShopStatusActive;
+
+  /// No description provided for @adminShopStatusInactive.
+  ///
+  /// In es, this message translates to:
+  /// **'Desactivados'**
+  String get adminShopStatusInactive;
+
+  /// No description provided for @adminShopFilterGenderAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get adminShopFilterGenderAll;
+
+  /// No description provided for @adminShopGenderFemale.
+  ///
+  /// In es, this message translates to:
+  /// **'Femenino'**
+  String get adminShopGenderFemale;
+
+  /// No description provided for @adminShopGenderMale.
+  ///
+  /// In es, this message translates to:
+  /// **'Masculino'**
+  String get adminShopGenderMale;
+
+  /// No description provided for @adminShopGenderUnisex.
+  ///
+  /// In es, this message translates to:
+  /// **'Unisex'**
+  String get adminShopGenderUnisex;
+
+  /// No description provided for @adminShopAvailabilityAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo el stock'**
+  String get adminShopAvailabilityAll;
+
+  /// No description provided for @adminShopAvailabilityInStock.
+  ///
+  /// In es, this message translates to:
+  /// **'En stock'**
+  String get adminShopAvailabilityInStock;
+
+  /// No description provided for @adminShopAvailabilityOutOfStock.
+  ///
+  /// In es, this message translates to:
+  /// **'Agotados'**
+  String get adminShopAvailabilityOutOfStock;
+
+  /// No description provided for @adminShopOutOfStockBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'Agotado'**
+  String get adminShopOutOfStockBadge;
+
+  /// No description provided for @adminShopInactiveBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'Desactivado'**
+  String get adminShopInactiveBadge;
+
+  /// No description provided for @adminShopStockUnits.
+  ///
+  /// In es, this message translates to:
+  /// **'Stock: {count}'**
+  String adminShopStockUnits(int count);
+
+  /// No description provided for @adminShopEmptyActive.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay productos en el stock.'**
+  String get adminShopEmptyActive;
+
+  /// No description provided for @adminShopEmptyInactive.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay productos desactivados.'**
+  String get adminShopEmptyInactive;
+
+  /// No description provided for @adminShopEmptyAddAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir primer producto'**
+  String get adminShopEmptyAddAction;
+
+  /// No description provided for @adminShopNoResults.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún producto coincide con tu búsqueda o filtros.'**
+  String get adminShopNoResults;
+
+  /// No description provided for @adminShopClearFilters.
+  ///
+  /// In es, this message translates to:
+  /// **'Limpiar filtros'**
+  String get adminShopClearFilters;
+
+  /// No description provided for @adminShopLoadError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo cargar el stock. Inténtalo de nuevo.'**
+  String get adminShopLoadError;
+
+  /// No description provided for @adminShopRetry.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get adminShopRetry;
+
+  /// No description provided for @adminShopFormCreateTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo producto'**
+  String get adminShopFormCreateTitle;
+
+  /// No description provided for @adminShopFormEditTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar producto'**
+  String get adminShopFormEditTitle;
+
+  /// No description provided for @adminShopFieldName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get adminShopFieldName;
+
+  /// No description provided for @adminShopFieldTagCode.
+  ///
+  /// In es, this message translates to:
+  /// **'Código de etiqueta'**
+  String get adminShopFieldTagCode;
+
+  /// No description provided for @adminShopFieldCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría'**
+  String get adminShopFieldCategory;
+
+  /// No description provided for @adminShopFieldSize.
+  ///
+  /// In es, this message translates to:
+  /// **'Talla'**
+  String get adminShopFieldSize;
+
+  /// No description provided for @adminShopFieldColor.
+  ///
+  /// In es, this message translates to:
+  /// **'Color'**
+  String get adminShopFieldColor;
+
+  /// No description provided for @adminShopFieldGender.
+  ///
+  /// In es, this message translates to:
+  /// **'Sexo'**
+  String get adminShopFieldGender;
+
+  /// No description provided for @adminShopFieldPrice.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio de venta (R\$)'**
+  String get adminShopFieldPrice;
+
+  /// No description provided for @adminShopFieldCost.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio de costo (R\$, opcional)'**
+  String get adminShopFieldCost;
+
+  /// No description provided for @adminShopFieldStock.
+  ///
+  /// In es, this message translates to:
+  /// **'Cantidad en stock'**
+  String get adminShopFieldStock;
+
+  /// No description provided for @adminShopFieldSupplier.
+  ///
+  /// In es, this message translates to:
+  /// **'Proveedor (opcional)'**
+  String get adminShopFieldSupplier;
+
+  /// No description provided for @adminShopFieldNotes.
+  ///
+  /// In es, this message translates to:
+  /// **'Notas (opcional)'**
+  String get adminShopFieldNotes;
+
+  /// No description provided for @adminShopErrorRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Este campo es obligatorio.'**
+  String get adminShopErrorRequired;
+
+  /// No description provided for @adminShopErrorTooLong.
+  ///
+  /// In es, this message translates to:
+  /// **'Como mucho {max} caracteres.'**
+  String adminShopErrorTooLong(int max);
+
+  /// No description provided for @adminShopErrorInvalidPrice.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un precio mayor que 0 (ej. 89,90).'**
+  String get adminShopErrorInvalidPrice;
+
+  /// No description provided for @adminShopErrorInvalidCost.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un costo válido (0 o más).'**
+  String get adminShopErrorInvalidCost;
+
+  /// No description provided for @adminShopErrorInvalidStock.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un número entero entre 0 y 99.999.'**
+  String get adminShopErrorInvalidStock;
+
+  /// No description provided for @adminShopErrorDuplicateTagCode.
+  ///
+  /// In es, this message translates to:
+  /// **'Este código de etiqueta ya está en uso por otro producto activo.'**
+  String get adminShopErrorDuplicateTagCode;
+
+  /// No description provided for @adminShopImagesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Imágenes ({count}/{max})'**
+  String adminShopImagesTitle(int count, int max);
+
+  /// No description provided for @adminShopAddImage.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir foto'**
+  String get adminShopAddImage;
+
+  /// No description provided for @adminShopPickGallery.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir de la galería'**
+  String get adminShopPickGallery;
+
+  /// No description provided for @adminShopPickCamera.
+  ///
+  /// In es, this message translates to:
+  /// **'Tomar foto'**
+  String get adminShopPickCamera;
+
+  /// No description provided for @adminShopImagesLimitReached.
+  ///
+  /// In es, this message translates to:
+  /// **'Máximo de 5 imágenes alcanzado.'**
+  String get adminShopImagesLimitReached;
+
+  /// No description provided for @adminShopImagesOverflow.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo se añadieron las imágenes que cabían hasta el máximo de 5.'**
+  String get adminShopImagesOverflow;
+
+  /// No description provided for @adminShopImageInvalidFormat.
+  ///
+  /// In es, this message translates to:
+  /// **'Formato no admitido. Usa JPG, PNG o WebP.'**
+  String get adminShopImageInvalidFormat;
+
+  /// No description provided for @adminShopImageTooLarge.
+  ///
+  /// In es, this message translates to:
+  /// **'La imagen supera el máximo de 5 MB.'**
+  String get adminShopImageTooLarge;
+
+  /// No description provided for @adminShopCoverBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'Portada'**
+  String get adminShopCoverBadge;
+
+  /// No description provided for @adminShopMakeCover.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar como portada'**
+  String get adminShopMakeCover;
+
+  /// No description provided for @adminShopRemoveImage.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar imagen'**
+  String get adminShopRemoveImage;
+
+  /// No description provided for @adminShopSaveAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar producto'**
+  String get adminShopSaveAction;
+
+  /// No description provided for @adminShopCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'Producto creado.'**
+  String get adminShopCreated;
+
+  /// No description provided for @adminShopUpdated.
+  ///
+  /// In es, this message translates to:
+  /// **'Producto actualizado.'**
+  String get adminShopUpdated;
+
+  /// No description provided for @adminShopSaveError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar el producto. Inténtalo de nuevo.'**
+  String get adminShopSaveError;
+
+  /// No description provided for @adminShopNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'Este producto ya no existe.'**
+  String get adminShopNotFound;
+
+  /// No description provided for @adminShopDetailTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Detalle del producto'**
+  String get adminShopDetailTitle;
+
+  /// No description provided for @adminShopDetailEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar'**
+  String get adminShopDetailEdit;
+
+  /// No description provided for @adminShopDetailDeactivate.
+  ///
+  /// In es, this message translates to:
+  /// **'Desactivar'**
+  String get adminShopDetailDeactivate;
+
+  /// No description provided for @adminShopDetailReactivate.
+  ///
+  /// In es, this message translates to:
+  /// **'Reactivar'**
+  String get adminShopDetailReactivate;
+
+  /// No description provided for @adminShopDetailDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar'**
+  String get adminShopDetailDelete;
+
+  /// No description provided for @adminShopDetailCreatedAt.
+  ///
+  /// In es, this message translates to:
+  /// **'Creado el {date}'**
+  String adminShopDetailCreatedAt(String date);
+
+  /// No description provided for @adminShopDetailUpdatedAt.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizado el {date}'**
+  String adminShopDetailUpdatedAt(String date);
+
+  /// No description provided for @adminShopGalleryPrev.
+  ///
+  /// In es, this message translates to:
+  /// **'Imagen anterior'**
+  String get adminShopGalleryPrev;
+
+  /// No description provided for @adminShopGalleryNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Imagen siguiente'**
+  String get adminShopGalleryNext;
+
+  /// No description provided for @adminShopDeactivateTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Desactivar producto?'**
+  String get adminShopDeactivateTitle;
+
+  /// No description provided for @adminShopDeactivateBody.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} ({code}) dejará de aparecer en el stock activo. Podrás reactivarlo más adelante.'**
+  String adminShopDeactivateBody(String name, String code);
+
+  /// No description provided for @adminShopDeactivateConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Sí, desactivar'**
+  String get adminShopDeactivateConfirm;
+
+  /// No description provided for @adminShopDeleteTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar producto?'**
+  String get adminShopDeleteTitle;
+
+  /// No description provided for @adminShopDeleteBody.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} ({code}) y sus imágenes se eliminarán permanentemente. Esta acción no se puede deshacer.'**
+  String adminShopDeleteBody(String name, String code);
+
+  /// No description provided for @adminShopDeleteConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Sí, eliminar'**
+  String get adminShopDeleteConfirm;
+
+  /// No description provided for @adminShopDeactivated.
+  ///
+  /// In es, this message translates to:
+  /// **'Producto desactivado.'**
+  String get adminShopDeactivated;
+
+  /// No description provided for @adminShopReactivated.
+  ///
+  /// In es, this message translates to:
+  /// **'Producto reactivado.'**
+  String get adminShopReactivated;
+
+  /// No description provided for @adminShopReactivateConflict.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya existe un producto activo con este código de etiqueta. Edita el código antes de reactivarlo.'**
+  String get adminShopReactivateConflict;
+
+  /// No description provided for @adminShopDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Producto eliminado.'**
+  String get adminShopDeleted;
+
+  /// No description provided for @adminShopActionError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo completar la acción. Inténtalo de nuevo.'**
+  String get adminShopActionError;
+
+  /// No description provided for @adminShopNoImageLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin foto'**
+  String get adminShopNoImageLabel;
 }
 
 class _AppLocalizationsDelegate

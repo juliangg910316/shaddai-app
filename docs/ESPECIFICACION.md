@@ -27,7 +27,7 @@
 | Servicios y precios | Guardados en Firestore |
 | Seña | Pix fuera de la app: la app muestra el QR y el código, y la admin comprueba el pago en su banco y confirma el turno (spec 014) |
 | Hosting web | Hostinger, dominio dshaddai.com |
-| Backend | Firebase (Auth, Firestore, Cloud Messaging, Cloud Functions) |
+| Backend | Firebase (Auth, Firestore, Storage, Cloud Messaging, Cloud Functions) |
 | Publicación | Google Play y App Store con las cuentas personales de desarrollador del autor (cambio del 2026-12-03; la responsable de los datos sigue siendo Studio Shaddai con su CNPJ), solo en Brasil, con prueba previa y, en Google Play, la prueba cerrada de 12 personas y 14 días antes de la primera publicación (spec 013); web en dshaddai.com con política de privacidad y página de borrado de la cuenta; versión mínima obligatoria en Android/iOS. Pasos manuales en `specs/013-publicacion/release-check.md` |
 | Navegación | Cada spec define la suya |
 
@@ -47,6 +47,7 @@
 - **Servicio**: nuevo en Firestore; sus campos se definen en su spec.
 - **Versión mínima** (spec 013): el número de compilación más antiguo de la app de Android/iOS que se puede usar. La lee cualquiera, también sin sesión, y solo se cambia desde la consola; sin él, no hay mínima.
 - **Escritura de la agenda** (spec 012): los turnos, sus horas ocupadas y los cierres solo los guarda el servidor, que comprueba antes las reglas de la agenda (sin solapes, un turno activo por persona, horario, ventana, duración y lo reservado según la lista de precios). Confirmar, cancelar, bloquear y quitar cierres siguen guardándose desde la app.
+- **Producto de tienda** (spec 017): inventario interno de ropa (`shopProducts`) exclusivo para la admin en Firestore y Firebase Storage (`shopProducts/{productId}/{fileName}`): nombre, código de etiqueta (único entre activos), precio de venta, precio de costo opcional, talla, color, sexo, categoría, stock, proveedor y notas opcionales, hasta 5 imágenes (portada en el índice 0), estado activo/desactivado y fechas de creación/actualización.
 
 ## 5. Glosario
 
@@ -98,3 +99,4 @@ Mapa aprobado el 2026-10-20, en orden. El 2026-10-24 el autor dividió las reser
 | 013-publicacion | Publicación en Google Play, App Store y dshaddai.com (Hostinger): páginas legales, versión mínima obligatoria y avisos push en iPhone | tareas T1 a T10 hechas (2026-11-26; con iniciar sesión con Apple; RF-25 solo retira el acceso de Apple en iOS, cambio del 2026-11-26); falta la validación y los pasos manuales de `release-check.md` |
 | 014-sena-reservas | Varios servicios por turno y seña al reservar con Pix: porcentaje y datos de Pix de la admin, seña por clienta, datos de pago con QR, la seña en la agenda y la política de cancelación en la app y en la web | implementada (2026-12-03; validada con el recorrido manual del autor) |
 | 015-crashlytics | Informes de errores en Firebase Crashlytics (solo Android/iOS, versiones de publicación): cierres, errores no controlados y controlados, con el identificador de la cuenta, el rol y la pantalla, sin datos personales; la política de privacidad lo explica | implementada (2026-12-09); probada en Android con `flutter run --release`; pendientes la prueba en iOS (TestFlight) y desde la prueba interna de Play (`specs/015-crashlytics/release-check.md`) |
+| 017-shop-admin | Stock de tienda en el panel de admin: CRUD completo de prendas con hasta 5 imágenes en Firebase Storage, búsqueda sin acentos, filtros combinados, desactivación/reactivación y borrado seguro, exclusivo para `admin` | tareas T1 a T8 hechas (2026-12-19); pendientes validación y pasos manuales de `specs/017-shop-admin/rules-check.md` y recorrido manual |

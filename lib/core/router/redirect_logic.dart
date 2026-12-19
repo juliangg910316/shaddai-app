@@ -40,6 +40,8 @@ const _allowedNext = {
   '/admin/services',
   '/admin/closures',
   '/admin/closures/new',
+  '/admin/shop',
+  '/admin/shop/new',
 };
 
 /// La edición de un turno por la admin (spec 008):
@@ -49,8 +51,15 @@ final _adminEditPath = RegExp(
   r'^/admin(/closures/new)?/appointments/[A-Za-z0-9_-]{1,64}/edit$',
 );
 
+/// Detalle o edición de un producto de tienda (spec 017, RF-3):
+/// `/admin/shop/<id>` o `/admin/shop/<id>/edit`.
+final _adminShopPath = RegExp(r'^/admin/shop/[A-Za-z0-9_-]{1,64}(/edit)?$');
+
 bool _isAllowed(String? next, Set<String> allowed) =>
-    next != null && (allowed.contains(next) || _adminEditPath.hasMatch(next));
+    next != null &&
+    (allowed.contains(next) ||
+        _adminEditPath.hasMatch(next) ||
+        _adminShopPath.hasMatch(next));
 
 /// En Android/iOS también se vuelve a las pestañas Inicio y Servicios.
 const _allowedNextMobile = {..._allowedNext, '/home', '/services'};

@@ -240,85 +240,116 @@ class _AdminHeader extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                if (context.canPop())
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: GestureDetector(
-                      onTap: () => context.pop(),
-                      child: Icon(
-                        Icons.arrow_back,
-                        size: 22,
-                        color: brand.onBrand,
-                      ),
-                    ),
-                  ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 12,
+                runSpacing: 8,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Text(
-                        l10n.adminAgendaTitle,
-                        style: AppText.serif(size: 24, color: brand.onBrand),
+                      if (context.canPop())
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: GestureDetector(
+                            onTap: () => context.pop(),
+                            child: Icon(
+                              Icons.arrow_back,
+                              size: 22,
+                              color: brand.onBrand,
+                            ),
+                          ),
+                        ),
+                      Flexible(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.adminAgendaTitle,
+                              style: AppText.serif(
+                                size: 24,
+                                color: brand.onBrand,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            // `onBrand`: `onBrandMuted` no llega a AA en 11 px
+                            // (spec 010, RNF-1, plan D-9).
+                            Text(
+                              l10n.adminPanelEyebrow,
+                              style: AppText.eyebrow(
+                                size: 11,
+                                weight: FontWeight.w400,
+                                color: brand.onBrand,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                      const SizedBox(height: 2),
-                      // `onBrand`: `onBrandMuted` no llega a AA en 11 px
-                      // (spec 010, RNF-1, plan D-9).
-                      Text(
-                        l10n.adminPanelEyebrow,
-                        style: AppText.eyebrow(
-                          size: 11,
-                          weight: FontWeight.w400,
+                    ],
+                  ),
+                  Wrap(
+                    children: [
+                      // Stock de tienda (spec 017, RF-1).
+                      IconButton(
+                        key: const ValueKey('admin-open-shop'),
+                        tooltip: l10n.adminShopTitle,
+                        onPressed: () =>
+                            openAdminPage(context, ref, '/admin/shop'),
+                        icon: Icon(
+                          Icons.storefront_outlined,
+                          size: 22,
+                          color: brand.onBrand,
+                        ),
+                      ),
+                      // Cierres de la agenda (spec 008, RF-1).
+                      IconButton(
+                        tooltip: l10n.adminClosuresTitle,
+                        onPressed: () =>
+                            openAdminPage(context, ref, '/admin/closures'),
+                        icon: Icon(
+                          Icons.event_busy_outlined,
+                          size: 22,
+                          color: brand.onBrand,
+                        ),
+                      ),
+                      // Gestión de servicios y precios (spec 004, RF-19).
+                      IconButton(
+                        tooltip: l10n.adminServicesTitle,
+                        onPressed: () => context.push('/admin/services'),
+                        icon: Icon(
+                          Icons.spa_outlined,
+                          size: 22,
+                          color: brand.onBrand,
+                        ),
+                      ),
+                      // Clientas y horarios: botones de 48 px con nombre, como
+                      // los de arriba (spec 008, RNF-2).
+                      IconButton(
+                        tooltip: l10n.adminClientsTitle,
+                        onPressed: () => context.push('/admin/users'),
+                        icon: Icon(
+                          Icons.group_outlined,
+                          size: 22,
+                          color: brand.onBrand,
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: l10n.scheduleSettingsTitle,
+                        onPressed: () => context.push('/admin/settings'),
+                        icon: Icon(
+                          Icons.settings_outlined,
+                          size: 22,
                           color: brand.onBrand,
                         ),
                       ),
                     ],
                   ),
-                ),
-                // Cierres de la agenda (spec 008, RF-1).
-                IconButton(
-                  tooltip: l10n.adminClosuresTitle,
-                  onPressed: () =>
-                      openAdminPage(context, ref, '/admin/closures'),
-                  icon: Icon(
-                    Icons.event_busy_outlined,
-                    size: 22,
-                    color: brand.onBrand,
-                  ),
-                ),
-                // Gestión de servicios y precios (spec 004, RF-19).
-                IconButton(
-                  tooltip: l10n.adminServicesTitle,
-                  onPressed: () => context.push('/admin/services'),
-                  icon: Icon(
-                    Icons.spa_outlined,
-                    size: 22,
-                    color: brand.onBrand,
-                  ),
-                ),
-                // Clientas y horarios: botones de 48 px con nombre, como los
-                // de arriba (spec 008, RNF-2).
-                IconButton(
-                  tooltip: l10n.adminClientsTitle,
-                  onPressed: () => context.push('/admin/users'),
-                  icon: Icon(
-                    Icons.group_outlined,
-                    size: 22,
-                    color: brand.onBrand,
-                  ),
-                ),
-                IconButton(
-                  tooltip: l10n.scheduleSettingsTitle,
-                  onPressed: () => context.push('/admin/settings'),
-                  icon: Icon(
-                    Icons.settings_outlined,
-                    size: 22,
-                    color: brand.onBrand,
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
             const SizedBox(height: 18),
             Container(

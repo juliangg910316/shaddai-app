@@ -36,7 +36,8 @@ rules_version = '2';
 // specs/008-agenda-admin/rules-check.md,
 // specs/009-perfil/rules-check.md, specs/011-push/rules-check.md,
 // specs/012-reglas/rules-check.md, specs/013-publicacion/release-check.md y
-// specs/014-sena-reservas/rules-check.md.
+// specs/014-sena-reservas/rules-check.md y
+// specs/017-shop-admin/rules-check.md.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -227,6 +228,42 @@ service cloud.firestore {
       allow create: if false;
       allow delete: if isAdmin();
       allow update: if false;
+    }
+
+    // Validación de datos de productos de tienda (spec 017, RF-2, RNF-5).
+    function validShopProductData() {
+      let data = request.resource.data;
+      return data.keys().hasOnly([
+          'name', 'tagCode', 'tagCodeNormalized', 'priceCents', 'costCents',
+          'size', 'color', 'gender', 'category', 'stock', 'supplier', 'notes',
+          'images', 'isActive', 'createdAt', 'updatedAt'
+        ])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.tagCode is string && data.tagCode.size() >= 1 && data.tagCode.size() <= 40
+        && data.tagCodeNormalized is string && data.tagCodeNormalized.size() >= 1 && data.tagCodeNormalized.size() <= 40
+        && data.priceCents is int && data.priceCents >= 1 && data.priceCents <= 99999999
+        && (!('costCents' in data) || data.costCents == null || (data.costCents is int && data.costCents >= 0 && data.costCents <= 99999999))
+        && data.size is string && data.size.size() >= 1 && data.size.size() <= 20
+        && data.color is string && data.color.size() >= 1 && data.color.size() <= 40
+        && data.gender in ['female', 'male', 'unisex']
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 60
+        && data.stock is int && data.stock >= 0 && data.stock <= 99999
+        && (!('supplier' in data) || data.supplier == null || (data.supplier is string && data.supplier.size() >= 1 && data.supplier.size() <= 100))
+        && (!('notes' in data) || data.notes == null || (data.notes is string && data.notes.size() >= 1 && data.notes.size() <= 500))
+        && data.images is list && data.images.size() <= 5
+        && data.isActive is bool;
+    }
+
+    // Productos de tienda (spec 017, RF-2): exclusivos de administración.
+    match /shopProducts/{productId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin() && validShopProductData()
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isAdmin() && validShopProductData()
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin();
     }
   }
 }

@@ -1935,4 +1935,299 @@ class AppLocalizationsPt extends AppLocalizations {
   String policyHoursAndMinutes(String hours, String minutes) {
     return '$hours e $minutes';
   }
+
+  @override
+  String get adminShopTitle => 'Estoque da loja';
+
+  @override
+  String get adminShopAddAction => 'Novo produto';
+
+  @override
+  String adminShopSummaryProducts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count produtos',
+      one: '1 produto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adminShopSummaryUnits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unidades',
+      one: '1 unidade',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adminShopSummaryOutOfStock(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count esgotados',
+      one: '1 esgotado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminShopSearchHint => 'Buscar por nome ou código da etiqueta';
+
+  @override
+  String get adminShopSearchClear => 'Limpar busca';
+
+  @override
+  String get adminShopStatusActive => 'Ativos';
+
+  @override
+  String get adminShopStatusInactive => 'Desativados';
+
+  @override
+  String get adminShopFilterGenderAll => 'Todos';
+
+  @override
+  String get adminShopGenderFemale => 'Feminino';
+
+  @override
+  String get adminShopGenderMale => 'Masculino';
+
+  @override
+  String get adminShopGenderUnisex => 'Unissex';
+
+  @override
+  String get adminShopAvailabilityAll => 'Todo o estoque';
+
+  @override
+  String get adminShopAvailabilityInStock => 'Em estoque';
+
+  @override
+  String get adminShopAvailabilityOutOfStock => 'Esgotados';
+
+  @override
+  String get adminShopOutOfStockBadge => 'Esgotado';
+
+  @override
+  String get adminShopInactiveBadge => 'Desativado';
+
+  @override
+  String adminShopStockUnits(int count) {
+    return 'Estoque: $count';
+  }
+
+  @override
+  String get adminShopEmptyActive => 'Ainda não há produtos no estoque.';
+
+  @override
+  String get adminShopEmptyInactive => 'Não há produtos desativados.';
+
+  @override
+  String get adminShopEmptyAddAction => 'Adicionar primeiro produto';
+
+  @override
+  String get adminShopNoResults =>
+      'Nenhum produto corresponde à busca ou aos filtros.';
+
+  @override
+  String get adminShopClearFilters => 'Limpar filtros';
+
+  @override
+  String get adminShopLoadError =>
+      'Não foi possível carregar o estoque. Tente novamente.';
+
+  @override
+  String get adminShopRetry => 'Tentar novamente';
+
+  @override
+  String get adminShopFormCreateTitle => 'Novo produto';
+
+  @override
+  String get adminShopFormEditTitle => 'Editar produto';
+
+  @override
+  String get adminShopFieldName => 'Nome';
+
+  @override
+  String get adminShopFieldTagCode => 'Código da etiqueta';
+
+  @override
+  String get adminShopFieldCategory => 'Categoria';
+
+  @override
+  String get adminShopFieldSize => 'Tamanho';
+
+  @override
+  String get adminShopFieldColor => 'Cor';
+
+  @override
+  String get adminShopFieldGender => 'Gênero';
+
+  @override
+  String get adminShopFieldPrice => 'Preço de venda (R\$)';
+
+  @override
+  String get adminShopFieldCost => 'Preço de custo (R\$, opcional)';
+
+  @override
+  String get adminShopFieldStock => 'Quantidade em estoque';
+
+  @override
+  String get adminShopFieldSupplier => 'Fornecedor (opcional)';
+
+  @override
+  String get adminShopFieldNotes => 'Observações (opcional)';
+
+  @override
+  String get adminShopErrorRequired => 'Este campo é obrigatório.';
+
+  @override
+  String adminShopErrorTooLong(int max) {
+    return 'No máximo $max caracteres.';
+  }
+
+  @override
+  String get adminShopErrorInvalidPrice =>
+      'Informe um preço maior que 0 (ex.: 89,90).';
+
+  @override
+  String get adminShopErrorInvalidCost =>
+      'Informe um custo válido (0 ou mais).';
+
+  @override
+  String get adminShopErrorInvalidStock =>
+      'Informe um número inteiro entre 0 e 99.999.';
+
+  @override
+  String get adminShopErrorDuplicateTagCode =>
+      'Este código da etiqueta já está em uso por outro produto ativo.';
+
+  @override
+  String adminShopImagesTitle(int count, int max) {
+    return 'Imagens ($count/$max)';
+  }
+
+  @override
+  String get adminShopAddImage => 'Adicionar foto';
+
+  @override
+  String get adminShopPickGallery => 'Escolher da galeria';
+
+  @override
+  String get adminShopPickCamera => 'Tirar foto';
+
+  @override
+  String get adminShopImagesLimitReached => 'Máximo de 5 imagens atingido.';
+
+  @override
+  String get adminShopImagesOverflow =>
+      'Foram adicionadas apenas as imagens que cabiam até o máximo de 5.';
+
+  @override
+  String get adminShopImageInvalidFormat =>
+      'Formato não suportado. Use JPG, PNG ou WebP.';
+
+  @override
+  String get adminShopImageTooLarge => 'A imagem ultrapassa o limite de 5 MB.';
+
+  @override
+  String get adminShopCoverBadge => 'Capa';
+
+  @override
+  String get adminShopMakeCover => 'Usar como capa';
+
+  @override
+  String get adminShopRemoveImage => 'Remover imagem';
+
+  @override
+  String get adminShopSaveAction => 'Salvar produto';
+
+  @override
+  String get adminShopCreated => 'Produto criado.';
+
+  @override
+  String get adminShopUpdated => 'Produto atualizado.';
+
+  @override
+  String get adminShopSaveError =>
+      'Não foi possível salvar o produto. Tente novamente.';
+
+  @override
+  String get adminShopNotFound => 'Este produto não existe mais.';
+
+  @override
+  String get adminShopDetailTitle => 'Detalhes do produto';
+
+  @override
+  String get adminShopDetailEdit => 'Editar';
+
+  @override
+  String get adminShopDetailDeactivate => 'Desativar';
+
+  @override
+  String get adminShopDetailReactivate => 'Reativar';
+
+  @override
+  String get adminShopDetailDelete => 'Excluir';
+
+  @override
+  String adminShopDetailCreatedAt(String date) {
+    return 'Criado em $date';
+  }
+
+  @override
+  String adminShopDetailUpdatedAt(String date) {
+    return 'Atualizado em $date';
+  }
+
+  @override
+  String get adminShopGalleryPrev => 'Imagem anterior';
+
+  @override
+  String get adminShopGalleryNext => 'Próxima imagem';
+
+  @override
+  String get adminShopDeactivateTitle => 'Desativar produto?';
+
+  @override
+  String adminShopDeactivateBody(String name, String code) {
+    return '$name ($code) deixará de aparecer no estoque ativo. Você poderá reativá-lo depois.';
+  }
+
+  @override
+  String get adminShopDeactivateConfirm => 'Sim, desativar';
+
+  @override
+  String get adminShopDeleteTitle => 'Excluir produto?';
+
+  @override
+  String adminShopDeleteBody(String name, String code) {
+    return '$name ($code) e suas imagens serão excluídos permanentemente. Esta ação não pode ser desfeita.';
+  }
+
+  @override
+  String get adminShopDeleteConfirm => 'Sim, excluir';
+
+  @override
+  String get adminShopDeactivated => 'Produto desativado.';
+
+  @override
+  String get adminShopReactivated => 'Produto reativado.';
+
+  @override
+  String get adminShopReactivateConflict =>
+      'Já existe um produto ativo com este código da etiqueta. Edite o código antes de reativá-lo.';
+
+  @override
+  String get adminShopDeleted => 'Produto excluído.';
+
+  @override
+  String get adminShopActionError =>
+      'Não foi possível concluir a ação. Tente novamente.';
+
+  @override
+  String get adminShopNoImageLabel => 'Sem foto';
 }

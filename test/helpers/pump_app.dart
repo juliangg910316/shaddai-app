@@ -10,11 +10,15 @@ import 'package:shaddai/data/repositories/agenda_functions.dart';
 import 'package:shaddai/data/repositories/preferences_repository.dart';
 import 'package:shaddai/data/repositories/price_list_repository.dart';
 import 'package:shaddai/data/repositories/push_repository.dart';
+import 'package:shaddai/data/repositories/shop_image_picker.dart';
+import 'package:shaddai/data/repositories/shop_image_repository.dart';
+import 'package:shaddai/data/repositories/shop_product_repository.dart';
 import 'package:shaddai/features/home/presentation/google_map_container.dart';
 import 'package:shaddai/features/admin/providers/admin_push_provider.dart';
 import 'package:shaddai/features/booking/providers/agenda_functions_provider.dart';
 import 'package:shaddai/features/preferences/providers/preferences_provider.dart';
 import 'package:shaddai/features/services/providers/price_list_provider.dart';
+import 'package:shaddai/features/shop/providers/shop_provider.dart';
 import 'package:shaddai/l10n/app_localizations.dart';
 import 'package:shaddai/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -23,6 +27,7 @@ import 'fake_agenda.dart';
 import 'fake_error_reporter.dart';
 import 'fake_price_list.dart';
 import 'fake_push.dart';
+import 'fake_shop.dart';
 
 /// Monta la app real ([MyApp]) sin Firebase: el router se sustituye por
 /// [router] o, si no se pasa, por una sola ruta con [home]. Las preferencias
@@ -47,6 +52,9 @@ Future<void> pumpApp(
   AgendaFunctions? agendaFunctions,
   Future<int?> Function()? fetchMinBuild,
   FakeErrorReporter? errorReporter,
+  ShopProductRepository? shopProductRepository,
+  ShopImageRepository? shopImageRepository,
+  ShopImagePicker? shopImagePicker,
 }) async {
   SharedPreferences.setMockInitialValues(stored);
   final store = await SharedPreferences.getInstance();
@@ -81,6 +89,18 @@ Future<void> pumpApp(
         minBuildFetcherProvider.overrideWithValue(fetchMinBuild ?? _noMinBuild),
         errorReporterProvider.overrideWithValue(
           errorReporter ?? FakeErrorReporter(),
+        ),
+        shopProductRepositoryProvider.overrideWithValue(
+          shopProductRepository ?? FakeShopProductRepository(),
+        ),
+        shopImageRepositoryProvider.overrideWithValue(
+          shopImageRepository ?? FakeShopImageRepository(),
+        ),
+        shopImagePickerProvider.overrideWithValue(
+          shopImagePicker ?? FakeShopImagePicker(),
+        ),
+        shopNetworkImageBuilderProvider.overrideWithValue(
+          fakeShopNetworkImageBuilder,
         ),
         ...overrides,
       ],

@@ -92,6 +92,11 @@ void main() {
       '/admin/services',
       '/admin/closures',
       '/admin/closures/new',
+      '/admin/shop',
+      '/admin/shop/new',
+      '/admin/shop/p1',
+      '/admin/shop/p1/edit',
+      '/admin/shop/0b8e-4f1a_X/edit',
       '/admin/appointments/t1/edit',
       '/admin/appointments/0b8e-4f1a_X/edit',
     ]) {
@@ -296,6 +301,11 @@ void main() {
       '/admin/services',
       '/admin/closures',
       '/admin/closures/new',
+      '/admin/shop',
+      '/admin/shop/new',
+      '/admin/shop/p1',
+      '/admin/shop/p1/edit',
+      '/admin/shop/0b8e-4f1a_X',
       '/admin/appointments/t1/edit',
       // Abierta desde los turnos que chocan con un cierre (Navegación).
       '/admin/closures/new/appointments/t1/edit',
@@ -312,6 +322,11 @@ void main() {
       '/admin/appointments/t1/edit/more',
       '/admin/closures/appointments/t1/edit',
       '/admin/closures/new/appointments/t1',
+      '/admin/shop/',
+      '/admin/shop/a.b',
+      '/admin/shop/p1/delete',
+      '/admin/shop/p1/edit/more',
+      '/admin/shop/p1?x=1',
     ]) {
       test('$next se cambia por /', () {
         expect(safeNext(next, isWeb: true), '/');

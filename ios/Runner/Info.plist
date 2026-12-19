@@ -28,6 +28,10 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>FirebaseMessagingInstallationIdEnabled</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Studio Shaddai necesita acceso a la cámara para fotografiar productos de la tienda.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Studio Shaddai necesita acceso a tu galería para subir fotos de productos de la tienda.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIBackgroundModes</key>
