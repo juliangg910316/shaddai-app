@@ -258,6 +258,9 @@ class BookingSelectionController extends Notifier<BookingSelectionState> {
   /// decidir (spec 006, RF-27): se vuelve a intentar al llegar los datos.
   BookableRef? _pendingEditRequest;
 
+  bool _reconcileScheduled = false;
+  bool _checkEditScheduled = false;
+
   /// Los nombres de lo que ha ofrecido la lista de precios, para decir cuál
   /// se quitó cuando uno deja de estar disponible (spec 014, RF-7).
   final _knownNames = <BookableRef, BilingualText>{};
@@ -275,26 +278,46 @@ class BookingSelectionController extends Notifier<BookingSelectionState> {
 
   @override
   BookingSelectionState build() {
-    void onChange(Object? _, Object? _) {
-      _apply(reconcile(selection, _context()));
-      _retryEditRequest();
-    }
+    _reconcileScheduled = false;
+    _checkEditScheduled = false;
 
-    ref.listen(bookableCatalogProvider, onChange);
-    ref.listen(calendarSettingsProvider, onChange);
-    ref.listen(busyRangesProvider, onChange);
-    ref.listen(closureRangesProvider, onChange);
-    ref.listen(bookingWindowDaysProvider, onChange);
+    ref.listen(bookableCatalogProvider, (_, _) => _scheduleReconcile());
+    ref.listen(calendarSettingsProvider, (_, _) => _scheduleReconcile());
+    ref.listen(busyRangesProvider, (_, _) => _scheduleReconcile());
+    ref.listen(closureRangesProvider, (_, _) => _scheduleReconcile());
+    ref.listen(bookingWindowDaysProvider, (_, _) => _scheduleReconcile());
     ref.listen(salonNowProvider, (_, _) {
-      onChange(null, null);
-      _checkEdit();
+      _scheduleReconcile();
+      _scheduleCheckEdit();
     });
+    // Síncrono: AdminEditController.end() espera que limpie antes de restore.
     ref.listen<EditOriginal?>(editTargetProvider, _onEditTarget);
-    ref.listen(currentUserProvider, (_, _) => _checkEdit());
-    ref.listen(myAppointmentsProvider, (_, _) => _checkEdit());
+    ref.listen(currentUserProvider, (_, _) => _scheduleCheckEdit());
+    ref.listen(myAppointmentsProvider, (_, _) => _scheduleCheckEdit());
     return BookingSelectionState(
       reconcile(BookingSelection.empty, _context()).selection,
     );
+  }
+
+  void _scheduleReconcile() {
+    if (_reconcileScheduled) return;
+    _reconcileScheduled = true;
+    Future.microtask(() {
+      _reconcileScheduled = false;
+      if (!ref.mounted) return;
+      _apply(reconcile(selection, _context()));
+      _retryEditRequest();
+    });
+  }
+
+  void _scheduleCheckEdit() {
+    if (_checkEditScheduled) return;
+    _checkEditScheduled = true;
+    Future.microtask(() {
+      _checkEditScheduled = false;
+      if (!ref.mounted) return;
+      _checkEdit();
+    });
   }
 
   void _onEditTarget(EditOriginal? previous, EditOriginal? next) {
@@ -372,10 +395,13 @@ class BookingSelectionController extends Notifier<BookingSelectionState> {
     );
   }
 
-  void _apply(BookingUpdate update) => state = BookingSelectionState(
-    update.selection,
-    [...state.notices, ...update.notices],
-  );
+  void _apply(BookingUpdate update) {
+    if (update.notices.isEmpty && update.selection == selection) return;
+    state = BookingSelectionState(update.selection, [
+      ...state.notices,
+      ...update.notices,
+    ]);
+  }
 
   void _set(BookingSelection selection) =>
       state = BookingSelectionState(selection, state.notices);

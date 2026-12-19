@@ -8,6 +8,7 @@ import 'package:shaddai/features/auth/presentation/phone_capture_view.dart';
 import 'package:shaddai/features/auth/providers/auth_provider.dart';
 
 import '../../helpers/fake_auth.dart';
+import '../../helpers/fake_booking.dart';
 import '../../helpers/fake_session.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/pump_web_app.dart';
@@ -147,19 +148,32 @@ void main() {
       expect(phone.controller!.text, testClient.phoneNumber);
     });
 
-    for (final web in [false, true]) {
+    for (final (:web, :target) in [
+      (web: false, target: '/profile'),
+      (web: false, target: '/booking'),
+      (web: true, target: '/booking'),
+    ]) {
       final platform = web ? 'Web' : 'Android/iOS';
-      testWidgets('$platform: sin nombre, a la captura con next, y después '
-          'vuelve (RF-23)', (tester) async {
+      testWidgets('$platform ($target): sin nombre, a la captura con next, y '
+          'después vuelve (RF-23)', (tester) async {
         final user = testClient.copyWith(displayName: '');
-        // En móvil, a Perfil: volver de la captura a Reservas lanza ya,
-        // también sin esta spec, «Tried to modify a provider while the
-        // widget tree was building» desde BookingSelectionController
-        // (pendiente aparte).
-        final target = web ? '/booking' : '/profile';
+        final overrides = [
+          if (target == '/booking')
+            ...bookingScheduleOverrides(bookings: FakeBookingRepository()),
+        ];
         final session = web
-            ? await pumpWebApp(tester, location: target, user: user)
-            : await pumpMobileApp(tester, location: target, user: user);
+            ? await pumpWebApp(
+                tester,
+                location: target,
+                user: user,
+                overrides: overrides,
+              )
+            : await pumpMobileApp(
+                tester,
+                location: target,
+                user: user,
+                overrides: overrides,
+              );
         await tester.pumpAndSettle();
         expect(find.byType(PhoneCaptureView), findsOneWidget);
         final router = GoRouter.of(
