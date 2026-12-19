@@ -22,6 +22,9 @@ import '../../features/admin/presentation/admin_combo_form_view.dart';
 import '../../features/admin/presentation/admin_price_item_form_view.dart';
 import '../../features/admin/presentation/admin_services_view.dart';
 import '../../features/admin/presentation/admin_settings_view.dart';
+import '../../features/shop/presentation/admin_shop_product_detail_view.dart';
+import '../../features/shop/presentation/admin_shop_product_form_view.dart';
+import '../../features/shop/presentation/admin_shop_view.dart';
 import '../../data/models/price_list_model.dart';
 import '../../features/services/logic/price_list_view_logic.dart';
 import '../../features/services/presentation/price_detail_view.dart';
@@ -192,6 +195,38 @@ List<RouteBase> _webRoutes() => [
               ),
             ],
           ),
+          // Stock de tienda (spec 017, RF-1, RF-3, RF-22), anidado bajo `/admin`
+          // para conservar el historial de navegación y el botón Atrás en AppBar.
+          GoRoute(
+            path: 'shop',
+            builder: (context, state) =>
+                const WebAccountPage(child: AdminShopView()),
+            routes: [
+              GoRoute(
+                path: 'new',
+                builder: (context, state) =>
+                    const WebAccountPage(child: AdminShopProductFormView()),
+              ),
+              GoRoute(
+                path: ':id',
+                builder: (context, state) => WebAccountPage(
+                  child: AdminShopProductDetailView(
+                    productId: state.pathParameters['id']!,
+                  ),
+                ),
+                routes: [
+                  GoRoute(
+                    path: 'edit',
+                    builder: (context, state) => WebAccountPage(
+                      child: AdminShopProductFormView(
+                        productId: state.pathParameters['id']!,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ],
       ),
       GoRoute(
@@ -289,6 +324,25 @@ List<RouteBase> _mobileRoutes() => [
     path: '/admin/services/combo/:id',
     builder: (context, state) =>
         AdminComboFormView(comboId: state.pathParameters['id']!),
+  ),
+  // Stock de tienda (spec 017, RF-1, RF-22).
+  GoRoute(
+    path: '/admin/shop',
+    builder: (context, state) => const AdminShopView(),
+  ),
+  GoRoute(
+    path: '/admin/shop/new',
+    builder: (context, state) => const AdminShopProductFormView(),
+  ),
+  GoRoute(
+    path: '/admin/shop/:id',
+    builder: (context, state) =>
+        AdminShopProductDetailView(productId: state.pathParameters['id']!),
+  ),
+  GoRoute(
+    path: '/admin/shop/:id/edit',
+    builder: (context, state) =>
+        AdminShopProductFormView(productId: state.pathParameters['id']!),
   ),
   GoRoute(path: '/login', builder: (context, state) => const LoginView()),
   GoRoute(

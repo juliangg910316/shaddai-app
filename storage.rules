@@ -1,0 +1,26 @@
+rules_version = '2';
+
+// Reglas de seguridad de Firebase Storage de Studio Shaddai (spec 017, RF-2,
+// RF-19, RNF-5). Solo la admin puede leer, subir (máximo 5 MB en JPG, PNG o
+// WebP) y borrar imágenes bajo `shopProducts/{productId}/{fileName}`.
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAdmin() {
+      return request.auth != null
+        && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    match /shopProducts/{productId}/{fileName} {
+      allow read: if isAdmin();
+      allow write: if isAdmin()
+        && request.resource != null
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType in ['image/jpeg', 'image/png', 'image/webp'];
+      allow delete: if isAdmin();
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
