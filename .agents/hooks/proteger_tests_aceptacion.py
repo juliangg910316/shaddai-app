@@ -58,7 +58,8 @@ COMANDO_QA = re.compile(
     r'(flutter\s+(test|analyze)\b'
     r'|npm\s+(--prefix\s+functions\s+)?(test|run\s+build)\b'
     r'|node\s+--test\b'
-    r'|dart\s+format\s+((\./)?test/acceptance/\d{3}-[a-z0-9-]+/?\S*\s*)+$)'
+    r'|dart\s+format\s+((\./)?test/acceptance/\d{3}-[a-z0-9-]+/?\S*\s*)+$'
+    r'|orca\s+orchestration\s+(worker-done|send|ask|check)\b)'
 )
 TUBERIA_LECTURA = re.compile(r'\|\s*(tail|head|grep)\b[^|;&<>`$]*')
 ACEPTACION_RE = r'(functions/)?test/acceptance\b'
@@ -135,6 +136,29 @@ def bloquear(mensaje: str) -> None:
     sys.exit(0)
 
 
+CABECERA_ORCA_QA = re.compile(
+    r'(?m)^\s*Eres el rol QA\.\s+Lee\s+\.agents/agents/qa-aceptacion/agent\.md\b'
+)
+CABECERA_ORCA_VALIDADOR = re.compile(
+    r'(?m)^\s*Eres el Validador\.\s+Lee\s+\.agents/agents/validador/agent\.md\b'
+)
+
+
+def primer_mensaje_transcript(datos: dict) -> str:
+    ruta = str(datos.get('transcriptPath') or '').strip()
+    if not ruta or not os.path.isfile(ruta):
+        return ''
+    try:
+        with open(ruta, 'r', encoding='utf-8') as f:
+            primera = f.readline()
+        if not primera:
+            return ''
+        evento = json.loads(primera)
+        return str(evento.get('content') or '')
+    except Exception:
+        return ''
+
+
 def rol_actual(datos: dict) -> str:
     candidatos = (
         datos.get('agentName'),
@@ -152,13 +176,14 @@ def rol_actual(datos: dict) -> str:
             return 'validador'
         if nombre in ROLES_PM:
             return 'pm'
-    # Respaldo para workers de Orca lanzados con `--agent antigravity --model ...`
-    # que no reciben `--agent qa-aceptacion|validador` en el arranque.
-    entrada_usuario = str(datos.get('lastUserInput') or '').lstrip()
-    if entrada_usuario.startswith('Eres el rol QA.'):
-        return 'qa'
-    if entrada_usuario.startswith('Eres el Validador.'):
-        return 'validador'
+    # Respaldo para workers de Orca lanzados con `--agent antigravity --model ...`:
+    # Orca antepone su preámbulo antes de nuestra `--spec`, por eso buscamos la cabecera
+    # en cualquier línea de `lastUserInput` o del primer mensaje de `transcriptPath`.
+    for texto in (str(datos.get('lastUserInput') or ''), primer_mensaje_transcript(datos)):
+        if CABECERA_ORCA_QA.search(texto):
+            return 'qa'
+        if CABECERA_ORCA_VALIDADOR.search(texto):
+            return 'validador'
     return 'otro'
 
 
