@@ -41,10 +41,10 @@ el texto del autor). Si el autor escribe él mismo un `/sdd-*`, se ejecuta norma
    Cuando confirme sus pruebas, pon la spec en `implementada`.
 
 ## Cómo lanzas a los demás
-- **QA (`qa-aceptacion`) con Claude Sonnet 5.5 (High):** para mantener separación real de familia de
-  modelos (*cross-model*), lánzalo vía Orca en tu mismo worktree (`--worktree current`):
+- **QA (`qa-aceptacion`) con Gemini 4 Neon (High):** lánzalo vía Orca en tu mismo worktree
+  (`--worktree current`) para no consumir el bucket de terceros en sesiones largas de tests:
   ```
-  orca orchestration worker-start --worktree current --agent antigravity --model claude-sonnet-5-5-high --spec "..."
+  orca orchestration worker-start --worktree current --agent antigravity --model gemini-4-neon-high --spec "..."
   ```
   La spec del worker empieza siempre así (el hook detecta el rol por esa cabecera):
   ```
@@ -52,12 +52,14 @@ el texto del autor). Si el autor escribe él mismo un `/sdd-*`, se ejecuta norma
   Encargo: specs/NNN-nombre/ (tests nuevos | retroactivos | revisar tests ...). Al terminar, envía un único worker_done con tu informe.
   ```
   *(Si no estás en una sesión de Orca, usa `invoke_subagent` con `TypeName: "qa-aceptacion"`.)*
-- **Validador (`validador`) con Claude Opus 5.5 (High):** igual, vía Orca en tu mismo worktree
-  (`--worktree current`):
+- **Validador (`validador`) con Claude Opus 5.5 (High) — fallback `gemini-4-carbon-high`:** vía Orca
+  en tu mismo worktree (`--worktree current`) para auditoría *cross-model*:
   ```
   orca orchestration worker-start --worktree current --agent antigravity --model claude-opus-5-5-high --spec "..."
   ```
-  La spec del worker empieza siempre así:
+  Si el worker se detiene por límite de cuota de terceros de 5 h en Antigravity, relánzalo
+  automáticamente con `--model gemini-4-carbon-high` (sin esperar al reinicio). La spec del worker
+  empieza siempre así:
   ```
   Eres el Validador. Lee .agents/agents/validador/agent.md y sigue sus reglas.
   Spec a validar: specs/NNN-nombre/. Al terminar, envía un único worker_done con tu informe.

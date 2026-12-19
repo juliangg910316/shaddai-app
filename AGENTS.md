@@ -26,10 +26,10 @@ Configuración en `.agents/` (`.claude/` se conserva como respaldo para Claude C
 
 | Rol | Agente | Frontmatter (`model`) | Modelo CLI / Orca | Uso |
 | --- | --- | --- | --- | --- |
-| **PM** | `.agents/agents/pm/agent.md` | `pro` | `gemini-4-neon-high` | Sesión principal (`agy --agent pm --model gemini-4-neon-high`), coordina spec/plan/tareas e integra |
-| **QA** | `.agents/agents/qa-aceptacion/agent.md` | `pro` | `claude-sonnet-5-5-high` | Worker de Orca en `--worktree current` (`--agent antigravity --model claude-sonnet-5-5-high`) o subagente: tests de aceptación sin leer `lib/` ni `functions/src/` |
+| **PM** | `.agents/agents/pm/agent.md` | `pro` | `gemini-4-neon-high` | Sesión principal (`SDD_ROL=pm agy --agent pm --model gemini-4-neon-high`), coordina spec/plan/tareas e integra |
+| **QA** | `.agents/agents/qa-aceptacion/agent.md` | `pro` | `gemini-4-neon-high` | Worker de Orca en `--worktree current` (`--agent antigravity --model gemini-4-neon-high`) o subagente: tests de aceptación sin leer `lib/` ni `functions/src/` |
 | **Dev** | `.agents/agents/dev/agent.md` | `flash` | `gemini-4-hydrogen-medium` | Subagente o worker de Orca (`--agent antigravity --model gemini-4-hydrogen-medium`); escala a `pro` / `gemini-4-neon-high` tras 2 fallos |
-| **Validador** | `.agents/agents/validador/agent.md` | `pro` | `claude-opus-5-5-high` | Worker de Orca en `--worktree current` (`--agent antigravity --model claude-opus-5-5-high`) o subagente de solo lectura: valida RF por RF contra `spec.md` |
+| **Validador** | `.agents/agents/validador/agent.md` | `pro` | `claude-opus-5-5-high` (fallback `gemini-4-carbon-high`) | Worker de Orca en `--worktree current` (`--agent antigravity --model claude-opus-5-5-high`; si el bucket de terceros llega al límite, `gemini-4-carbon-high`) o subagente de solo lectura: valida RF por RF contra `spec.md` |
 
 - Skills SDD en `.agents/skills/sdd*/SKILL.md`.
 - Hook de protección en `.agents/hooks.json` → `.agents/hooks/proteger_tests_aceptacion.py`.
