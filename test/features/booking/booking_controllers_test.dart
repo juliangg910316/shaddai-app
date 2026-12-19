@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -274,6 +275,326 @@ void main() {
         expect(selection().refs, [s1]);
       },
     );
+  });
+
+  group('pausa y reanudación (spec 016)', () {
+    testWidgets(
+      'al reanudar en build tras cambios de calendario, catálogo, ocupados y '
+      'hora, no muta el estado síncronamente y reconcilia después',
+      (tester) async {
+        final show = ValueNotifier(true);
+        addTearDown(show.dispose);
+        final localBookings = FakeBookingRepository();
+        final localConfig = FakeConfigRepository();
+        final localCalendar =
+            StreamController<CalendarSettingsModel>.broadcast();
+        final localNow = StreamController<DateTime>.broadcast();
+        final localPrice = StateProvider<PriceListState>(
+          (ref) => PriceListReady(priceList()),
+        );
+        addTearDown(() async {
+          await localCalendar.close();
+          await localNow.close();
+        });
+
+        final builtStarts = <DateTime?>[];
+        final builtCounts = <int>[];
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              errorReporterProvider.overrideWithValue(FakeErrorReporter()),
+              bookingRepositoryProvider.overrideWithValue(localBookings),
+              configRepositoryProvider.overrideWithValue(localConfig),
+              currentUserProvider.overrideWith(
+                (ref) => Stream.value(testClient),
+              ),
+              calendarSettingsProvider.overrideWith(
+                (ref) => localCalendar.stream,
+              ),
+              clockProvider.overrideWithValue(() => bookingTestNow),
+              salonNowProvider.overrideWith((ref) => localNow.stream),
+              currentPriceListProvider.overrideWith(
+                (ref) => ref.watch(localPrice),
+              ),
+              agendaFunctionsProvider.overrideWith(FakeAgendaFunctions.linked),
+            ],
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+              child: Consumer(
+                builder: (context, ref, _) {
+                  // Mantiene escuchadas las fuentes upstream (como el resto de
+                  // la app), nunca los providers derivados ni el controlador.
+                  ref.watch(calendarSettingsProvider);
+                  ref.watch(salonNowProvider);
+                  ref.watch(currentUserProvider);
+                  ref.watch(currentPriceListProvider);
+                  ref.watch(busySlotsProvider);
+                  ref.watch(closuresProvider);
+                  return ValueListenableBuilder<bool>(
+                    valueListenable: show,
+                    builder: (_, visible, _) {
+                      if (!visible) return const SizedBox.shrink();
+                      return Consumer(
+                        builder: (context, ref, _) {
+                          ref.listen(
+                            bookingSelectionProvider.select((s) => s.notices),
+                            (_, _) {},
+                          );
+                          final state = ref.watch(bookingSelectionProvider);
+                          builtStarts.add(state.selection.start);
+                          builtCounts.add(state.selection.items.length);
+                          return Text('${state.selection.day}');
+                        },
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ),
+        );
+
+        localCalendar.add(CalendarSettingsModel.defaultSettings());
+        localNow.add(toSalon(bookingTestNow));
+        await tester.pump();
+
+        final scopeElement = tester.element(find.byType(Directionality));
+        final container = ProviderScope.containerOf(scopeElement);
+        final initialSlot = freeSlots(
+          day: dayOf(10),
+          settings: CalendarSettingsModel.defaultSettings(),
+          busy: const [],
+          nowSalon: toSalon(bookingTestNow),
+        ).firstWhere((s) => s.start == at(10, 9));
+        container
+            .read(bookingSelectionProvider.notifier)
+            .selectSlot(initialSlot);
+        container.read(bookingSelectionProvider.notifier).toggleItem(s1);
+        await tester.pump();
+
+        // Pausa el controlador desmontando el widget que lo observa.
+        show.value = false;
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+
+        // Cambian catálogo y ocupados (fuentes de providers derivados) mientras
+        // está pausado.
+        localBookings.emitBusy([busy('x', at(10, 9), at(10, 10))]);
+        container.read(localPrice.notifier).state = PriceListReady(
+          priceList(s1Visible: false),
+        );
+        await tester.pump();
+
+        // Reanuda el controlador dentro de Widget.build(): no muta en build.
+        builtStarts.clear();
+        builtCounts.clear();
+        show.value = true;
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        expect(builtStarts.first, at(10, 9));
+        expect(builtCounts.first, 1);
+
+        // Tras vaciar la microtarea, la selección está reconciliada.
+        await tester.pump();
+        final reconciled = container.read(bookingSelectionProvider);
+        expect(reconciled.selection.start, isNull);
+        expect(reconciled.selection.items, isEmpty);
+        expect(
+          reconciled.notices.map((n) => n.kind),
+          containsAll([
+            BookingNoticeKind.slotGone,
+            BookingNoticeKind.itemUnavailable,
+          ]),
+        );
+
+        // Reconciliación en vivo posterior tras reanudarse (calendario y hora).
+        container.read(bookingSelectionProvider.notifier).consumeNotices();
+        localCalendar.add(
+          CalendarSettingsModel(
+            openingHours: CalendarSettingsModel.defaultSettings().openingHours,
+            globalSlotDurationMinutes: 60,
+            blockedDates: const ['2026-11-10'],
+          ),
+        );
+        localNow.add(at(10, 10));
+        await tester.pump();
+        expect(
+          container.read(bookingSelectionProvider).selection.day,
+          dayOf(11),
+        );
+        expect(container.read(bookingSelectionProvider).notices, [
+          const BookingNotice(BookingNoticeKind.dateMoved),
+        ]);
+      },
+    );
+
+    testWidgets(
+      'al reanudar en build durante una edición cuando el turno deja de ser '
+      'activo, no muta síncronamente y cierra la edición después',
+      (tester) async {
+        final show = ValueNotifier(true);
+        addTearDown(show.dispose);
+        final activeAppointment = AppointmentModel(
+          id: 'a1',
+          clientId: testClient.uid,
+          clientName: testClient.displayName,
+          clientPhone: testClient.phoneNumber!,
+          startTime: fromSalon(at(12, 10)),
+          endTime: fromSalon(at(12, 11)),
+          status: 'confirmed',
+          createdAt: bookingTestNow,
+          bookedItems: [
+            BookedServiceModel(
+              kind: BookedKind.service,
+              id: 's1',
+              name: text('Manicura'),
+              priceCents: 3000,
+              durationMinutes: 45,
+            ),
+          ],
+        );
+        final localBookings = FakeBookingRepository(mine: [activeAppointment]);
+        final localNow = StreamController<DateTime>.broadcast();
+        addTearDown(localNow.close);
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              errorReporterProvider.overrideWithValue(FakeErrorReporter()),
+              bookingRepositoryProvider.overrideWithValue(localBookings),
+              configRepositoryProvider.overrideWithValue(
+                FakeConfigRepository(),
+              ),
+              currentUserProvider.overrideWith(
+                (ref) => Stream.value(testClient),
+              ),
+              calendarSettingsProvider.overrideWith(
+                (ref) => Stream.value(CalendarSettingsModel.defaultSettings()),
+              ),
+              clockProvider.overrideWithValue(() => bookingTestNow),
+              salonNowProvider.overrideWith((ref) => localNow.stream),
+              currentPriceListProvider.overrideWithValue(
+                PriceListReady(priceList()),
+              ),
+              agendaFunctionsProvider.overrideWith(FakeAgendaFunctions.linked),
+            ],
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+              child: Consumer(
+                builder: (context, ref, _) {
+                  ref.watch(currentUserProvider);
+                  ref.watch(myAppointmentsProvider);
+                  ref.watch(salonNowProvider);
+                  return ValueListenableBuilder<bool>(
+                    valueListenable: show,
+                    builder: (_, visible, _) {
+                      if (!visible) return const SizedBox.shrink();
+                      return Consumer(
+                        builder: (context, ref, _) {
+                          ref.listen(
+                            bookingSelectionProvider.select((s) => s.notices),
+                            (_, _) {},
+                          );
+                          final state = ref.watch(bookingSelectionProvider);
+                          return Text('${state.notices.length}');
+                        },
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ),
+        );
+
+        localNow.add(toSalon(bookingTestNow));
+        await tester.pump();
+
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(Directionality)),
+        );
+        container.read(editTargetProvider.notifier).start(activeAppointment);
+        await tester.pump();
+        expect(container.read(editTargetProvider), isNotNull);
+
+        // Pausa y cancela el turno activo mientras está pausado.
+        show.value = false;
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+        localBookings.emitMine(const []);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+
+        // Reanuda dentro de Widget.build(): no lanza error y cierra la edición.
+        show.value = true;
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+
+        // Tras vaciar la microtarea, la edición se cerró y dejó el aviso.
+        await tester.pump();
+        expect(container.read(editTargetProvider), isNull);
+        expect(
+          container.read(bookingSelectionProvider).notices,
+          contains(const BookingNotice(BookingNoticeKind.editNotActive)),
+        );
+      },
+    );
+
+    test('en ProviderContainer difiere en microtarea coalescida y omite '
+        'escrituras no-op', () async {
+      final localBookings = FakeBookingRepository();
+      final localCalendar = StreamController<CalendarSettingsModel>.broadcast();
+      final localNow = StreamController<DateTime>.broadcast();
+      final localPrice = StateProvider<PriceListState>(
+        (ref) => PriceListReady(priceList()),
+      );
+      final local = ProviderContainer(
+        overrides: [
+          errorReporterProvider.overrideWithValue(FakeErrorReporter()),
+          bookingRepositoryProvider.overrideWithValue(localBookings),
+          configRepositoryProvider.overrideWithValue(FakeConfigRepository()),
+          currentUserProvider.overrideWith((ref) => Stream.value(testClient)),
+          calendarSettingsProvider.overrideWith((ref) => localCalendar.stream),
+          clockProvider.overrideWithValue(() => bookingTestNow),
+          salonNowProvider.overrideWith((ref) => localNow.stream),
+          currentPriceListProvider.overrideWith((ref) => ref.watch(localPrice)),
+          agendaFunctionsProvider.overrideWith(FakeAgendaFunctions.linked),
+        ],
+      );
+      addTearDown(() async {
+        local.dispose();
+        await localCalendar.close();
+        await localNow.close();
+      });
+
+      var emissions = 0;
+      final sub = local.listen(bookingSelectionProvider, (_, _) => emissions++);
+      addTearDown(sub.close);
+      localCalendar.add(CalendarSettingsModel.defaultSettings());
+      localNow.add(toSalon(bookingTestNow));
+      await settle();
+      emissions = 0;
+
+      // Emite varios cambios seguidos: se coalescan en una única escritura.
+      localBookings.emitBusy([busy('x', at(10, 9), at(10, 10))]);
+      localCalendar.add(
+        CalendarSettingsModel(
+          openingHours: CalendarSettingsModel.defaultSettings().openingHours,
+          globalSlotDurationMinutes: 60,
+          blockedDates: const ['2026-11-10'],
+        ),
+      );
+      expect(emissions, 0);
+
+      await settle();
+      expect(emissions, 1);
+      expect(local.read(bookingSelectionProvider).selection.day, dayOf(11));
+
+      // Un cambio que no altera selección ni avisos no vuelve a emitir.
+      localBookings.emitBusy([busy('y', at(10, 9), at(10, 10))]);
+      await settle();
+      expect(emissions, 1);
+    });
   });
 
   group('bookingSubmitProvider', () {

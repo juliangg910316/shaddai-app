@@ -51,16 +51,46 @@ class RecipientState {
 /// página (RF-27). Quita a la clienta elegida si la bloquean (RF-15) y se
 /// vacía al cambiar de cuenta.
 class RecipientController extends Notifier<RecipientState> {
+  bool _reconcileScheduled = false;
+  bool _resetScheduled = false;
+
   @override
   RecipientState build() {
-    ref.listen(adminUsersProvider, (_, users) => _reconcile(users));
+    _reconcileScheduled = false;
+    _resetScheduled = false;
+    ref.listen(adminUsersProvider, (_, _) => _scheduleReconcile());
     ref.listen(currentUserProvider.select((user) => user.value?.uid), (
       previous,
       next,
     ) {
-      if (previous != next) state = const RecipientState();
+      if (previous != next) _scheduleReset();
     });
     return const RecipientState();
+  }
+
+  void _scheduleReconcile() {
+    if (_reconcileScheduled) return;
+    _reconcileScheduled = true;
+    Future.microtask(() {
+      _reconcileScheduled = false;
+      if (!ref.mounted) return;
+      _reconcile(ref.read(adminUsersProvider));
+    });
+  }
+
+  void _scheduleReset() {
+    if (_resetScheduled) return;
+    _resetScheduled = true;
+    Future.microtask(() {
+      _resetScheduled = false;
+      if (!ref.mounted) return;
+      if (state.recipient == null &&
+          state.query.isEmpty &&
+          state.notices.isEmpty) {
+        return;
+      }
+      state = const RecipientState();
+    });
   }
 
   void _reconcile(AsyncValue<List<UserModel>> users) {

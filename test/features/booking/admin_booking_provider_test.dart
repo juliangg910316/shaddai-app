@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shaddai/data/repositories/agenda_functions.dart';
@@ -10,6 +11,7 @@ import 'package:shaddai/data/models/busy_slot_model.dart';
 import 'package:shaddai/data/models/calendar_settings_model.dart';
 import 'package:shaddai/data/models/price_list_model.dart';
 import 'package:shaddai/data/models/user_model.dart';
+import 'package:shaddai/features/admin/providers/admin_provider.dart';
 import 'package:shaddai/features/auth/providers/auth_provider.dart';
 import 'package:shaddai/features/booking/logic/bookable_catalog.dart';
 import 'package:shaddai/features/booking/logic/booking_selection.dart';
@@ -137,19 +139,21 @@ Future<void> settle() async {
 void main() {
   late FakeBookingRepository bookings;
   late FakeUserRepository users;
-  late StreamController<UserModel?> session;
+  StreamController<UserModel?>? session;
+  ProviderContainer? container;
   late ProviderContainer c;
   late FakeErrorReporter reporter;
 
   Future<void> start({UserModel? user}) async {
-    session = StreamController<UserModel?>.broadcast();
-    c = ProviderContainer(
+    final stream = StreamController<UserModel?>.broadcast();
+    session = stream;
+    c = container = ProviderContainer(
       overrides: [
         errorReporterProvider.overrideWithValue(reporter = FakeErrorReporter()),
         bookingRepositoryProvider.overrideWithValue(bookings),
         configRepositoryProvider.overrideWithValue(FakeConfigRepository()),
         userRepositoryProvider.overrideWithValue(users),
-        currentUserProvider.overrideWith((ref) => session.stream),
+        currentUserProvider.overrideWith((ref) => stream.stream),
         calendarSettingsProvider.overrideWith(
           (ref) => Stream.value(CalendarSettingsModel.defaultSettings()),
         ),
@@ -163,7 +167,7 @@ void main() {
     );
     c.listen(currentUserProvider, (_, _) {});
     c.listen(bookingSelectionProvider, (_, _) {});
-    session.add(user ?? admin);
+    stream.add(user ?? admin);
     await settle();
   }
 
@@ -173,8 +177,10 @@ void main() {
   });
 
   tearDown(() async {
-    c.dispose();
-    await session.close();
+    container?.dispose();
+    container = null;
+    await session?.close();
+    session = null;
   });
 
   BookingSelectionController selector() =>
@@ -198,7 +204,7 @@ void main() {
       expect(c.read(isAdminSessionProvider), isTrue);
       expect(c.read(bookingWindowDaysProvider), 365);
 
-      session.add(testClient);
+      session!.add(testClient);
       await settle();
       expect(c.read(isAdminSessionProvider), isFalse);
       expect(c.read(bookingWindowDaysProvider), 60);
@@ -333,7 +339,7 @@ void main() {
       c.listen(bookingRecipientProvider, (_, _) {});
       recipients().chooseAccount(ana);
       recipients().setQuery('be');
-      session.add(admin.copyWith(uid: 'admin2'));
+      session!.add(admin.copyWith(uid: 'admin2'));
       await settle();
       expect(recipientState().recipient, isNull);
       expect(recipientState().query, '');
@@ -743,6 +749,188 @@ void main() {
         recipients().startGuest();
         expect((await confirm()).outcome, AdminBookingOutcome.failed);
         expect(bookings.adminCheckRequests, isEmpty);
+      },
+    );
+  });
+
+  group('pausa y reanudación de bookingRecipientProvider (spec 016)', () {
+    testWidgets(
+      'al reanudar en build tras cambio de usuarias (bloqueo) y de cuenta, no '
+      'muta el estado síncronamente y aplica después',
+      (tester) async {
+        final show = ValueNotifier(true);
+        addTearDown(show.dispose);
+        final localUsers = FakeUserRepository(users: [ana, bea, carla, admin]);
+        final localSession = StreamController<UserModel?>.broadcast();
+        addTearDown(localSession.close);
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              errorReporterProvider.overrideWithValue(FakeErrorReporter()),
+              bookingRepositoryProvider.overrideWithValue(
+                FakeBookingRepository(),
+              ),
+              configRepositoryProvider.overrideWithValue(
+                FakeConfigRepository(),
+              ),
+              userRepositoryProvider.overrideWithValue(localUsers),
+              currentUserProvider.overrideWith((ref) => localSession.stream),
+              calendarSettingsProvider.overrideWith(
+                (ref) => Stream.value(CalendarSettingsModel.defaultSettings()),
+              ),
+              clockProvider.overrideWithValue(() => bookingTestNow),
+              salonNowProvider.overrideWith(
+                (ref) => Stream.value(toSalon(bookingTestNow)),
+              ),
+              currentPriceListProvider.overrideWithValue(
+                PriceListReady(priceList()),
+              ),
+              agendaFunctionsProvider.overrideWith(FakeAgendaFunctions.linked),
+            ],
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+              child: Consumer(
+                builder: (context, ref, _) {
+                  ref.watch(currentUserProvider);
+                  ref.watch(adminUsersProvider);
+                  return ValueListenableBuilder<bool>(
+                    valueListenable: show,
+                    builder: (_, visible, _) {
+                      if (!visible) return const SizedBox.shrink();
+                      return Consumer(
+                        builder: (context, ref, _) {
+                          ref.listen(
+                            bookingRecipientProvider.select((s) => s.notices),
+                            (_, _) {},
+                          );
+                          final state = ref.watch(bookingRecipientProvider);
+                          return Text(state.query);
+                        },
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ),
+        );
+
+        localSession.add(admin);
+        await tester.pump();
+
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(Directionality)),
+        );
+        container.read(bookingRecipientProvider.notifier).chooseAccount(ana);
+        await tester.pump();
+
+        // Pausa el controlador al desmontar el widget.
+        show.value = false;
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+
+        // Bloquea a Ana mientras está pausado.
+        localUsers.emitUsers([ana.copyWith(isBlocked: true), bea]);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+
+        // Reanuda dentro de Widget.build(): no lanza error.
+        show.value = true;
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+
+        // Tras vaciar la microtarea, quita a Ana y avisa.
+        await tester.pump();
+        expect(container.read(bookingRecipientProvider).recipient, isNull);
+        expect(container.read(bookingRecipientProvider).notices, [
+          RecipientNotice.blocked,
+        ]);
+
+        // Vuelve a elegir a Bea, pausa y cambia de cuenta.
+        container.read(bookingRecipientProvider.notifier).consumeNotices();
+        container.read(bookingRecipientProvider.notifier).chooseAccount(bea);
+        container.read(bookingRecipientProvider.notifier).setQuery('be');
+        await tester.pump();
+
+        show.value = false;
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+        localSession.add(admin.copyWith(uid: 'admin2'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+
+        show.value = true;
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+
+        await tester.pump();
+        expect(container.read(bookingRecipientProvider).recipient, isNull);
+        expect(container.read(bookingRecipientProvider).query, '');
+        expect(container.read(bookingRecipientProvider).notices, isEmpty);
+      },
+    );
+
+    test(
+      'en ProviderContainer difiere en microtarea y omite reset no-op cuando '
+      'el estado ya está vacío',
+      () async {
+        final localUsers = FakeUserRepository(users: [ana, bea, admin]);
+        final localSession = StreamController<UserModel?>.broadcast();
+        final local = ProviderContainer(
+          overrides: [
+            errorReporterProvider.overrideWithValue(FakeErrorReporter()),
+            bookingRepositoryProvider.overrideWithValue(
+              FakeBookingRepository(),
+            ),
+            configRepositoryProvider.overrideWithValue(FakeConfigRepository()),
+            userRepositoryProvider.overrideWithValue(localUsers),
+            currentUserProvider.overrideWith((ref) => localSession.stream),
+            calendarSettingsProvider.overrideWith(
+              (ref) => Stream.value(CalendarSettingsModel.defaultSettings()),
+            ),
+            clockProvider.overrideWithValue(() => bookingTestNow),
+            salonNowProvider.overrideWith(
+              (ref) => Stream.value(toSalon(bookingTestNow)),
+            ),
+            currentPriceListProvider.overrideWithValue(
+              PriceListReady(priceList()),
+            ),
+            agendaFunctionsProvider.overrideWith(FakeAgendaFunctions.linked),
+          ],
+        );
+        addTearDown(() async {
+          local.dispose();
+          await localSession.close();
+        });
+
+        var emissions = 0;
+        final sub = local.listen(
+          bookingRecipientProvider,
+          (_, _) => emissions++,
+        );
+        addTearDown(sub.close);
+        localSession.add(admin);
+        await settle();
+        emissions = 0;
+
+        // Con estado ya vacío: cambiar de cuenta no emite un reset no-op.
+        localSession.add(admin.copyWith(uid: 'admin2'));
+        await settle();
+        expect(emissions, 0);
+
+        // Con clienta elegida: bloquear o cambiar de cuenta se difiere.
+        local.read(bookingRecipientProvider.notifier).chooseAccount(ana);
+        emissions = 0;
+        localUsers.emitUsers([ana.copyWith(isBlocked: true), bea]);
+        expect(emissions, 0);
+
+        await settle();
+        expect(emissions, 1);
+        expect(local.read(bookingRecipientProvider).recipient, isNull);
+        expect(local.read(bookingRecipientProvider).notices, [
+          RecipientNotice.blocked,
+        ]);
       },
     );
   });
