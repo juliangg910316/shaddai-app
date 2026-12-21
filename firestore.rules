@@ -230,13 +230,14 @@ service cloud.firestore {
       allow update: if false;
     }
 
-    // Validación de datos de productos de tienda (spec 017, RF-2, RNF-5).
+    // Validación de datos de productos de tienda (spec 017, RF-2, RNF-5;
+    // spec 018 añade hasInvoices gestionado exclusivamente por servidor).
     function validShopProductData() {
       let data = request.resource.data;
       return data.keys().hasOnly([
           'name', 'tagCode', 'tagCodeNormalized', 'priceCents', 'costCents',
           'size', 'color', 'gender', 'category', 'stock', 'supplier', 'notes',
-          'images', 'isActive', 'createdAt', 'updatedAt'
+          'images', 'isActive', 'hasInvoices', 'createdAt', 'updatedAt'
         ])
         && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
         && data.tagCode is string && data.tagCode.size() >= 1 && data.tagCode.size() <= 40
@@ -251,19 +252,31 @@ service cloud.firestore {
         && (!('supplier' in data) || data.supplier == null || (data.supplier is string && data.supplier.size() >= 1 && data.supplier.size() <= 100))
         && (!('notes' in data) || data.notes == null || (data.notes is string && data.notes.size() >= 1 && data.notes.size() <= 500))
         && data.images is list && data.images.size() <= 5
-        && data.isActive is bool;
+        && data.isActive is bool
+        && (!('hasInvoices' in data) || data.hasInvoices is bool);
     }
 
-    // Productos de tienda (spec 017, RF-2): exclusivos de administración.
+    // Productos de tienda (spec 017, RF-2; protección hasInvoices en spec 018):
+    // exclusivos de administración.
     match /shopProducts/{productId} {
       allow get, list: if isAdmin();
       allow create: if isAdmin() && validShopProductData()
+        && !('hasInvoices' in request.resource.data)
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time;
       allow update: if isAdmin() && validShopProductData()
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['hasInvoices'])
         && request.resource.data.createdAt == resource.data.createdAt
         && request.resource.data.updatedAt == request.time;
-      allow delete: if isAdmin();
+      allow delete: if isAdmin()
+        && resource.data.get('hasInvoices', false) == false;
+    }
+
+    // Facturas de tienda (spec 018, RF-2, RF-26, RNF-5): solo lectura admin;
+    // escritura exclusiva de las Cloud Functions createShopInvoice y voidShopInvoice.
+    match /shopInvoices/{invoiceId} {
+      allow get, list: if isAdmin();
+      allow create, update, delete: if false;
     }
   }
 }

@@ -308,6 +308,7 @@ class _AdminShopProductFormViewState
         setState(() => _saving = false);
         _showSnackBar(l10n.adminShopNotFound);
         _navigateToList();
+      case ShopActionStatus.inUse:
       case ShopActionStatus.failed:
         setState(() => _saving = false);
         _showSnackBar(l10n.adminShopSaveError);

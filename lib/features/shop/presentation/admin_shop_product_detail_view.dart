@@ -31,6 +31,7 @@ class _AdminShopProductDetailViewState
     extends ConsumerState<AdminShopProductDetailView> {
   int _galleryIndex = 0;
   bool _busy = false;
+  String? _actionError;
 
   void _showSnackBar(String message, {bool isError = false}) {
     if (!mounted) return;
@@ -122,6 +123,9 @@ class _AdminShopProductDetailViewState
       case ShopActionStatus.notFound:
         _showSnackBar(l10n.adminShopNotFound, isError: true);
         _navigateToList();
+      case ShopActionStatus.inUse:
+        _showSnackBar(l10n.adminShopDeleteInUseError, isError: true);
+        ref.invalidate(shopProductByIdProvider(widget.productId));
       case ShopActionStatus.duplicateTagCode:
       case ShopActionStatus.failed:
         _showSnackBar(l10n.adminShopActionError, isError: true);
@@ -146,6 +150,7 @@ class _AdminShopProductDetailViewState
       case ShopActionStatus.notFound:
         _showSnackBar(l10n.adminShopNotFound, isError: true);
         _navigateToList();
+      case ShopActionStatus.inUse:
       case ShopActionStatus.failed:
         _showSnackBar(l10n.adminShopActionError, isError: true);
     }
@@ -201,7 +206,10 @@ class _AdminShopProductDetailViewState
   }
 
   Future<void> _runDelete(ShopProductModel product) async {
-    setState(() => _busy = true);
+    setState(() {
+      _busy = true;
+      _actionError = null;
+    });
     final result = await ref
         .read(shopProductActionsProvider)
         .deleteProduct(product);
@@ -216,6 +224,10 @@ class _AdminShopProductDetailViewState
       case ShopActionStatus.notFound:
         _showSnackBar(l10n.adminShopNotFound, isError: true);
         _navigateToList();
+      case ShopActionStatus.inUse:
+        setState(() => _actionError = l10n.adminShopDeleteInUseError);
+        _showSnackBar(l10n.adminShopDeleteInUseError, isError: true);
+        ref.invalidate(shopProductByIdProvider(widget.productId));
       case ShopActionStatus.duplicateTagCode:
       case ShopActionStatus.failed:
         _showSnackBar(l10n.adminShopActionError, isError: true);
@@ -284,6 +296,7 @@ class _AdminShopProductDetailViewState
                 product: product,
                 galleryIndex: _galleryIndex,
                 busy: _busy,
+                actionError: _actionError,
                 onGalleryIndexChanged: (index) =>
                     setState(() => _galleryIndex = index),
                 onEdit: () => openAdminPage(
@@ -308,6 +321,7 @@ class _DetailBody extends StatelessWidget {
     required this.product,
     required this.galleryIndex,
     required this.busy,
+    required this.actionError,
     required this.onGalleryIndexChanged,
     required this.onEdit,
     required this.onDeactivate,
@@ -318,6 +332,7 @@ class _DetailBody extends StatelessWidget {
   final ShopProductModel product;
   final int galleryIndex;
   final bool busy;
+  final String? actionError;
   final ValueChanged<int> onGalleryIndexChanged;
   final VoidCallback onEdit;
   final VoidCallback onDeactivate;
@@ -495,6 +510,39 @@ class _DetailBody extends StatelessWidget {
               ],
             ),
           ),
+          if (product.hasInvoices) ...[
+            const SizedBox(height: 16),
+            Container(
+              key: const ValueKey('shop-detail-has-invoices-note'),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: brand.surface,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: brand.hairlineStrong),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.info_outline, size: 20, color: brand.inkStrong),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      l10n.adminShopDetailHasInvoicesNote,
+                      style: AppText.sans(
+                        size: 14,
+                        color: brand.inkStrong,
+                        height: 1.4,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          if (actionError != null) ...[
+            const SizedBox(height: 16),
+            AppNotice(message: actionError!, actions: const []),
+          ],
           if (busy) ...[
             const SizedBox(height: 16),
             const Center(child: CircularProgressIndicator(strokeWidth: 2)),
@@ -539,17 +587,18 @@ class _DetailBody extends StatelessWidget {
                   icon: const Icon(Icons.visibility_outlined),
                   label: Text(l10n.adminShopDetailReactivate),
                 ),
-              OutlinedButton.icon(
-                key: const ValueKey('shop-detail-delete'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: brand.danger,
-                  side: BorderSide(color: brand.danger),
-                  minimumSize: const Size(48, 48),
+              if (!product.hasInvoices)
+                OutlinedButton.icon(
+                  key: const ValueKey('shop-detail-delete'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: brand.danger,
+                    side: BorderSide(color: brand.danger),
+                    minimumSize: const Size(48, 48),
+                  ),
+                  onPressed: busy ? null : onDelete,
+                  icon: const Icon(Icons.delete_outline),
+                  label: Text(l10n.adminShopDetailDelete),
                 ),
-                onPressed: busy ? null : onDelete,
-                icon: const Icon(Icons.delete_outline),
-                label: Text(l10n.adminShopDetailDelete),
-              ),
             ],
           ),
         ],

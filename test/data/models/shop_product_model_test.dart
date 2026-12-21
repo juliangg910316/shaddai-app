@@ -146,6 +146,33 @@ void main() {
       expect(parsed.notes, isNull);
       expect(parsed.images, isEmpty);
       expect(parsed.isActive, isTrue);
+      expect(parsed.hasInvoices, isFalse);
+    });
+
+    test('hasInvoices se lee con defecto false, se copia y nunca se escribe en toMap', () {
+      final base = sample(tagCode: 'AB-12');
+      expect(base.hasInvoices, isFalse);
+      expect(base.toMap().containsKey('hasInvoices'), isFalse);
+
+      final withInvoices = base.copyWith(hasInvoices: true);
+      expect(withInvoices.hasInvoices, isTrue);
+      expect(withInvoices.toMap().containsKey('hasInvoices'), isFalse);
+
+      final parsedTrue = ShopProductModel.fromMap('p3', {
+        ...withInvoices.toMap(),
+        'hasInvoices': true,
+        'createdAt': Timestamp.fromDate(created),
+        'updatedAt': Timestamp.fromDate(updated),
+      });
+      expect(parsedTrue.hasInvoices, isTrue);
+
+      final parsedInvalid = ShopProductModel.fromMap('p4', {
+        ...withInvoices.toMap(),
+        'hasInvoices': 'yes',
+        'createdAt': Timestamp.fromDate(created),
+        'updatedAt': Timestamp.fromDate(updated),
+      });
+      expect(parsedInvalid.hasInvoices, isFalse);
     });
 
     test('copyWith permite actualizar y limpiar opcionales', () {

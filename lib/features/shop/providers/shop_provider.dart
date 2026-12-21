@@ -111,7 +111,7 @@ final class NewShopImage extends ShopImageInput {
 }
 
 /// Resultado de una operación de escritura sobre un producto de tienda.
-enum ShopActionStatus { ok, duplicateTagCode, notFound, failed }
+enum ShopActionStatus { ok, duplicateTagCode, notFound, inUse, failed }
 
 class ShopActionResult {
   const ShopActionResult._({required this.status, this.productId});
@@ -124,6 +124,8 @@ class ShopActionResult {
 
   const ShopActionResult.notFound() : this._(status: ShopActionStatus.notFound);
 
+  const ShopActionResult.inUse() : this._(status: ShopActionStatus.inUse);
+
   const ShopActionResult.failed() : this._(status: ShopActionStatus.failed);
 
   final ShopActionStatus status;
@@ -132,6 +134,7 @@ class ShopActionResult {
   bool get isOk => status == ShopActionStatus.ok;
   bool get isDuplicateTagCode => status == ShopActionStatus.duplicateTagCode;
   bool get isNotFound => status == ShopActionStatus.notFound;
+  bool get isInUse => status == ShopActionStatus.inUse;
   bool get isFailed => status == ShopActionStatus.failed;
 }
 
@@ -293,6 +296,8 @@ class ShopProductActions {
       await _ref.read(shopProductRepositoryProvider).delete(product.id);
     } on ShopProductNotFoundException {
       return const ShopActionResult.notFound();
+    } on ShopProductInUseException {
+      return const ShopActionResult.inUse();
     } catch (error, stack) {
       _ref
           .read(errorReporterProvider)

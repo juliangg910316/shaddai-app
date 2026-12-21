@@ -502,6 +502,18 @@ void main() {
         expect(partialImg.isOk, isTrue);
         expect(productRepo.currentProducts, isEmpty);
         expect(reporter.records, hasLength(2));
+
+        // Si el producto tiene facturas asociadas, devuelve inUse sin reportar
+        // a ErrorReporter ni borrar imágenes (spec 018, RF-26, RF-28).
+        final pInUse = makeProduct(
+          id: 'p-in-use',
+          images: [img1],
+        ).copyWith(hasInvoices: true);
+        productRepo.emit([pInUse]);
+        final inUse = await actions.deleteProduct(pInUse);
+        expect(inUse.isInUse, isTrue);
+        expect(productRepo.currentProducts, hasLength(1));
+        expect(reporter.records, hasLength(2));
       },
     );
   });

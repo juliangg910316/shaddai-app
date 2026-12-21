@@ -12,12 +12,15 @@ import 'package:shaddai/data/repositories/price_list_repository.dart';
 import 'package:shaddai/data/repositories/push_repository.dart';
 import 'package:shaddai/data/repositories/shop_image_picker.dart';
 import 'package:shaddai/data/repositories/shop_image_repository.dart';
+import 'package:shaddai/data/repositories/shop_invoice_functions.dart';
+import 'package:shaddai/data/repositories/shop_invoice_repository.dart';
 import 'package:shaddai/data/repositories/shop_product_repository.dart';
 import 'package:shaddai/features/home/presentation/google_map_container.dart';
 import 'package:shaddai/features/admin/providers/admin_push_provider.dart';
 import 'package:shaddai/features/booking/providers/agenda_functions_provider.dart';
 import 'package:shaddai/features/preferences/providers/preferences_provider.dart';
 import 'package:shaddai/features/services/providers/price_list_provider.dart';
+import 'package:shaddai/features/shop/providers/shop_invoice_provider.dart';
 import 'package:shaddai/features/shop/providers/shop_provider.dart';
 import 'package:shaddai/l10n/app_localizations.dart';
 import 'package:shaddai/main.dart';
@@ -28,6 +31,7 @@ import 'fake_error_reporter.dart';
 import 'fake_price_list.dart';
 import 'fake_push.dart';
 import 'fake_shop.dart';
+import 'fake_shop_invoices.dart';
 
 /// Monta la app real ([MyApp]) sin Firebase: el router se sustituye por
 /// [router] o, si no se pasa, por una sola ruta con [home]. Las preferencias
@@ -55,6 +59,8 @@ Future<void> pumpApp(
   ShopProductRepository? shopProductRepository,
   ShopImageRepository? shopImageRepository,
   ShopImagePicker? shopImagePicker,
+  ShopInvoiceRepository? shopInvoiceRepository,
+  ShopInvoiceFunctions? shopInvoiceFunctions,
 }) async {
   SharedPreferences.setMockInitialValues(stored);
   final store = await SharedPreferences.getInstance();
@@ -102,6 +108,16 @@ Future<void> pumpApp(
         shopNetworkImageBuilderProvider.overrideWithValue(
           fakeShopNetworkImageBuilder,
         ),
+        shopInvoiceRepositoryProvider.overrideWithValue(
+          shopInvoiceRepository ?? FakeShopInvoiceRepository(),
+        ),
+        shopInvoiceFunctions == null
+            ? shopInvoiceFunctionsProvider.overrideWith(
+                FakeShopInvoiceFunctions.linked,
+              )
+            : shopInvoiceFunctionsProvider.overrideWithValue(
+                shopInvoiceFunctions,
+              ),
         ...overrides,
       ],
       child: const MyApp(),

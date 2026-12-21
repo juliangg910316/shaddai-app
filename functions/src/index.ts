@@ -21,6 +21,12 @@ import {
   notifyAdminsSafely,
   readNoticeAppointment,
 } from './notify_admins.ts';
+import {
+  handleCreateShopInvoice,
+  handleVoidShopInvoice,
+} from './shop_invoice_handler.ts';
+import type { ShopInvoiceLog } from './shop_invoice_handler.ts';
+import { shopInvoiceStore } from './shop_invoice_store.ts';
 
 initializeApp();
 
@@ -90,4 +96,32 @@ export const editAppointment = onCall({ region: 'southamerica-east1' }, (request
 /** Guarda un cierre de la admin (spec 012, RF-5). */
 export const saveClosure = onCall({ region: 'southamerica-east1' }, (request) =>
   handleSaveClosure(request, agendaStore(getFirestore()), new Date(), agendaLog),
+);
+
+const shopInvoiceLog: ShopInvoiceLog = {
+  error: (message, details) => logger.error(message, details),
+};
+
+/** Crea una factura de tienda de forma atómica (spec 018, RF-17 a RF-19). */
+export const createShopInvoice = onCall(
+  { region: 'southamerica-east1' },
+  (request) =>
+    handleCreateShopInvoice(
+      request,
+      shopInvoiceStore(getFirestore()),
+      new Date(),
+      shopInvoiceLog,
+    ),
+);
+
+/** Anula una factura de tienda de forma atómica (spec 018, RF-23, RF-24). */
+export const voidShopInvoice = onCall(
+  { region: 'southamerica-east1' },
+  (request) =>
+    handleVoidShopInvoice(
+      request,
+      shopInvoiceStore(getFirestore()),
+      new Date(),
+      shopInvoiceLog,
+    ),
 );

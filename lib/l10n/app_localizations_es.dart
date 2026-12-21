@@ -2224,4 +2224,364 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get adminShopNoImageLabel => 'Sin foto';
+
+  @override
+  String get adminShopTabStock => 'Stock';
+
+  @override
+  String get adminShopTabInvoices => 'Facturas';
+
+  @override
+  String get adminShopInvoicesAddAction => 'Nueva factura';
+
+  @override
+  String get adminShopInvoiceTypeSale => 'Venta';
+
+  @override
+  String get adminShopInvoiceTypeExchange => 'Troca';
+
+  @override
+  String get adminShopInvoiceTypeSupplierReturn => 'Devolución al proveedor';
+
+  @override
+  String get adminShopInvoiceStatusActive => 'Activas';
+
+  @override
+  String get adminShopInvoiceStatusVoided => 'Anuladas';
+
+  @override
+  String get adminShopInvoiceStatusAll => 'Todas';
+
+  @override
+  String get adminShopInvoiceTypeAll => 'Todos los tipos';
+
+  @override
+  String get adminShopInvoicePeriodAll => 'Todo el período';
+
+  @override
+  String get adminShopInvoicePeriodThisMonth => 'Este mes';
+
+  @override
+  String get adminShopInvoicePeriodPreviousMonth => 'Mes anterior';
+
+  @override
+  String get adminShopInvoicePeriodLast30Days => 'Últimos 30 días';
+
+  @override
+  String adminShopInvoicesSummaryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count facturas activas',
+      one: '1 factura activa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adminShopInvoicesSummaryNet(String amount) {
+    return 'Neto ventas/trocas: $amount';
+  }
+
+  @override
+  String adminShopInvoicesSummarySupplierReturns(String amount) {
+    return 'Devoluciones al proveedor: $amount';
+  }
+
+  @override
+  String get adminShopInvoicesSummaryVoidedNote =>
+      'Las facturas anuladas no suman en los totales.';
+
+  @override
+  String get adminShopInvoicesSearchHint =>
+      'Buscar por clienta, proveedor, prenda o código...';
+
+  @override
+  String get adminShopInvoicesEmpty => 'Aún no hay facturas registradas.';
+
+  @override
+  String get adminShopInvoicesEmptyVoided => 'No hay facturas anuladas.';
+
+  @override
+  String get adminShopInvoicesEmptyAddAction => 'Nueva factura';
+
+  @override
+  String get adminShopInvoicesNoResults =>
+      'No hay facturas que coincidan con la búsqueda o los filtros.';
+
+  @override
+  String get adminShopInvoicesLoadError =>
+      'No se pudieron cargar las facturas. Inténtalo de nuevo.';
+
+  @override
+  String adminShopInvoiceUnitsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count uds.',
+      one: '1 ud.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminShopPaymentMethodTitle => 'Método de pago';
+
+  @override
+  String get adminShopPaymentPix => 'Pix';
+
+  @override
+  String get adminShopPaymentCash => 'Efectivo';
+
+  @override
+  String get adminShopPaymentDebitCard => 'Tarjeta de débito';
+
+  @override
+  String get adminShopPaymentCreditCard => 'Tarjeta de crédito';
+
+  @override
+  String get adminShopInvoiceSubtotal => 'Subtotal';
+
+  @override
+  String get adminShopInvoiceReturnedTotal => 'Total devuelto';
+
+  @override
+  String get adminShopInvoiceTakenTotal => 'Total llevado';
+
+  @override
+  String get adminShopInvoiceDifference => 'Diferencia';
+
+  @override
+  String get adminShopInvoiceDiscount => 'Descuento (R\$)';
+
+  @override
+  String get adminShopInvoiceFinalTotal => 'Total final';
+
+  @override
+  String get adminShopInvoiceExchangeToCollect => 'A cobrar';
+
+  @override
+  String get adminShopInvoiceExchangeEven => 'Sin diferencia';
+
+  @override
+  String get adminShopInvoiceExchangeClientFavor => 'A favor de la clienta';
+
+  @override
+  String get adminShopInvoiceFormTitle => 'Nueva factura';
+
+  @override
+  String get adminShopInvoiceTypeLabel => 'Tipo de factura';
+
+  @override
+  String get adminShopInvoiceSwitchTypeTitle => '¿Cambiar tipo de factura?';
+
+  @override
+  String get adminShopInvoiceSwitchTypeBody =>
+      'Se limpiarán las prendas cargadas para evitar errores entre tipos.';
+
+  @override
+  String get adminShopInvoiceSwitchTypeConfirm => 'Sí, cambiar';
+
+  @override
+  String get adminShopInvoiceDateLabel => 'Fecha de la factura';
+
+  @override
+  String get adminShopInvoiceItemsTitle => 'Prendas';
+
+  @override
+  String get adminShopInvoiceReturnedTitle => 'Prendas devueltas';
+
+  @override
+  String get adminShopInvoiceTakenTitle => 'Prendas llevadas (opcional)';
+
+  @override
+  String get adminShopInvoiceAddItemAction => 'Añadir prenda';
+
+  @override
+  String get adminShopInvoiceAddReturnedAction => 'Añadir prenda devuelta';
+
+  @override
+  String get adminShopInvoiceNoTakenItems => 'Sin prendas llevadas';
+
+  @override
+  String get adminShopInvoicePickerTitle => 'Seleccionar prenda';
+
+  @override
+  String get adminShopInvoicePickerEmpty =>
+      'No hay prendas disponibles para añadir.';
+
+  @override
+  String get adminShopInvoiceUnitPriceLabel => 'Precio unitario (R\$)';
+
+  @override
+  String get adminShopInvoiceClientSection => 'Clienta (opcional)';
+
+  @override
+  String get adminShopInvoiceClientNone => 'Ninguna';
+
+  @override
+  String get adminShopInvoiceClientRegistered => 'Clienta registrada';
+
+  @override
+  String get adminShopInvoiceClientFree => 'Otra persona';
+
+  @override
+  String get adminShopInvoiceClientPickAction => 'Elegir clienta';
+
+  @override
+  String get adminShopInvoiceClientClearAction => 'Quitar clienta';
+
+  @override
+  String get adminShopInvoiceClientNameLabel => 'Nombre de la clienta';
+
+  @override
+  String get adminShopInvoiceClientPhoneLabel => 'WhatsApp (opcional)';
+
+  @override
+  String get adminShopInvoiceSupplierLabel => 'Proveedor (opcional)';
+
+  @override
+  String get adminShopInvoiceNotesLabel => 'Notas (opcional)';
+
+  @override
+  String get adminShopInvoiceSaveAction => 'Guardar factura';
+
+  @override
+  String get adminShopInvoiceCreated => 'Factura registrada.';
+
+  @override
+  String get adminShopInvoiceLineIncrease => 'Aumentar cantidad';
+
+  @override
+  String get adminShopInvoiceLineDecrease => 'Disminuir cantidad';
+
+  @override
+  String get adminShopInvoiceLineRemove => 'Quitar prenda';
+
+  @override
+  String get adminShopInvoiceErrorItemsRequired => 'Añade al menos una prenda.';
+
+  @override
+  String get adminShopInvoiceErrorReturnedRequired =>
+      'Añade al menos una prenda devuelta.';
+
+  @override
+  String get adminShopInvoiceErrorFutureDate => 'La fecha no puede ser futura.';
+
+  @override
+  String get adminShopInvoiceErrorTooManyLines =>
+      'Se superó el máximo de líneas por factura.';
+
+  @override
+  String get adminShopInvoiceErrorInvalidPrice => 'Introduce un precio válido.';
+
+  @override
+  String get adminShopInvoiceErrorInvalidDiscount =>
+      'Introduce un descuento válido.';
+
+  @override
+  String get adminShopInvoiceErrorDiscountExceedsTotal =>
+      'El descuento no puede superar el total.';
+
+  @override
+  String get adminShopInvoiceErrorPaymentRequired => 'Elige un método de pago.';
+
+  @override
+  String adminShopInvoiceErrorInsufficientStock(String product, int available) {
+    return 'Stock insuficiente para $product (disponible: $available).';
+  }
+
+  @override
+  String adminShopInvoiceErrorProductInactive(String product) {
+    return '$product está desactivado y no puede venderse ni devolverse.';
+  }
+
+  @override
+  String adminShopInvoiceErrorProductNotFound(String product) {
+    return 'No se encontró el producto $product.';
+  }
+
+  @override
+  String adminShopInvoiceErrorStockOverflow(String product) {
+    return 'El stock de $product supera el límite permitido.';
+  }
+
+  @override
+  String adminShopInvoiceErrorDuplicateTagCode(String product, String code) {
+    return 'No se puede reactivar $product porque ya existe otro producto activo con el código $code. Edita primero su código de etiqueta antes de registrar la troca.';
+  }
+
+  @override
+  String get adminShopInvoiceErrorAlreadyVoided =>
+      'Esta factura ya fue anulada.';
+
+  @override
+  String adminShopInvoiceErrorVoidInsufficientStock(
+    String product,
+    int available,
+  ) {
+    return 'No se puede anular: stock insuficiente para revertir $product (disponible: $available).';
+  }
+
+  @override
+  String get adminShopInvoiceSaveError =>
+      'No se pudo guardar la factura. Inténtalo de nuevo.';
+
+  @override
+  String get adminShopInvoiceDetailTitle => 'Detalle de factura';
+
+  @override
+  String get adminShopInvoiceDetailNotFound => 'No encontramos esta factura.';
+
+  @override
+  String adminShopInvoiceDetailInvoiceDate(String date) {
+    return 'Fecha de factura: $date';
+  }
+
+  @override
+  String adminShopInvoiceDetailCreatedAt(String date) {
+    return 'Registrada el $date';
+  }
+
+  @override
+  String adminShopInvoiceDetailVoidedAt(String date) {
+    return 'Anulada el $date';
+  }
+
+  @override
+  String adminShopInvoiceDetailVoidReason(String reason) {
+    return 'Motivo: $reason';
+  }
+
+  @override
+  String get adminShopInvoiceVoidAction => 'Anular factura';
+
+  @override
+  String get adminShopInvoiceVoidTitle => '¿Anular factura?';
+
+  @override
+  String get adminShopInvoiceVoidBody =>
+      'Se revertirá el stock de las prendas de forma atómica. Esta acción no se puede deshacer.';
+
+  @override
+  String get adminShopInvoiceVoidReasonLabel =>
+      'Motivo de anulación (opcional)';
+
+  @override
+  String get adminShopInvoiceVoidConfirm => 'Sí, anular';
+
+  @override
+  String get adminShopInvoiceVoidedSuccess => 'Factura anulada.';
+
+  @override
+  String get adminShopInvoiceVoidError =>
+      'No se pudo anular la factura. Inténtalo de nuevo.';
+
+  @override
+  String get adminShopDetailHasInvoicesNote =>
+      'Este producto figura en facturas registradas y no puede eliminarse permanentemente. Puedes desactivarlo o reactivarlo.';
+
+  @override
+  String get adminShopDeleteInUseError =>
+      'Este producto ya figura en facturas y no puede eliminarse. Puedes desactivarlo en su lugar.';
 }

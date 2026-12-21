@@ -48,6 +48,7 @@ class ShopProductModel {
     this.notes,
     this.images = const [],
     this.isActive = true,
+    this.hasInvoices = false,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -66,6 +67,7 @@ class ShopProductModel {
   final String? notes;
   final List<ShopProductImage> images;
   final bool isActive;
+  final bool hasInvoices;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -109,6 +111,9 @@ class ShopProductModel {
       notes: rawNotes == null || rawNotes.isEmpty ? null : rawNotes,
       images: images,
       isActive: map['isActive'] is bool ? map['isActive'] as bool : true,
+      hasInvoices: map['hasInvoices'] is bool
+          ? map['hasInvoices'] as bool
+          : false,
       createdAt: _readDate(map['createdAt']),
       updatedAt: _readDate(map['updatedAt']),
     );
@@ -148,6 +153,7 @@ class ShopProductModel {
     String? Function()? notes,
     List<ShopProductImage>? images,
     bool? isActive,
+    bool? hasInvoices,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) => ShopProductModel(
@@ -165,6 +171,7 @@ class ShopProductModel {
     notes: notes != null ? notes() : this.notes,
     images: images ?? this.images,
     isActive: isActive ?? this.isActive,
+    hasInvoices: hasInvoices ?? this.hasInvoices,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );

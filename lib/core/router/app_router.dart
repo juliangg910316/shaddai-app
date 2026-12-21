@@ -22,6 +22,8 @@ import '../../features/admin/presentation/admin_combo_form_view.dart';
 import '../../features/admin/presentation/admin_price_item_form_view.dart';
 import '../../features/admin/presentation/admin_services_view.dart';
 import '../../features/admin/presentation/admin_settings_view.dart';
+import '../../features/shop/presentation/admin_shop_invoice_detail_view.dart';
+import '../../features/shop/presentation/admin_shop_invoice_form_view.dart';
 import '../../features/shop/presentation/admin_shop_product_detail_view.dart';
 import '../../features/shop/presentation/admin_shop_product_form_view.dart';
 import '../../features/shop/presentation/admin_shop_view.dart';
@@ -208,6 +210,27 @@ List<RouteBase> _webRoutes() => [
                     const WebAccountPage(child: AdminShopProductFormView()),
               ),
               GoRoute(
+                path: 'invoices',
+                builder: (context, state) => const WebAccountPage(
+                  child: AdminShopView(initialTab: ShopTab.invoices),
+                ),
+                routes: [
+                  GoRoute(
+                    path: 'new',
+                    builder: (context, state) =>
+                        const WebAccountPage(child: AdminShopInvoiceFormView()),
+                  ),
+                  GoRoute(
+                    path: ':invoiceId',
+                    builder: (context, state) => WebAccountPage(
+                      child: AdminShopInvoiceDetailView(
+                        invoiceId: state.pathParameters['invoiceId']!,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              GoRoute(
                 path: ':id',
                 builder: (context, state) => WebAccountPage(
                   child: AdminShopProductDetailView(
@@ -333,6 +356,21 @@ List<RouteBase> _mobileRoutes() => [
   GoRoute(
     path: '/admin/shop/new',
     builder: (context, state) => const AdminShopProductFormView(),
+  ),
+  GoRoute(
+    path: '/admin/shop/invoices',
+    builder: (context, state) =>
+        const AdminShopView(initialTab: ShopTab.invoices),
+  ),
+  GoRoute(
+    path: '/admin/shop/invoices/new',
+    builder: (context, state) => const AdminShopInvoiceFormView(),
+  ),
+  GoRoute(
+    path: '/admin/shop/invoices/:invoiceId',
+    builder: (context, state) => AdminShopInvoiceDetailView(
+      invoiceId: state.pathParameters['invoiceId']!,
+    ),
   ),
   GoRoute(
     path: '/admin/shop/:id',

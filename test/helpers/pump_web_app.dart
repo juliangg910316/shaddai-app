@@ -22,6 +22,8 @@ import 'package:shaddai/data/repositories/price_list_repository.dart';
 import 'package:shaddai/data/repositories/push_repository.dart';
 import 'package:shaddai/data/repositories/shop_image_picker.dart';
 import 'package:shaddai/data/repositories/shop_image_repository.dart';
+import 'package:shaddai/data/repositories/shop_invoice_functions.dart';
+import 'package:shaddai/data/repositories/shop_invoice_repository.dart';
 import 'package:shaddai/data/repositories/shop_product_repository.dart';
 import 'package:shaddai/data/repositories/user_repository.dart';
 import 'package:shaddai/features/admin/providers/admin_push_provider.dart';
@@ -30,6 +32,7 @@ import 'package:shaddai/features/home/presentation/google_map_container.dart';
 import 'package:shaddai/features/preferences/providers/preferences_provider.dart';
 import 'package:shaddai/features/booking/providers/booking_provider.dart';
 import 'package:shaddai/features/services/providers/price_list_provider.dart';
+import 'package:shaddai/features/shop/providers/shop_invoice_provider.dart';
 import 'package:shaddai/features/shop/providers/shop_provider.dart';
 import 'package:shaddai/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -41,6 +44,7 @@ import 'fake_agenda.dart';
 import 'fake_push.dart';
 import 'fake_session.dart';
 import 'fake_shop.dart';
+import 'fake_shop_invoices.dart';
 import 'pump_app.dart';
 
 /// Clienta con sesión y sin WhatsApp.
@@ -171,6 +175,8 @@ Future<FakeWebSession> pumpWebApp(
   ShopProductRepository? shopProductRepository,
   ShopImageRepository? shopImageRepository,
   ShopImagePicker? shopImagePicker,
+  ShopInvoiceRepository? shopInvoiceRepository,
+  ShopInvoiceFunctions? shopInvoiceFunctions,
 }) => _pumpRealApp(
   tester,
   isWeb: true,
@@ -193,6 +199,8 @@ Future<FakeWebSession> pumpWebApp(
   shopProductRepository: shopProductRepository,
   shopImageRepository: shopImageRepository,
   shopImagePicker: shopImagePicker,
+  shopInvoiceRepository: shopInvoiceRepository,
+  shopInvoiceFunctions: shopInvoiceFunctions,
 );
 
 /// Como [pumpWebApp], pero en Android/iOS: la barra inferior y sus pestañas
@@ -219,6 +227,8 @@ Future<FakeWebSession> pumpMobileApp(
   ShopProductRepository? shopProductRepository,
   ShopImageRepository? shopImageRepository,
   ShopImagePicker? shopImagePicker,
+  ShopInvoiceRepository? shopInvoiceRepository,
+  ShopInvoiceFunctions? shopInvoiceFunctions,
 }) => _pumpRealApp(
   tester,
   isWeb: false,
@@ -240,6 +250,8 @@ Future<FakeWebSession> pumpMobileApp(
   shopProductRepository: shopProductRepository,
   shopImageRepository: shopImageRepository,
   shopImagePicker: shopImagePicker,
+  shopInvoiceRepository: shopInvoiceRepository,
+  shopInvoiceFunctions: shopInvoiceFunctions,
   overrides: overrides,
 );
 
@@ -265,6 +277,8 @@ Future<FakeWebSession> _pumpRealApp(
   required ShopProductRepository? shopProductRepository,
   required ShopImageRepository? shopImageRepository,
   required ShopImagePicker? shopImagePicker,
+  required ShopInvoiceRepository? shopInvoiceRepository,
+  required ShopInvoiceFunctions? shopInvoiceFunctions,
 }) async {
   await loadAppFonts();
   if (reduceMotion) {
@@ -344,6 +358,16 @@ Future<FakeWebSession> _pumpRealApp(
         shopNetworkImageBuilderProvider.overrideWithValue(
           fakeShopNetworkImageBuilder,
         ),
+        shopInvoiceRepositoryProvider.overrideWithValue(
+          shopInvoiceRepository ?? FakeShopInvoiceRepository(),
+        ),
+        shopInvoiceFunctions == null
+            ? shopInvoiceFunctionsProvider.overrideWith(
+                FakeShopInvoiceFunctions.linked,
+              )
+            : shopInvoiceFunctionsProvider.overrideWithValue(
+                shopInvoiceFunctions,
+              ),
         ...overrides,
       ],
       child: const MyApp(),
