@@ -11,7 +11,7 @@ No hacen falta helpers ni fakes nuevos en `test/helpers/` (plan § 8): QA puede 
 - [ ] **T1. Dependencias y puente del calendario.** RF-1, RF-3, RF-8, RNF-1 (plan § 2, D-1, D-4, D-5)
   - Tests (primero, en rojo): `test/core/widgets/legacy_material_bridge_test.dart`, que monta un `MaterialApp` de `material_ui` con un `TableCalendar` (sus flechas son el `InkWell` del Material antiguo) dentro de `LegacyMaterialBridge`, en tema claro y oscuro y en ES y PT, y comprueba que no hay excepciones y que tocar las flechas cambia el mes. El test importa solo `material_ui`, nunca el Material antiguo.
   - Código: `material_ui: ^1.14.0` y `cupertino_ui: ^1.1.8` en `pubspec.yaml`, con su comentario. Después `flutter pub get`: en `pubspec.lock` solo cambian esos dos paquetes, de `transitive` a `direct main`. Crear `lib/core/widgets/legacy_material_bridge.dart` como en D-5, con el comentario de por qué existe y cuándo borrarlo. Esta tarea no lo usa todavía en el calendario: lo conecta T2, porque en la app aún antigua el puente copiaría un tema por defecto.
-  - Hecho cuando: el test nuevo está en verde, el diff de `pubspec.lock` es solo el de esos dos paquetes, `flutter analyze` no da ningún aviso nuevo (siguen los 217 «info» conocidos) y `flutter test` sigue entero en verde.
+  - Hecho cuando: el test nuevo está en verde, el diff de `pubspec.lock` es solo el de esos dos paquetes, `flutter analyze` no da ningún aviso nuevo (siguen los 217 «info» conocidos) y `flutter test` está en verde salvo `test/acceptance/019-material-ui/`, que sigue en rojo hasta T2 y T3.
 
 - [ ] **T2. Migración del proyecto + avisos duplicados del cierre.** RF-1, RF-2, RF-3, RF-4, RF-6, RF-8, RNF-2 (plan § 2, § 4 pasos 2–6, § 9, D-2, D-3, D-5, D-7) · *Más larga (~45 min): no se puede partir sin dejar el repositorio en rojo entre medias.*
   - Tests (primero): `test/features/booking/booking_calendar_arrows_test.dart`, con el calendario de Reservas en la app real, en Android (`pumpMobileApp`) y en Web (`pumpWebApp`): las flechas de mes se ven y, al tocarlas, cambia el mes, sin excepciones. Hoy pasa en verde. Es la red, junto con los 287 tests existentes que fallaban en la prueba en seco.
@@ -26,7 +26,7 @@ No hacen falta helpers ni fakes nuevos en `test/helpers/` (plan § 8): QA puede 
     - `grep` de `package:flutter/material.dart` en `lib/`, `test/` y `tool/` solo encuentra `lib/core/widgets/legacy_material_bridge.dart`.
     - `dart format lib test` no deja cambios y `flutter analyze` da «No issues found!».
     - `flutter gen-l10n` + `git diff --exit-code lib/l10n` no da diferencias.
-    - `flutter test` está entero en verde, incluidos los 3 de D-7 sin tocarlos y CA-1 a CA-6 de `test/acceptance/019-material-ui/`.
+    - `flutter test` está en verde, incluidos los 3 de D-7 sin tocarlos y CA-1 a CA-6 y CA-8 de `test/acceptance/019-material-ui/`. Solo pueden quedar en rojo CA-7 y CA-9, hasta T3.
     - El diff de `test/` (fuera de aceptación) solo cambia líneas de import, más los dos tests nuevos.
 
 - [ ] **T3. CI estricto y documentación.** RF-5, RF-7 (plan § 2, D-6)

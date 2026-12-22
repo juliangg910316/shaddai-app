@@ -96,7 +96,7 @@ No hay funciones, providers, rutas ni claves de `.arb` nuevas. Lo que usan los t
   - Selector de fecha: ES «Seleccionar fecha» y «Cancelar»; PT «Selecione a data» y «Cancelar».
   - `MaterialLocalizations.of(context).backButtonTooltip`: ES «Atrás», PT «Voltar».
   - `CupertinoLocalizations.of(context).todayLabel`: ES «Hoy», PT «Hoje».
-- **Archivos que leen los tests estáticos** (rutas relativas a la raíz del repo, como `test/core/no_hardcoded_style_test.dart`): `lib/`, `test/`, `tool/` (todos los `.dart`; `lib/l10n/` incluido), `.github/workflows/ci.yml` y `docs/constitution.md`.
+- **Archivos que leen los tests estáticos** (rutas relativas a la raíz del repo, como `test/core/no_hardcoded_style_test.dart`): `lib/`, `test/`, `tool/` (todos los `.dart`; `lib/l10n/` incluido), `.github/workflows/ci.yml` y `docs/constitution.md`. También leen `analysis_options.yaml`, `pubspec.yaml`, `l10n.yaml` y `.dart_tool/package_config.json` (para localizar el SDK y regenerar las localizaciones en una copia temporal).
 - **Excepción de CA-1:** el único archivo que puede contener `package:flutter/material.dart` es `lib/core/widgets/legacy_material_bridge.dart` (exactamente una vez).
 - **Fakes y helpers nuevos:** ninguno.
 
