@@ -397,7 +397,7 @@ packages:
     dependency: transitive
     description:
       name: firebase_messaging_web
-      sha256: d519ccbf71ca759c4817ee2894960f7bfeb6568d8adef9ec8dbc4bea848b9e74
+      sha256: "593d73330500896d9dd81680ee6207c69ad80f258712beb6de2e32dc14a9cb26"
       url: "https://pub.dev"
     source: hosted
     version: "4.3.1"
