@@ -1,0 +1,679 @@
+{
+  "totals": [
+    {
+      "name": "venta sin descuento",
+      "type": "sale",
+      "items": [
+        { "quantity": 2, "unitPriceCents": 10000 },
+        { "quantity": 1, "unitPriceCents": 4550 }
+      ],
+      "returnedItems": [],
+      "discountCents": 0,
+      "expected": {
+        "itemsTotalCents": 24550,
+        "returnedTotalCents": 0,
+        "grossTotalCents": 24550,
+        "discountCents": 0,
+        "finalTotalCents": 24550,
+        "requiresPaymentMethod": true,
+        "exchangeDirection": null
+      }
+    },
+    {
+      "name": "venta con descuento parcial",
+      "type": "sale",
+      "items": [{ "quantity": 2, "unitPriceCents": 10000 }],
+      "returnedItems": [],
+      "discountCents": 2000,
+      "expected": {
+        "itemsTotalCents": 20000,
+        "returnedTotalCents": 0,
+        "grossTotalCents": 20000,
+        "discountCents": 2000,
+        "finalTotalCents": 18000,
+        "requiresPaymentMethod": true,
+        "exchangeDirection": null
+      }
+    },
+    {
+      "name": "venta con descuento 100%",
+      "type": "sale",
+      "items": [{ "quantity": 1, "unitPriceCents": 8000 }],
+      "returnedItems": [],
+      "discountCents": 8000,
+      "expected": {
+        "itemsTotalCents": 8000,
+        "returnedTotalCents": 0,
+        "grossTotalCents": 8000,
+        "discountCents": 8000,
+        "finalTotalCents": 0,
+        "requiresPaymentMethod": false,
+        "exchangeDirection": null
+      }
+    },
+    {
+      "name": "troca a cobrar con descuento",
+      "type": "exchange",
+      "items": [{ "quantity": 1, "unitPriceCents": 12000 }],
+      "returnedItems": [{ "quantity": 1, "unitPriceCents": 8000 }],
+      "discountCents": 1000,
+      "expected": {
+        "itemsTotalCents": 12000,
+        "returnedTotalCents": 8000,
+        "grossTotalCents": 4000,
+        "discountCents": 1000,
+        "finalTotalCents": 3000,
+        "requiresPaymentMethod": true,
+        "exchangeDirection": "toCollect"
+      }
+    },
+    {
+      "name": "troca con descuento igual a la diferencia",
+      "type": "exchange",
+      "items": [{ "quantity": 1, "unitPriceCents": 12000 }],
+      "returnedItems": [{ "quantity": 1, "unitPriceCents": 8000 }],
+      "discountCents": 4000,
+      "expected": {
+        "itemsTotalCents": 12000,
+        "returnedTotalCents": 8000,
+        "grossTotalCents": 4000,
+        "discountCents": 4000,
+        "finalTotalCents": 0,
+        "requiresPaymentMethod": false,
+        "exchangeDirection": "even"
+      }
+    },
+    {
+      "name": "troca sin diferencia",
+      "type": "exchange",
+      "items": [{ "quantity": 1, "unitPriceCents": 8000 }],
+      "returnedItems": [{ "quantity": 1, "unitPriceCents": 8000 }],
+      "discountCents": 0,
+      "expected": {
+        "itemsTotalCents": 8000,
+        "returnedTotalCents": 8000,
+        "grossTotalCents": 0,
+        "discountCents": 0,
+        "finalTotalCents": 0,
+        "requiresPaymentMethod": false,
+        "exchangeDirection": "even"
+      }
+    },
+    {
+      "name": "troca a favor de la clienta ignora descuento",
+      "type": "exchange",
+      "items": [{ "quantity": 1, "unitPriceCents": 6000 }],
+      "returnedItems": [{ "quantity": 1, "unitPriceCents": 8000 }],
+      "discountCents": 500,
+      "expected": {
+        "itemsTotalCents": 6000,
+        "returnedTotalCents": 8000,
+        "grossTotalCents": -2000,
+        "discountCents": 0,
+        "finalTotalCents": -2000,
+        "requiresPaymentMethod": false,
+        "exchangeDirection": "inClientFavor"
+      }
+    },
+    {
+      "name": "troca sin prendas llevadas",
+      "type": "exchange",
+      "items": [],
+      "returnedItems": [{ "quantity": 2, "unitPriceCents": 5000 }],
+      "discountCents": 0,
+      "expected": {
+        "itemsTotalCents": 0,
+        "returnedTotalCents": 10000,
+        "grossTotalCents": -10000,
+        "discountCents": 0,
+        "finalTotalCents": -10000,
+        "requiresPaymentMethod": false,
+        "exchangeDirection": "inClientFavor"
+      }
+    },
+    {
+      "name": "devolucion al proveedor con costo",
+      "type": "supplier_return",
+      "items": [{ "quantity": 2, "unitPriceCents": 4500 }],
+      "returnedItems": [],
+      "discountCents": 500,
+      "expected": {
+        "itemsTotalCents": 9000,
+        "returnedTotalCents": 0,
+        "grossTotalCents": 9000,
+        "discountCents": 500,
+        "finalTotalCents": 8500,
+        "requiresPaymentMethod": false,
+        "exchangeDirection": null
+      }
+    },
+    {
+      "name": "devolucion al proveedor con cero",
+      "type": "supplier_return",
+      "items": [{ "quantity": 1, "unitPriceCents": 0 }],
+      "returnedItems": [],
+      "discountCents": 0,
+      "expected": {
+        "itemsTotalCents": 0,
+        "returnedTotalCents": 0,
+        "grossTotalCents": 0,
+        "discountCents": 0,
+        "finalTotalCents": 0,
+        "requiresPaymentMethod": false,
+        "exchangeDirection": null
+      }
+    }
+  ],
+  "dates": [
+    {
+      "name": "mismo dia en Curitiba aunque UTC ya sea manana",
+      "candidate": "2026-12-21T02:30:00Z",
+      "now": "2026-12-21T01:00:00Z",
+      "isFuture": false,
+      "resolved": "2026-12-21T01:00:00.000Z"
+    },
+    {
+      "name": "dia pasado en Curitiba resuelve a 00:00 Curitiba",
+      "candidate": "2026-12-19T15:00:00Z",
+      "now": "2026-12-20T18:00:00Z",
+      "isFuture": false,
+      "resolved": "2026-12-19T03:00:00.000Z"
+    },
+    {
+      "name": "dia futuro en Curitiba es rechazado",
+      "candidate": "2026-12-21T03:00:00Z",
+      "now": "2026-12-21T02:59:00Z",
+      "isFuture": true,
+      "resolved": null
+    }
+  ],
+  "create": [
+    {
+      "name": "venta exitosa descuenta stock",
+      "now": "2026-12-20T18:00:00Z",
+      "products": [
+        {
+          "id": "p1",
+          "name": "Vestido Floral",
+          "tagCode": "ETQ-01",
+          "priceCents": 10000,
+          "costCents": 5000,
+          "size": "M",
+          "color": "Azul",
+          "stock": 5,
+          "isActive": true
+        }
+      ],
+      "request": {
+        "id": "inv-1",
+        "type": "sale",
+        "invoiceDate": "2026-12-20T18:00:00Z",
+        "items": [{ "productId": "p1", "quantity": 2 }],
+        "returnedItems": [],
+        "discountCents": 2000,
+        "paymentMethod": "pix",
+        "clientId": "c1",
+        "clientName": "Maria",
+        "clientPhone": "41999990000",
+        "supplier": null,
+        "notes": null
+      },
+      "verdict": "ok",
+      "expectedStocks": { "p1": 3 },
+      "expectedFinalCents": 18000
+    },
+    {
+      "name": "venta rechazada por stock insuficiente",
+      "now": "2026-12-20T18:00:00Z",
+      "products": [
+        {
+          "id": "p1",
+          "name": "Vestido Floral",
+          "tagCode": "ETQ-01",
+          "priceCents": 10000,
+          "costCents": null,
+          "size": "M",
+          "color": "Azul",
+          "stock": 1,
+          "isActive": true
+        }
+      ],
+      "request": {
+        "id": "inv-2",
+        "type": "sale",
+        "invoiceDate": "2026-12-20T18:00:00Z",
+        "items": [{ "productId": "p1", "quantity": 2 }],
+        "returnedItems": [],
+        "discountCents": 0,
+        "paymentMethod": "pix",
+        "clientId": null,
+        "clientName": null,
+        "clientPhone": null,
+        "supplier": null,
+        "notes": null
+      },
+      "verdict": "insufficient_stock",
+      "errorProductId": "p1"
+    },
+    {
+      "name": "venta rechazada por producto inactivo",
+      "now": "2026-12-20T18:00:00Z",
+      "products": [
+        {
+          "id": "p1",
+          "name": "Vestido Floral",
+          "tagCode": "ETQ-01",
+          "priceCents": 10000,
+          "costCents": null,
+          "size": "M",
+          "color": "Azul",
+          "stock": 5,
+          "isActive": false
+        }
+      ],
+      "request": {
+        "id": "inv-3",
+        "type": "sale",
+        "invoiceDate": "2026-12-20T18:00:00Z",
+        "items": [{ "productId": "p1", "quantity": 1 }],
+        "returnedItems": [],
+        "discountCents": 0,
+        "paymentMethod": "cash",
+        "clientId": null,
+        "clientName": null,
+        "clientPhone": null,
+        "supplier": null,
+        "notes": null
+      },
+      "verdict": "product_inactive",
+      "errorProductId": "p1"
+    },
+    {
+      "name": "troca reactiva producto desactivado con codigo libre",
+      "now": "2026-12-20T18:00:00Z",
+      "products": [
+        {
+          "id": "p-ret",
+          "name": "Blusa Seda",
+          "tagCode": "ETQ-50",
+          "priceCents": 8000,
+          "costCents": null,
+          "size": "P",
+          "color": "Crema",
+          "stock": 0,
+          "isActive": false
+        },
+        {
+          "id": "p-out",
+          "name": "Falda Lino",
+          "tagCode": "ETQ-51",
+          "priceCents": 12000,
+          "costCents": null,
+          "size": "M",
+          "color": "Verde",
+          "stock": 4,
+          "isActive": true
+        }
+      ],
+      "request": {
+        "id": "inv-4",
+        "type": "exchange",
+        "invoiceDate": "2026-12-20T18:00:00Z",
+        "items": [{ "productId": "p-out", "quantity": 1 }],
+        "returnedItems": [{ "productId": "p-ret", "quantity": 1 }],
+        "discountCents": 1000,
+        "paymentMethod": "credit_card",
+        "clientId": null,
+        "clientName": "Lucia",
+        "clientPhone": null,
+        "supplier": null,
+        "notes": null
+      },
+      "verdict": "ok",
+      "expectedStocks": { "p-ret": 1, "p-out": 3 },
+      "expectedReactivated": ["p-ret"],
+      "expectedFinalCents": 3000
+    },
+    {
+      "name": "troca bloqueada por codigo de etiqueta en conflicto",
+      "now": "2026-12-20T18:00:00Z",
+      "products": [
+        {
+          "id": "p-ret",
+          "name": "Blusa Seda",
+          "tagCode": "ETQ-50",
+          "priceCents": 8000,
+          "costCents": null,
+          "size": "P",
+          "color": "Crema",
+          "stock": 0,
+          "isActive": false
+        },
+        {
+          "id": "p-conflict",
+          "name": "Blusa Lino",
+          "tagCode": "etq-50",
+          "priceCents": 9000,
+          "costCents": null,
+          "size": "M",
+          "color": "Blanco",
+          "stock": 2,
+          "isActive": true
+        }
+      ],
+      "request": {
+        "id": "inv-5",
+        "type": "exchange",
+        "invoiceDate": "2026-12-20T18:00:00Z",
+        "items": [],
+        "returnedItems": [{ "productId": "p-ret", "quantity": 1 }],
+        "discountCents": 0,
+        "paymentMethod": null,
+        "clientId": null,
+        "clientName": null,
+        "clientPhone": null,
+        "supplier": null,
+        "notes": null
+      },
+      "verdict": "duplicate_tag_code",
+      "errorProductId": "p-ret"
+    },
+    {
+      "name": "troca rechazada por overflow de stock",
+      "now": "2026-12-20T18:00:00Z",
+      "products": [
+        {
+          "id": "p-ret",
+          "name": "Blusa Seda",
+          "tagCode": "ETQ-50",
+          "priceCents": 8000,
+          "costCents": null,
+          "size": "P",
+          "color": "Crema",
+          "stock": 99999,
+          "isActive": true
+        }
+      ],
+      "request": {
+        "id": "inv-6",
+        "type": "exchange",
+        "invoiceDate": "2026-12-20T18:00:00Z",
+        "items": [],
+        "returnedItems": [{ "productId": "p-ret", "quantity": 1 }],
+        "discountCents": 0,
+        "paymentMethod": null,
+        "clientId": null,
+        "clientName": null,
+        "clientPhone": null,
+        "supplier": null,
+        "notes": null
+      },
+      "verdict": "stock_overflow",
+      "errorProductId": "p-ret"
+    },
+    {
+      "name": "troca rechazada por mismo producto en devueltas y llevadas",
+      "now": "2026-12-20T18:00:00Z",
+      "products": [
+        {
+          "id": "p1",
+          "name": "Blusa Seda",
+          "tagCode": "ETQ-50",
+          "priceCents": 8000,
+          "costCents": null,
+          "size": "P",
+          "color": "Crema",
+          "stock": 2,
+          "isActive": true
+        }
+      ],
+      "request": {
+        "id": "inv-7",
+        "type": "exchange",
+        "invoiceDate": "2026-12-20T18:00:00Z",
+        "items": [{ "productId": "p1", "quantity": 1 }],
+        "returnedItems": [{ "productId": "p1", "quantity": 1 }],
+        "discountCents": 0,
+        "paymentMethod": null,
+        "clientId": null,
+        "clientName": null,
+        "clientPhone": null,
+        "supplier": null,
+        "notes": null
+      },
+      "verdict": "invalid"
+    },
+    {
+      "name": "venta rechazada por superar 50 lineas",
+      "now": "2026-12-20T18:00:00Z",
+      "products": [
+        {
+          "id": "p1",
+          "name": "Blusa",
+          "tagCode": "ETQ-01",
+          "priceCents": 1000,
+          "costCents": null,
+          "size": "M",
+          "color": "Negro",
+          "stock": 100,
+          "isActive": true
+        }
+      ],
+      "request": {
+        "id": "inv-8",
+        "type": "sale",
+        "invoiceDate": "2026-12-20T18:00:00Z",
+        "itemsCount": 51,
+        "returnedItems": [],
+        "discountCents": 0,
+        "paymentMethod": "pix",
+        "clientId": null,
+        "clientName": null,
+        "clientPhone": null,
+        "supplier": null,
+        "notes": null
+      },
+      "verdict": "invalid"
+    }
+  ],
+  "void": [
+    {
+      "name": "anular venta revierte stock",
+      "now": "2026-12-20T19:00:00Z",
+      "products": [
+        {
+          "id": "p1",
+          "name": "Vestido Floral",
+          "tagCode": "ETQ-01",
+          "priceCents": 10000,
+          "costCents": null,
+          "size": "M",
+          "color": "Azul",
+          "stock": 3,
+          "isActive": true
+        }
+      ],
+      "invoice": {
+        "id": "inv-1",
+        "type": "sale",
+        "status": "active",
+        "items": [{ "productId": "p1", "quantity": 2, "unitPriceCents": 10000 }],
+        "returnedItems": []
+      },
+      "reason": "Error de cobro",
+      "verdict": "ok",
+      "expectedStocks": { "p1": 5 }
+    },
+    {
+      "name": "anular devolucion al proveedor revierte stock",
+      "now": "2026-12-20T19:00:00Z",
+      "products": [
+        {
+          "id": "p1",
+          "name": "Vestido Floral",
+          "tagCode": "ETQ-01",
+          "priceCents": 10000,
+          "costCents": 4500,
+          "size": "M",
+          "color": "Azul",
+          "stock": 2,
+          "isActive": true
+        }
+      ],
+      "invoice": {
+        "id": "inv-2",
+        "type": "supplier_return",
+        "status": "active",
+        "items": [{ "productId": "p1", "quantity": 1, "unitPriceCents": 4500 }],
+        "returnedItems": []
+      },
+      "reason": null,
+      "verdict": "ok",
+      "expectedStocks": { "p1": 3 }
+    },
+    {
+      "name": "anular troca exitosa revierte entradas y salidas",
+      "now": "2026-12-20T19:00:00Z",
+      "products": [
+        {
+          "id": "p-ret",
+          "name": "Blusa Seda",
+          "tagCode": "ETQ-50",
+          "priceCents": 8000,
+          "costCents": null,
+          "size": "P",
+          "color": "Crema",
+          "stock": 2,
+          "isActive": true
+        },
+        {
+          "id": "p-out",
+          "name": "Falda Lino",
+          "tagCode": "ETQ-51",
+          "priceCents": 12000,
+          "costCents": null,
+          "size": "M",
+          "color": "Verde",
+          "stock": 3,
+          "isActive": true
+        }
+      ],
+      "invoice": {
+        "id": "inv-3",
+        "type": "exchange",
+        "status": "active",
+        "items": [{ "productId": "p-out", "quantity": 1, "unitPriceCents": 12000 }],
+        "returnedItems": [{ "productId": "p-ret", "quantity": 1, "unitPriceCents": 8000 }]
+      },
+      "reason": null,
+      "verdict": "ok",
+      "expectedStocks": { "p-ret": 1, "p-out": 4 }
+    },
+    {
+      "name": "anular troca bloqueada por stock insuficiente en entrada",
+      "now": "2026-12-20T19:00:00Z",
+      "products": [
+        {
+          "id": "p-ret",
+          "name": "Blusa Seda",
+          "tagCode": "ETQ-50",
+          "priceCents": 8000,
+          "costCents": null,
+          "size": "P",
+          "color": "Crema",
+          "stock": 0,
+          "isActive": true
+        },
+        {
+          "id": "p-out",
+          "name": "Falda Lino",
+          "tagCode": "ETQ-51",
+          "priceCents": 12000,
+          "costCents": null,
+          "size": "M",
+          "color": "Verde",
+          "stock": 3,
+          "isActive": true
+        }
+      ],
+      "invoice": {
+        "id": "inv-4",
+        "type": "exchange",
+        "status": "active",
+        "items": [{ "productId": "p-out", "quantity": 1, "unitPriceCents": 12000 }],
+        "returnedItems": [{ "productId": "p-ret", "quantity": 1, "unitPriceCents": 8000 }]
+      },
+      "reason": null,
+      "verdict": "insufficient_stock",
+      "errorProductId": "p-ret"
+    },
+    {
+      "name": "anular factura ya anulada",
+      "now": "2026-12-20T19:00:00Z",
+      "products": [
+        {
+          "id": "p1",
+          "name": "Vestido Floral",
+          "tagCode": "ETQ-01",
+          "priceCents": 10000,
+          "costCents": null,
+          "size": "M",
+          "color": "Azul",
+          "stock": 5,
+          "isActive": true
+        }
+      ],
+      "invoice": {
+        "id": "inv-5",
+        "type": "sale",
+        "status": "voided",
+        "items": [{ "productId": "p1", "quantity": 1, "unitPriceCents": 10000 }],
+        "returnedItems": []
+      },
+      "reason": null,
+      "verdict": "already_voided"
+    },
+    {
+      "name": "anular factura con producto inexistente",
+      "now": "2026-12-20T19:00:00Z",
+      "products": [],
+      "invoice": {
+        "id": "inv-6",
+        "type": "sale",
+        "status": "active",
+        "items": [{ "productId": "missing", "quantity": 1, "unitPriceCents": 10000 }],
+        "returnedItems": []
+      },
+      "reason": null,
+      "verdict": "product_not_found",
+      "errorProductId": "missing"
+    },
+    {
+      "name": "anular venta rechazada por overflow de stock",
+      "now": "2026-12-20T19:00:00Z",
+      "products": [
+        {
+          "id": "p1",
+          "name": "Vestido Floral",
+          "tagCode": "ETQ-01",
+          "priceCents": 10000,
+          "costCents": null,
+          "size": "M",
+          "color": "Azul",
+          "stock": 99999,
+          "isActive": true
+        }
+      ],
+      "invoice": {
+        "id": "inv-7",
+        "type": "sale",
+        "status": "active",
+        "items": [{ "productId": "p1", "quantity": 1, "unitPriceCents": 10000 }],
+        "returnedItems": []
+      },
+      "reason": null,
+      "verdict": "stock_overflow",
+      "errorProductId": "p1"
+    }
+  ]
+}

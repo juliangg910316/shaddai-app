@@ -86,6 +86,37 @@ queda en el registro y llega como `internal`.
 nuevas): primero las funciones, después la app que las llama y por último
 las reglas (`specs/012-reglas/rules-check.md`).
 
+## `createShopInvoice` y `voidShopInvoice` (spec 018)
+
+Funciones invocables exclusivas para `admin` que crean y anulan facturas de
+tienda (`shopInvoices`) actualizando el stock de `shopProducts` de forma
+atómica. Región `southamerica-east1`.
+
+- `createShopInvoice`: registra una venta, troca o devolución al proveedor,
+  descuenta/suma stock en la misma transacción, reactiva productos
+  desactivados devueltos en una troca (salvo conflicto de `tagCodeNormalized`),
+  calcula totales/descuentos y marca `hasInvoices: true` en los productos
+  afectados.
+- `voidShopInvoice`: anula una factura activa, revierte los movimientos de
+  stock (bloqueando la anulación si faltase stock para revertir una entrada de
+  troca) y registra `voidedAt` y `voidReason` opcional.
+
+Cada una corre en una transacción que lee y actualiza el candado `locks/shop`,
+y rechaza campos extra (`invalid-argument`) o reglas de negocio
+(`failed-precondition` con `details.reason`).
+
+- `src/shop_invoice_rules.ts`: reglas puras de cálculo y validación, espejo de
+  Dart. `test/fixtures/shop_invoice_cases.json` (en la raíz del repositorio)
+  lo pasan la app y el servidor.
+- `src/shop_invoice_write.ts`: casos de uso de creación y anulación sin
+  Firebase.
+- `src/shop_invoice_handler.ts`: autenticación/rol `admin`, forma de datos y
+  traducción de errores a `HttpsError`.
+- `src/shop_invoice_store.ts`: almacén transaccional sobre `firebase-admin`.
+
+**Orden de despliegue:** funciones (`firebase deploy --only functions`),
+después la app y por último las reglas (`specs/018-shop-invoices/rules-check.md`).
+
 ## Comandos
 
 ```bash
@@ -111,9 +142,9 @@ npm run build   # tsc → lib/
    la CLI activa las APIs que falten (Cloud Functions, Cloud Build, Artifact
    Registry, Cloud Run).
 3. Comprobar en la consola (Functions) que `deleteAccount`,
-   `bookAppointment`, `editAppointment` y `saveClosure` aparecen en
-   `southamerica-east1`, y `notifyAdminsOnAppointmentWrite` en la región
-   de la base de datos.
+   `bookAppointment`, `editAppointment`, `saveClosure`, `createShopInvoice` y
+   `voidShopInvoice` aparecen en `southamerica-east1`, y
+   `notifyAdminsOnAppointmentWrite` en la región de la base de datos.
 
 La app llama a `deleteAccount` con `cloud_functions` (spec 009, T13).
 La reserva, la edición y los cierres llaman a las funciones de la agenda

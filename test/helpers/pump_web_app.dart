@@ -20,6 +20,11 @@ import 'package:shaddai/data/repositories/auth_repository.dart';
 import 'package:shaddai/data/repositories/preferences_repository.dart';
 import 'package:shaddai/data/repositories/price_list_repository.dart';
 import 'package:shaddai/data/repositories/push_repository.dart';
+import 'package:shaddai/data/repositories/shop_image_picker.dart';
+import 'package:shaddai/data/repositories/shop_image_repository.dart';
+import 'package:shaddai/data/repositories/shop_invoice_functions.dart';
+import 'package:shaddai/data/repositories/shop_invoice_repository.dart';
+import 'package:shaddai/data/repositories/shop_product_repository.dart';
 import 'package:shaddai/data/repositories/user_repository.dart';
 import 'package:shaddai/features/admin/providers/admin_push_provider.dart';
 import 'package:shaddai/features/auth/providers/auth_provider.dart';
@@ -27,6 +32,8 @@ import 'package:shaddai/features/home/presentation/google_map_container.dart';
 import 'package:shaddai/features/preferences/providers/preferences_provider.dart';
 import 'package:shaddai/features/booking/providers/booking_provider.dart';
 import 'package:shaddai/features/services/providers/price_list_provider.dart';
+import 'package:shaddai/features/shop/providers/shop_invoice_provider.dart';
+import 'package:shaddai/features/shop/providers/shop_provider.dart';
 import 'package:shaddai/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -36,6 +43,8 @@ import 'fake_price_list.dart';
 import 'fake_agenda.dart';
 import 'fake_push.dart';
 import 'fake_session.dart';
+import 'fake_shop.dart';
+import 'fake_shop_invoices.dart';
 import 'pump_app.dart';
 
 /// Clienta con sesión y sin WhatsApp.
@@ -58,6 +67,13 @@ Future<void> loadAppFonts() async {
     ('Cormorant Garamond', 'assets/fonts/CormorantGaramond-Variable.ttf'),
   ]) {
     await (FontLoader(family)..addFont(rootBundle.load(asset))).load();
+  }
+  // En Flutter 3.50+, `loadFontFromList` emite `fontsChange` de forma
+  // asíncrona por el canal del sistema; drenarlo antes de montar el árbol
+  // evita que quede un callback transitorio pendiente al cerrar el primer test.
+  final binding = WidgetsBinding.instance;
+  if (binding is TestWidgetsFlutterBinding && binding.inTest) {
+    await binding.runAsync(() => Future<void>.delayed(Duration.zero));
   }
   _fontsLoaded = true;
 }
@@ -156,6 +172,11 @@ Future<FakeWebSession> pumpWebApp(
   AgendaFunctions? agendaFunctions,
   Future<int?> Function()? fetchMinBuild,
   FakeErrorReporter? errorReporter,
+  ShopProductRepository? shopProductRepository,
+  ShopImageRepository? shopImageRepository,
+  ShopImagePicker? shopImagePicker,
+  ShopInvoiceRepository? shopInvoiceRepository,
+  ShopInvoiceFunctions? shopInvoiceFunctions,
 }) => _pumpRealApp(
   tester,
   isWeb: true,
@@ -175,6 +196,11 @@ Future<FakeWebSession> pumpWebApp(
   agendaFunctions: agendaFunctions,
   fetchMinBuild: fetchMinBuild,
   errorReporter: errorReporter,
+  shopProductRepository: shopProductRepository,
+  shopImageRepository: shopImageRepository,
+  shopImagePicker: shopImagePicker,
+  shopInvoiceRepository: shopInvoiceRepository,
+  shopInvoiceFunctions: shopInvoiceFunctions,
 );
 
 /// Como [pumpWebApp], pero en Android/iOS: la barra inferior y sus pestañas
@@ -198,6 +224,11 @@ Future<FakeWebSession> pumpMobileApp(
   AgendaFunctions? agendaFunctions,
   Future<int?> Function()? fetchMinBuild,
   FakeErrorReporter? errorReporter,
+  ShopProductRepository? shopProductRepository,
+  ShopImageRepository? shopImageRepository,
+  ShopImagePicker? shopImagePicker,
+  ShopInvoiceRepository? shopInvoiceRepository,
+  ShopInvoiceFunctions? shopInvoiceFunctions,
 }) => _pumpRealApp(
   tester,
   isWeb: false,
@@ -216,6 +247,11 @@ Future<FakeWebSession> pumpMobileApp(
   agendaFunctions: agendaFunctions,
   fetchMinBuild: fetchMinBuild,
   errorReporter: errorReporter,
+  shopProductRepository: shopProductRepository,
+  shopImageRepository: shopImageRepository,
+  shopImagePicker: shopImagePicker,
+  shopInvoiceRepository: shopInvoiceRepository,
+  shopInvoiceFunctions: shopInvoiceFunctions,
   overrides: overrides,
 );
 
@@ -238,6 +274,11 @@ Future<FakeWebSession> _pumpRealApp(
   required AgendaFunctions? agendaFunctions,
   required Future<int?> Function()? fetchMinBuild,
   required FakeErrorReporter? errorReporter,
+  required ShopProductRepository? shopProductRepository,
+  required ShopImageRepository? shopImageRepository,
+  required ShopImagePicker? shopImagePicker,
+  required ShopInvoiceRepository? shopInvoiceRepository,
+  required ShopInvoiceFunctions? shopInvoiceFunctions,
 }) async {
   await loadAppFonts();
   if (reduceMotion) {
@@ -305,6 +346,28 @@ Future<FakeWebSession> _pumpRealApp(
         errorReporterProvider.overrideWithValue(
           errorReporter ?? FakeErrorReporter(),
         ),
+        shopProductRepositoryProvider.overrideWithValue(
+          shopProductRepository ?? FakeShopProductRepository(),
+        ),
+        shopImageRepositoryProvider.overrideWithValue(
+          shopImageRepository ?? FakeShopImageRepository(),
+        ),
+        shopImagePickerProvider.overrideWithValue(
+          shopImagePicker ?? FakeShopImagePicker(),
+        ),
+        shopNetworkImageBuilderProvider.overrideWithValue(
+          fakeShopNetworkImageBuilder,
+        ),
+        shopInvoiceRepositoryProvider.overrideWithValue(
+          shopInvoiceRepository ?? FakeShopInvoiceRepository(),
+        ),
+        shopInvoiceFunctions == null
+            ? shopInvoiceFunctionsProvider.overrideWith(
+                FakeShopInvoiceFunctions.linked,
+              )
+            : shopInvoiceFunctionsProvider.overrideWithValue(
+                shopInvoiceFunctions,
+              ),
         ...overrides,
       ],
       child: const MyApp(),

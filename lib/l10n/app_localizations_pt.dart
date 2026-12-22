@@ -1935,4 +1935,661 @@ class AppLocalizationsPt extends AppLocalizations {
   String policyHoursAndMinutes(String hours, String minutes) {
     return '$hours e $minutes';
   }
+
+  @override
+  String get adminShopTitle => 'Estoque da loja';
+
+  @override
+  String get adminShopAddAction => 'Novo produto';
+
+  @override
+  String adminShopSummaryProducts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count produtos',
+      one: '1 produto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adminShopSummaryUnits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unidades',
+      one: '1 unidade',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adminShopSummaryOutOfStock(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count esgotados',
+      one: '1 esgotado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminShopSearchHint => 'Buscar por nome ou código da etiqueta';
+
+  @override
+  String get adminShopSearchClear => 'Limpar busca';
+
+  @override
+  String get adminShopStatusActive => 'Ativos';
+
+  @override
+  String get adminShopStatusInactive => 'Desativados';
+
+  @override
+  String get adminShopFilterGenderAll => 'Todos';
+
+  @override
+  String get adminShopGenderFemale => 'Feminino';
+
+  @override
+  String get adminShopGenderMale => 'Masculino';
+
+  @override
+  String get adminShopGenderUnisex => 'Unissex';
+
+  @override
+  String get adminShopAvailabilityAll => 'Todo o estoque';
+
+  @override
+  String get adminShopAvailabilityInStock => 'Em estoque';
+
+  @override
+  String get adminShopAvailabilityOutOfStock => 'Esgotados';
+
+  @override
+  String get adminShopOutOfStockBadge => 'Esgotado';
+
+  @override
+  String get adminShopInactiveBadge => 'Desativado';
+
+  @override
+  String adminShopStockUnits(int count) {
+    return 'Estoque: $count';
+  }
+
+  @override
+  String get adminShopEmptyActive => 'Ainda não há produtos no estoque.';
+
+  @override
+  String get adminShopEmptyInactive => 'Não há produtos desativados.';
+
+  @override
+  String get adminShopEmptyAddAction => 'Adicionar primeiro produto';
+
+  @override
+  String get adminShopNoResults =>
+      'Nenhum produto corresponde à busca ou aos filtros.';
+
+  @override
+  String get adminShopClearFilters => 'Limpar filtros';
+
+  @override
+  String get adminShopLoadError =>
+      'Não foi possível carregar o estoque. Tente novamente.';
+
+  @override
+  String get adminShopRetry => 'Tentar novamente';
+
+  @override
+  String get adminShopFormCreateTitle => 'Novo produto';
+
+  @override
+  String get adminShopFormEditTitle => 'Editar produto';
+
+  @override
+  String get adminShopFieldName => 'Nome';
+
+  @override
+  String get adminShopFieldTagCode => 'Código da etiqueta';
+
+  @override
+  String get adminShopFieldCategory => 'Categoria';
+
+  @override
+  String get adminShopFieldSize => 'Tamanho';
+
+  @override
+  String get adminShopFieldColor => 'Cor';
+
+  @override
+  String get adminShopFieldGender => 'Gênero';
+
+  @override
+  String get adminShopFieldPrice => 'Preço de venda (R\$)';
+
+  @override
+  String get adminShopFieldCost => 'Preço de custo (R\$, opcional)';
+
+  @override
+  String get adminShopFieldStock => 'Quantidade em estoque';
+
+  @override
+  String get adminShopFieldSupplier => 'Fornecedor (opcional)';
+
+  @override
+  String get adminShopFieldNotes => 'Observações (opcional)';
+
+  @override
+  String get adminShopErrorRequired => 'Este campo é obrigatório.';
+
+  @override
+  String adminShopErrorTooLong(int max) {
+    return 'No máximo $max caracteres.';
+  }
+
+  @override
+  String get adminShopErrorInvalidPrice =>
+      'Informe um preço maior que 0 (ex.: 89,90).';
+
+  @override
+  String get adminShopErrorInvalidCost =>
+      'Informe um custo válido (0 ou mais).';
+
+  @override
+  String get adminShopErrorInvalidStock =>
+      'Informe um número inteiro entre 0 e 99.999.';
+
+  @override
+  String get adminShopErrorDuplicateTagCode =>
+      'Este código da etiqueta já está em uso por outro produto ativo.';
+
+  @override
+  String adminShopImagesTitle(int count, int max) {
+    return 'Imagens ($count/$max)';
+  }
+
+  @override
+  String get adminShopAddImage => 'Adicionar foto';
+
+  @override
+  String get adminShopPickGallery => 'Escolher da galeria';
+
+  @override
+  String get adminShopPickCamera => 'Tirar foto';
+
+  @override
+  String get adminShopImagesLimitReached => 'Máximo de 5 imagens atingido.';
+
+  @override
+  String get adminShopImagesOverflow =>
+      'Foram adicionadas apenas as imagens que cabiam até o máximo de 5.';
+
+  @override
+  String get adminShopImageInvalidFormat =>
+      'Formato não suportado. Use JPG, PNG ou WebP.';
+
+  @override
+  String get adminShopImageTooLarge => 'A imagem ultrapassa o limite de 5 MB.';
+
+  @override
+  String get adminShopCoverBadge => 'Capa';
+
+  @override
+  String get adminShopMakeCover => 'Usar como capa';
+
+  @override
+  String get adminShopRemoveImage => 'Remover imagem';
+
+  @override
+  String get adminShopSaveAction => 'Salvar produto';
+
+  @override
+  String get adminShopCreated => 'Produto criado.';
+
+  @override
+  String get adminShopUpdated => 'Produto atualizado.';
+
+  @override
+  String get adminShopSaveError =>
+      'Não foi possível salvar o produto. Tente novamente.';
+
+  @override
+  String get adminShopNotFound => 'Este produto não existe mais.';
+
+  @override
+  String get adminShopDetailTitle => 'Detalhes do produto';
+
+  @override
+  String get adminShopDetailEdit => 'Editar';
+
+  @override
+  String get adminShopDetailDeactivate => 'Desativar';
+
+  @override
+  String get adminShopDetailReactivate => 'Reativar';
+
+  @override
+  String get adminShopDetailDelete => 'Excluir';
+
+  @override
+  String adminShopDetailCreatedAt(String date) {
+    return 'Criado em $date';
+  }
+
+  @override
+  String adminShopDetailUpdatedAt(String date) {
+    return 'Atualizado em $date';
+  }
+
+  @override
+  String get adminShopGalleryPrev => 'Imagem anterior';
+
+  @override
+  String get adminShopGalleryNext => 'Próxima imagem';
+
+  @override
+  String get adminShopDeactivateTitle => 'Desativar produto?';
+
+  @override
+  String adminShopDeactivateBody(String name, String code) {
+    return '$name ($code) deixará de aparecer no estoque ativo. Você poderá reativá-lo depois.';
+  }
+
+  @override
+  String get adminShopDeactivateConfirm => 'Sim, desativar';
+
+  @override
+  String get adminShopDeleteTitle => 'Excluir produto?';
+
+  @override
+  String adminShopDeleteBody(String name, String code) {
+    return '$name ($code) e suas imagens serão excluídos permanentemente. Esta ação não pode ser desfeita.';
+  }
+
+  @override
+  String get adminShopDeleteConfirm => 'Sim, excluir';
+
+  @override
+  String get adminShopDeactivated => 'Produto desativado.';
+
+  @override
+  String get adminShopReactivated => 'Produto reativado.';
+
+  @override
+  String get adminShopReactivateConflict =>
+      'Já existe um produto ativo com este código da etiqueta. Edite o código antes de reativá-lo.';
+
+  @override
+  String get adminShopDeleted => 'Produto excluído.';
+
+  @override
+  String get adminShopActionError =>
+      'Não foi possível concluir a ação. Tente novamente.';
+
+  @override
+  String get adminShopNoImageLabel => 'Sem foto';
+
+  @override
+  String get adminShopTabStock => 'Estoque';
+
+  @override
+  String get adminShopTabInvoices => 'Faturas';
+
+  @override
+  String get adminShopInvoicesAddAction => 'Nova fatura';
+
+  @override
+  String get adminShopInvoiceTypeSale => 'Venda';
+
+  @override
+  String get adminShopInvoiceTypeExchange => 'Troca';
+
+  @override
+  String get adminShopInvoiceTypeSupplierReturn => 'Devolução ao fornecedor';
+
+  @override
+  String get adminShopInvoiceStatusActive => 'Ativas';
+
+  @override
+  String get adminShopInvoiceStatusVoided => 'Canceladas';
+
+  @override
+  String get adminShopInvoiceStatusAll => 'Todas';
+
+  @override
+  String get adminShopInvoiceTypeAll => 'Todos os tipos';
+
+  @override
+  String get adminShopInvoicePeriodAll => 'Todo o período';
+
+  @override
+  String get adminShopInvoicePeriodThisMonth => 'Este mês';
+
+  @override
+  String get adminShopInvoicePeriodPreviousMonth => 'Mês anterior';
+
+  @override
+  String get adminShopInvoicePeriodLast30Days => 'Últimos 30 dias';
+
+  @override
+  String adminShopInvoicesSummaryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count faturas ativas',
+      one: '1 fatura ativa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adminShopInvoicesSummaryNet(String amount) {
+    return 'Líquido vendas/trocas: $amount';
+  }
+
+  @override
+  String adminShopInvoicesSummarySupplierReturns(String amount) {
+    return 'Devoluções ao fornecedor: $amount';
+  }
+
+  @override
+  String get adminShopInvoicesSummaryVoidedNote =>
+      'As faturas canceladas não somam nos totais.';
+
+  @override
+  String get adminShopInvoicesSearchHint =>
+      'Buscar por cliente, fornecedor, peça ou código...';
+
+  @override
+  String get adminShopInvoicesEmpty => 'Ainda não há faturas registradas.';
+
+  @override
+  String get adminShopInvoicesEmptyVoided => 'Não há faturas canceladas.';
+
+  @override
+  String get adminShopInvoicesEmptyAddAction => 'Nova fatura';
+
+  @override
+  String get adminShopInvoicesNoResults =>
+      'Nenhuma fatura corresponde à busca ou aos filtros.';
+
+  @override
+  String get adminShopInvoicesLoadError =>
+      'Não foi possível carregar as faturas. Tente novamente.';
+
+  @override
+  String adminShopInvoiceUnitsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count uns.',
+      one: '1 un.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminShopPaymentMethodTitle => 'Forma de pagamento';
+
+  @override
+  String get adminShopPaymentPix => 'Pix';
+
+  @override
+  String get adminShopPaymentCash => 'Dinheiro';
+
+  @override
+  String get adminShopPaymentDebitCard => 'Cartão de débito';
+
+  @override
+  String get adminShopPaymentCreditCard => 'Cartão de crédito';
+
+  @override
+  String get adminShopInvoiceSubtotal => 'Subtotal';
+
+  @override
+  String get adminShopInvoiceReturnedTotal => 'Total devolvido';
+
+  @override
+  String get adminShopInvoiceTakenTotal => 'Total levado';
+
+  @override
+  String get adminShopInvoiceDifference => 'Diferença';
+
+  @override
+  String get adminShopInvoiceDiscount => 'Desconto (R\$)';
+
+  @override
+  String get adminShopInvoiceFinalTotal => 'Total final';
+
+  @override
+  String get adminShopInvoiceExchangeToCollect => 'A cobrar';
+
+  @override
+  String get adminShopInvoiceExchangeEven => 'Sem diferença';
+
+  @override
+  String get adminShopInvoiceExchangeClientFavor => 'A favor da cliente';
+
+  @override
+  String get adminShopInvoiceFormTitle => 'Nova fatura';
+
+  @override
+  String get adminShopInvoiceTypeLabel => 'Tipo de fatura';
+
+  @override
+  String get adminShopInvoiceSwitchTypeTitle => 'Alterar tipo de fatura?';
+
+  @override
+  String get adminShopInvoiceSwitchTypeBody =>
+      'As peças adicionadas serão limpas para evitar erros entre tipos.';
+
+  @override
+  String get adminShopInvoiceSwitchTypeConfirm => 'Sim, alterar';
+
+  @override
+  String get adminShopInvoiceDateLabel => 'Data da fatura';
+
+  @override
+  String get adminShopInvoiceItemsTitle => 'Peças';
+
+  @override
+  String get adminShopInvoiceReturnedTitle => 'Peças devolvidas';
+
+  @override
+  String get adminShopInvoiceTakenTitle => 'Peças levadas (opcional)';
+
+  @override
+  String get adminShopInvoiceAddItemAction => 'Adicionar peça';
+
+  @override
+  String get adminShopInvoiceAddReturnedAction => 'Adicionar peça devolvida';
+
+  @override
+  String get adminShopInvoiceNoTakenItems => 'Sem peças levadas';
+
+  @override
+  String get adminShopInvoicePickerTitle => 'Selecionar peça';
+
+  @override
+  String get adminShopInvoicePickerEmpty =>
+      'Não há peças disponíveis para adicionar.';
+
+  @override
+  String get adminShopInvoiceUnitPriceLabel => 'Preço unitário (R\$)';
+
+  @override
+  String get adminShopInvoiceClientSection => 'Cliente (opcional)';
+
+  @override
+  String get adminShopInvoiceClientNone => 'Nenhuma';
+
+  @override
+  String get adminShopInvoiceClientRegistered => 'Cliente cadastrada';
+
+  @override
+  String get adminShopInvoiceClientFree => 'Outra pessoa';
+
+  @override
+  String get adminShopInvoiceClientPickAction => 'Escolher cliente';
+
+  @override
+  String get adminShopInvoiceClientClearAction => 'Remover cliente';
+
+  @override
+  String get adminShopInvoiceClientNameLabel => 'Nome da cliente';
+
+  @override
+  String get adminShopInvoiceClientPhoneLabel => 'WhatsApp (opcional)';
+
+  @override
+  String get adminShopInvoiceSupplierLabel => 'Fornecedor (opcional)';
+
+  @override
+  String get adminShopInvoiceNotesLabel => 'Observações (opcional)';
+
+  @override
+  String get adminShopInvoiceSaveAction => 'Salvar fatura';
+
+  @override
+  String get adminShopInvoiceCreated => 'Fatura registrada.';
+
+  @override
+  String get adminShopInvoiceLineIncrease => 'Aumentar quantidade';
+
+  @override
+  String get adminShopInvoiceLineDecrease => 'Diminuir quantidade';
+
+  @override
+  String get adminShopInvoiceLineRemove => 'Remover peça';
+
+  @override
+  String get adminShopInvoiceErrorItemsRequired =>
+      'Adicione pelo menos uma peça.';
+
+  @override
+  String get adminShopInvoiceErrorReturnedRequired =>
+      'Adicione pelo menos uma peça devolvida.';
+
+  @override
+  String get adminShopInvoiceErrorFutureDate => 'A data não pode ser futura.';
+
+  @override
+  String get adminShopInvoiceErrorTooManyLines =>
+      'O limite de itens por fatura foi excedido.';
+
+  @override
+  String get adminShopInvoiceErrorInvalidPrice => 'Informe um preço válido.';
+
+  @override
+  String get adminShopInvoiceErrorInvalidDiscount =>
+      'Informe um desconto válido.';
+
+  @override
+  String get adminShopInvoiceErrorDiscountExceedsTotal =>
+      'O desconto não pode superar o total.';
+
+  @override
+  String get adminShopInvoiceErrorPaymentRequired =>
+      'Escolha uma forma de pagamento.';
+
+  @override
+  String adminShopInvoiceErrorInsufficientStock(String product, int available) {
+    return 'Estoque insuficiente para $product (disponível: $available).';
+  }
+
+  @override
+  String adminShopInvoiceErrorProductInactive(String product) {
+    return '$product está desativado e não pode ser vendido nem devolvido.';
+  }
+
+  @override
+  String adminShopInvoiceErrorProductNotFound(String product) {
+    return 'Produto $product não encontrado.';
+  }
+
+  @override
+  String adminShopInvoiceErrorStockOverflow(String product) {
+    return 'O estoque de $product ultrapassa o limite permitido.';
+  }
+
+  @override
+  String adminShopInvoiceErrorDuplicateTagCode(String product, String code) {
+    return 'Não é possível reativar $product porque já existe outro produto ativo com o código $code. Edite primeiro o código da etiqueta antes de registrar a troca.';
+  }
+
+  @override
+  String get adminShopInvoiceErrorAlreadyVoided =>
+      'Esta fatura já foi cancelada.';
+
+  @override
+  String adminShopInvoiceErrorVoidInsufficientStock(
+    String product,
+    int available,
+  ) {
+    return 'Não é possível cancelar: estoque insuficiente para reverter $product (disponível: $available).';
+  }
+
+  @override
+  String get adminShopInvoiceSaveError =>
+      'Não foi possível salvar a fatura. Tente novamente.';
+
+  @override
+  String get adminShopInvoiceDetailTitle => 'Detalhes da fatura';
+
+  @override
+  String get adminShopInvoiceDetailNotFound => 'Não encontramos esta fatura.';
+
+  @override
+  String adminShopInvoiceDetailInvoiceDate(String date) {
+    return 'Data da fatura: $date';
+  }
+
+  @override
+  String adminShopInvoiceDetailCreatedAt(String date) {
+    return 'Registrada em $date';
+  }
+
+  @override
+  String adminShopInvoiceDetailVoidedAt(String date) {
+    return 'Cancelada em $date';
+  }
+
+  @override
+  String adminShopInvoiceDetailVoidReason(String reason) {
+    return 'Motivo: $reason';
+  }
+
+  @override
+  String get adminShopInvoiceVoidAction => 'Cancelar fatura';
+
+  @override
+  String get adminShopInvoiceVoidTitle => 'Cancelar fatura?';
+
+  @override
+  String get adminShopInvoiceVoidBody =>
+      'O estoque das peças será revertido de forma atômica. Esta ação não pode ser desfeita.';
+
+  @override
+  String get adminShopInvoiceVoidReasonLabel =>
+      'Motivo do cancelamento (opcional)';
+
+  @override
+  String get adminShopInvoiceVoidConfirm => 'Sim, cancelar';
+
+  @override
+  String get adminShopInvoiceVoidedSuccess => 'Fatura cancelada.';
+
+  @override
+  String get adminShopInvoiceVoidError =>
+      'Não foi possível cancelar a fatura. Tente novamente.';
+
+  @override
+  String get adminShopDetailHasInvoicesNote =>
+      'Este produto consta em faturas registradas e não pode ser excluído permanentemente. Você pode desativá-lo ou reativá-lo.';
+
+  @override
+  String get adminShopDeleteInUseError =>
+      'Este produto já consta em faturas e não pode ser excluído. Você pode desativá-lo em vez disso.';
 }
