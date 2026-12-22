@@ -32,7 +32,7 @@ flutter gen-l10n                 # regenerate lib/l10n/app_localizations*.dart f
 flutter build apk / flutter build ios
 ```
 
-The author works on more than one machine. On the current Mac (macOS 27, SDK at `/Users/juliangg/develop/flutter`, Flutter 3.47.7) `flutter`/`dart` run normally: build, analyze and test here. On an older Mac with macOS 13 (SDK at `/Users/macbookpro/Development/flutter`) Flutter fails with `VM initialization failed`, because it needs macOS 14+. If `flutter --version` fails, write the code carefully and let the author verify it on a supported machine.
+The author works on more than one machine. On the current Mac (macOS 27, SDK at `/Users/juliangg/develop/flutter`, Flutter 3.50.2) `flutter`/`dart` run normally: build, analyze and test here. On an older Mac with macOS 13 (SDK at `/Users/macbookpro/Development/flutter`) Flutter fails with `VM initialization failed`, because it needs macOS 14+. If `flutter --version` fails, write the code carefully and let the author verify it on a supported machine.
 
 Run `dart format lib test` rather than `dart format .`: the latter also reformats the git-ignored `build/` folder.
 
