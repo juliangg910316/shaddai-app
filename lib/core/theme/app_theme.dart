@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'app_text.dart';
 import 'brand_colors.dart';
@@ -12,6 +12,16 @@ class AppTheme {
   static final ThemeData light = _build(BrandColors.light, Brightness.light);
   static final ThemeData dark = _build(BrandColors.dark, Brightness.dark);
 
+  /// Las páginas cambian sin animación (spec 019, plan D-7): `go_router` ya
+  /// no animaba con el Material del SDK, que no reconocía; con `material_ui`
+  /// sí lo reconoce, y la migración no cambia lo que se ve (RF-8).
+  static final _pageTransitions = PageTransitionsTheme(
+    builders: {
+      for (final platform in TargetPlatform.values)
+        platform: const _NoPageTransitionsBuilder(),
+    },
+  );
+
   static ThemeData _build(BrandColors b, Brightness brightness) {
     final isDark = brightness == Brightness.dark;
     final base = ThemeData(useMaterial3: true, brightness: brightness);
@@ -20,6 +30,7 @@ class AppTheme {
       useMaterial3: true,
       brightness: brightness,
       scaffoldBackgroundColor: b.background,
+      pageTransitionsTheme: _pageTransitions,
       colorScheme: ColorScheme.fromSeed(
         seedColor: b.brand,
         brightness: brightness,
@@ -199,4 +210,21 @@ class AppTheme {
       titleLarge: title(sans.titleLarge),
     );
   }
+}
+
+/// Sin animación ni duración, como el `NoTransitionPage` de `go_router`.
+class _NoPageTransitionsBuilder extends PageTransitionsBuilder {
+  const _NoPageTransitionsBuilder();
+
+  @override
+  Duration get transitionDuration => Duration.zero;
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => child;
 }

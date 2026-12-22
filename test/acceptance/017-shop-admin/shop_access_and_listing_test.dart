@@ -1,6 +1,6 @@
 // Spec 017 — Acceso, seguridad de rutas, listado, búsqueda, filtros, tiempo
 // real, errores y no regresión del panel de admin (CA-1 a CA-8, CA-21).
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shaddai/data/models/shop_product_model.dart';
 

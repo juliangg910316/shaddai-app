@@ -49,9 +49,8 @@ jobs:
         run: dart format --output=none --set-exit-if-changed lib test
 
       - name: Análisis estático (flutter analyze)
-        # Errores y warnings hacen fallar el paso. Los "info" no (decidido 2026-12-21): Flutter 3.50 marca
-        # `package:flutter/material.dart` como obsoleto en favor de `material_ui`, y migrar es un cambio aparte.
-        run: flutter analyze --no-fatal-infos
+        # Errores, warnings e "info" hacen fallar el paso (spec 019).
+        run: flutter analyze
 
       - name: Tests (flutter test)
         run: flutter test

@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shaddai/core/preferences/preferences_logic.dart';
 import 'package:shaddai/features/preferences/providers/preferences_provider.dart';

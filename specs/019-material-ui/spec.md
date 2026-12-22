@@ -2,6 +2,8 @@
 Estado: aprobada
 
 > Enmienda aprobada por el autor el 2026-12-22 (durante el plan): RF-1 y CA-1 admiten un único puente aislado hacia el Material antiguo para el calendario de Reservas (ver «Casos límite»).
+>
+> Segunda enmienda aprobada por el autor el 2026-12-22 (durante la implementación): RF-8 admite que cambie la pantalla de dirección desconocida (ver «Casos límite»).
 
 ## Resumen
 Desde Flutter 3.47 los widgets Material y Cupertino ya no forman parte del núcleo del SDK: viven en los paquetes oficiales `material_ui` y `cupertino_ui`, y los imports antiguos (`package:flutter/material.dart` y las localizaciones Material/Cupertino del SDK) están marcados como obsoletos. Con Flutter 3.50.2 el análisis estático da 217 avisos por eso (93 en el código de la app, 120 en los tests, 4 en las herramientas), y el CI tuvo que dejar de fallar por los avisos de tipo «info».
@@ -43,7 +45,7 @@ Decisiones del autor (2026-12-21):
 - RF-5: CUANDO el CI analiza un PR, EL SISTEMA hace fallar el paso de análisis si hay cualquier error, aviso o «info».
 - RF-6: EL SISTEMA mantiene los tests de aceptación de las specs 016, 017 y 018 idénticos salvo la línea del import de Material, sustituida por la de `material_ui`.
 - RF-7: EL SISTEMA (la constitución) nombra `material_ui` y `cupertino_ui` como parte de Flutter en el principio 1, «Stack mínimo».
-- RF-8: EL SISTEMA conserva la apariencia y el comportamiento de todas las pantallas en Web y en Android/iOS, en tema claro y oscuro y en español y portugués: toda la batería de tests existente pasa sin cambiar ninguna comprobación.
+- RF-8: EL SISTEMA conserva la apariencia y el comportamiento de todas las pantallas (salvo la de dirección desconocida, ver «Casos límite») en Web y en Android/iOS, en tema claro y oscuro y en español y portugués: toda la batería de tests existente pasa sin cambiar ninguna comprobación.
 
 ## Requisitos no funcionales
 - RNF-1: Sin más dependencias nuevas que `material_ui` y `cupertino_ui`, en versiones compatibles con Flutter 3.50.2 y con las dependencias actuales (sin forzar actualizaciones de otros paquetes).
@@ -61,6 +63,7 @@ Sin cambios: mismas rutas, misma barra inferior en Android/iOS, misma landing co
 - **Localizaciones generadas:** los archivos de localización que genera Flutter también usan una localización obsoleta; tras regenerarlos (al cambiar un `.arb`) no deben volver a aparecer avisos.
 - **Herramientas del repositorio** (generadores de icono, splash, imagen OG, capturas de tienda): también se migran; deben seguir generando las mismas imágenes.
 - **Dependencias de terceros con el Material antiguo** (decisión del autor, 2026-12-22): el calendario de Reservas viene de un paquete que aún usa el Material antiguo y, sin un ancestro de ese Material, sus flechas de mes fallan. Se envuelve solo ese calendario en un puente aislado (un único archivo con el único import antiguo del proyecto, silenciado y explicado), que se retirará cuando ese paquete publique una versión migrada. Ningún otro paquete de terceros que pinte la app lo necesita.
+- **Pantalla de dirección desconocida** (decisión del autor, 2026-12-22): al abrir una dirección que no existe se ve la pantalla por defecto de `go_router`, que al reconocer la app migrada pasa a su versión Material («Page Not Found» en una barra superior y un botón de texto «Home»). Se acepta ese cambio; sigue en inglés y llevando al inicio, como antes.
 - **Símbolos sin equivalente directo:** si algún símbolo del SDK obsoleto no tiene un sustituto con el mismo comportamiento en `material_ui`/`cupertino_ui`, se para y se pregunta al autor (no se cambia el comportamiento para esquivarlo).
 - **Tests de aceptación de specs anteriores a la 016:** no existen carpetas de aceptación previas; los tests de la app anteriores los migra el Dev como cualquier otro archivo.
 - **Rama con trabajo en paralelo:** un archivo nuevo que alguien añada con el import antiguo hará fallar el CI estricto (comportamiento esperado, RF-5).
@@ -76,7 +79,7 @@ Sin cambios: mismas rutas, misma barra inferior en Android/iOS, misma landing co
 - CA-8 (RF-6): Dado el historial de git, cuando se compara cada test de aceptación de las specs 016–018 con su versión anterior a esta spec, entonces la única diferencia es la línea del import de Material.
 - CA-9 (RF-7): Dada la constitución, cuando se lee el principio 1, entonces nombra `material_ui` y `cupertino_ui` como parte de Flutter.
 - CA-10 (RF-8): Dado el proyecto migrado, cuando se ejecuta toda la batería de tests, entonces pasa entera, y el diff de los tests existentes solo cambia imports (y nombres de símbolos si el análisis lo exige).
-- CA-11 (RF-8, **recorrido manual**): Dada la app en Android/iOS y en Web (`--web-port 5050`), en tema claro y oscuro, en español y portugués, y en Web por debajo y por encima de 900 px, cuando el autor recorre Inicio/landing, Servicios, Reservas (reservar y editar), Perfil y el panel de la admin (agenda con su selector de fecha, clientas, ajustes, cierres, tienda y facturas), entonces todo se ve y se comporta igual que antes.
+- CA-11 (RF-8, **recorrido manual**): Dada la app en Android/iOS y en Web (`--web-port 5050`), en tema claro y oscuro, en español y portugués, y en Web por debajo y por encima de 900 px, cuando el autor recorre Inicio/landing, Servicios, Reservas (reservar y editar), Perfil y el panel de la admin (agenda con su selector de fecha, clientas, ajustes, cierres, tienda y facturas), entonces todo se ve y se comporta igual que antes (salvo la pantalla de dirección desconocida, ver «Casos límite»).
 - CA-12 (caso límite, **recorrido manual**): Dadas las herramientas de generación de imágenes, cuando el autor las ejecuta, entonces producen las mismas imágenes que antes (sin diff en los archivos generados).
 
 ## Fuera de alcance

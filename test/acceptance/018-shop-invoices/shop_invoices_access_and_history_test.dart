@@ -1,7 +1,7 @@
 // Spec 018 — Pestañas de Tienda (Stock / Facturas), seguridad de rutas,
 // historial con resumen, estados vacíos, búsqueda, filtros combinados, errores,
 // tiempo real y no regresión del panel de admin (CA-1 a CA-6, CA-20).
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shaddai/data/models/shop_invoice_model.dart';
 import 'package:shaddai/data/models/shop_product_model.dart';

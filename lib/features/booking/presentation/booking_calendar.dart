@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:table_calendar/table_calendar.dart';
@@ -6,6 +6,7 @@ import 'package:table_calendar/table_calendar.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/theme/brand_colors.dart';
 import '../../../core/utils/capitalize.dart';
+import '../../../core/widgets/legacy_material_bridge.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../services/presentation/price_list_notices.dart';
 import '../logic/booking_edit.dart';
@@ -100,100 +101,105 @@ class _BookingCalendarState extends ConsumerState<BookingCalendar> {
     var focused = _focused ?? day ?? window.first;
     if (!inRange(focused)) focused = day ?? window.first;
 
-    return TableCalendar(
-      locale: l10n.localeName,
-      firstDay: _local(first),
-      lastDay: _local(last),
-      focusedDay: _local(focused),
-      startingDayOfWeek: StartingDayOfWeek.monday,
-      availableGestures: AvailableGestures.horizontalSwipe,
-      rowHeight: 48,
-      daysOfWeekHeight: 22,
-      selectedDayPredicate: (d) => day != null && isSameDay(_local(day), d),
-      enabledDayPredicate: (d) => selectable(_salon(d)),
-      onDaySelected: (selected, _) {
-        final next = _salon(selected);
-        setState(() => _focused = next);
-        ref.read(bookingSelectionProvider.notifier).selectDay(next);
-      },
-      onPageChanged: (page) => _focused = _salon(page),
-      // Flechas y mes de al menos 48 px de alto, para tocarlos (RNF-2).
-      headerStyle: HeaderStyle(
-        formatButtonVisible: false,
-        titleCentered: true,
-        headerPadding: const EdgeInsets.only(bottom: 8),
-        leftChevronIcon: Icon(
-          Icons.chevron_left,
-          color: brand.accentIcon,
-          semanticLabel: material.previousMonthTooltip,
+    // Las flechas de `table_calendar` usan el Material antiguo (spec 019, D-5).
+    return LegacyMaterialBridge(
+      child: TableCalendar(
+        locale: l10n.localeName,
+        firstDay: _local(first),
+        lastDay: _local(last),
+        focusedDay: _local(focused),
+        startingDayOfWeek: StartingDayOfWeek.monday,
+        availableGestures: AvailableGestures.horizontalSwipe,
+        rowHeight: 48,
+        daysOfWeekHeight: 22,
+        selectedDayPredicate: (d) => day != null && isSameDay(_local(day), d),
+        enabledDayPredicate: (d) => selectable(_salon(d)),
+        onDaySelected: (selected, _) {
+          final next = _salon(selected);
+          setState(() => _focused = next);
+          ref.read(bookingSelectionProvider.notifier).selectDay(next);
+        },
+        onPageChanged: (page) => _focused = _salon(page),
+        // Flechas y mes de al menos 48 px de alto, para tocarlos (RNF-2).
+        headerStyle: HeaderStyle(
+          formatButtonVisible: false,
+          titleCentered: true,
+          headerPadding: const EdgeInsets.only(bottom: 8),
+          leftChevronIcon: Icon(
+            Icons.chevron_left,
+            color: brand.accentIcon,
+            semanticLabel: material.previousMonthTooltip,
+          ),
+          rightChevronIcon: Icon(
+            Icons.chevron_right,
+            color: brand.accentIcon,
+            semanticLabel: material.nextMonthTooltip,
+          ),
+          leftChevronPadding: const EdgeInsets.all(12),
+          rightChevronPadding: const EdgeInsets.all(12),
+          leftChevronMargin: EdgeInsets.zero,
+          rightChevronMargin: EdgeInsets.zero,
         ),
-        rightChevronIcon: Icon(
-          Icons.chevron_right,
-          color: brand.accentIcon,
-          semanticLabel: material.nextMonthTooltip,
-        ),
-        leftChevronPadding: const EdgeInsets.all(12),
-        rightChevronPadding: const EdgeInsets.all(12),
-        leftChevronMargin: EdgeInsets.zero,
-        rightChevronMargin: EdgeInsets.zero,
-      ),
-      calendarBuilders: CalendarBuilders(
-        // "Noviembre de 2026" / "Novembro de 2026".
-        headerTitleBuilder: (context, month) => SizedBox(
-          height: 48,
-          child: Center(
-            child: Text(
-              capitalizeFirst(DateFormat.yMMMM(l10n.localeName).format(month)),
-              textAlign: TextAlign.center,
-              style: AppText.serif(
-                size: 18,
-                color: brand.inkStrong,
-                spacing: 0.5,
+        calendarBuilders: CalendarBuilders(
+          // "Noviembre de 2026" / "Novembro de 2026".
+          headerTitleBuilder: (context, month) => SizedBox(
+            height: 48,
+            child: Center(
+              child: Text(
+                capitalizeFirst(
+                  DateFormat.yMMMM(l10n.localeName).format(month),
+                ),
+                textAlign: TextAlign.center,
+                style: AppText.serif(
+                  size: 18,
+                  color: brand.inkStrong,
+                  spacing: 0.5,
+                ),
               ),
             ),
           ),
         ),
-      ),
-      daysOfWeekStyle: DaysOfWeekStyle(
-        // Inicial del día en el idioma activo: L M X… / S T Q…
-        dowTextFormatter: (date, locale) =>
-            DateFormat.E(locale).format(date)[0].toUpperCase(),
-        weekdayStyle: AppText.sans(
-          size: 10,
-          color: brand.inkMuted,
-          spacing: 0.8,
+        daysOfWeekStyle: DaysOfWeekStyle(
+          // Inicial del día en el idioma activo: L M X… / S T Q…
+          dowTextFormatter: (date, locale) =>
+              DateFormat.E(locale).format(date)[0].toUpperCase(),
+          weekdayStyle: AppText.sans(
+            size: 10,
+            color: brand.inkMuted,
+            spacing: 0.8,
+          ),
+          weekendStyle: AppText.sans(
+            size: 10,
+            color: brand.accentText,
+            spacing: 0.8,
+          ),
         ),
-        weekendStyle: AppText.sans(
-          size: 10,
-          color: brand.accentText,
-          spacing: 0.8,
-        ),
-      ),
-      calendarStyle: CalendarStyle(
-        cellMargin: const EdgeInsets.all(4),
-        defaultTextStyle: AppText.sans(size: 14, color: brand.ink),
-        weekendTextStyle: AppText.sans(size: 14, color: brand.accentText),
-        // Días de otro mes y días que no se pueden elegir: más suaves, pero
-        // legibles.
-        outsideTextStyle: AppText.sans(size: 14, color: brand.inkMuted),
-        disabledTextStyle: AppText.sans(
-          size: 14,
-          weight: FontWeight.w300,
-          color: brand.inkMuted,
-        ),
-        todayDecoration: BoxDecoration(
-          color: brand.accent.withValues(alpha: 0.28),
-          shape: BoxShape.circle,
-        ),
-        todayTextStyle: AppText.sans(size: 14, color: brand.inkStrong),
-        selectedDecoration: BoxDecoration(
-          color: brand.brand,
-          shape: BoxShape.circle,
-        ),
-        selectedTextStyle: AppText.sans(
-          size: 14,
-          weight: FontWeight.w500,
-          color: brand.onBrand,
+        calendarStyle: CalendarStyle(
+          cellMargin: const EdgeInsets.all(4),
+          defaultTextStyle: AppText.sans(size: 14, color: brand.ink),
+          weekendTextStyle: AppText.sans(size: 14, color: brand.accentText),
+          // Días de otro mes y días que no se pueden elegir: más suaves, pero
+          // legibles.
+          outsideTextStyle: AppText.sans(size: 14, color: brand.inkMuted),
+          disabledTextStyle: AppText.sans(
+            size: 14,
+            weight: FontWeight.w300,
+            color: brand.inkMuted,
+          ),
+          todayDecoration: BoxDecoration(
+            color: brand.accent.withValues(alpha: 0.28),
+            shape: BoxShape.circle,
+          ),
+          todayTextStyle: AppText.sans(size: 14, color: brand.inkStrong),
+          selectedDecoration: BoxDecoration(
+            color: brand.brand,
+            shape: BoxShape.circle,
+          ),
+          selectedTextStyle: AppText.sans(
+            size: 14,
+            weight: FontWeight.w500,
+            color: brand.onBrand,
+          ),
         ),
       ),
     );

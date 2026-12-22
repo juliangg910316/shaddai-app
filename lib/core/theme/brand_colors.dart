@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Colores de la marca Studio Shaddai como tokens con versión clara y oscura
 /// (spec 001, RF-14).

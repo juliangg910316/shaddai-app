@@ -25,7 +25,7 @@ Source comments and user-facing strings are Spanish; UI text belongs in ARB file
 flutter pub get
 flutter run                      # device/emulator
 flutter run -d chrome --web-port 5050   # Web: always port 5050 (Google sign-in only accepts registered origins; macOS AirPlay takes 5000)
-flutter analyze                  # lint (flutter_lints)
+flutter analyze                  # lint (flutter_lints); must report nothing, not even infos
 flutter test                     # all tests
 flutter test test/app/app_locale_test.dart --plain-name "some test name"   # single test
 flutter gen-l10n                 # regenerate lib/l10n/app_localizations*.dart from the .arb files
@@ -47,6 +47,13 @@ Feature-first layering. Three layers, strictly one-directional (`features → da
 - **`lib/data/`** — the only place that touches Firebase. `models/` hold `fromMap`/`toMap`/`copyWith` mapping; `repositories/` (`auth`, `user`, `booking`, `config`) wrap Firestore/Auth calls; `AgendaFunctions` (`agenda_functions.dart`, spec 012) wraps the agenda callables. Every repository takes an optional `FirebaseFirestore`/`FirebaseAuth` constructor arg defaulting to `.instance` — this is the seam for injecting fakes in tests. Never call `FirebaseFirestore.instance` from a feature/view.
 - **`lib/features/<feature>/`** — `providers/` (Riverpod state + controllers) and `presentation/` (widgets). Views read providers; providers own repositories.
 - **`lib/core/`** — `router/app_router.dart`; `theme/` (`AppTheme.light/dark`, `BrandColors` tokens read with `context.brand`, `AppText`, WCAG contrast helpers, system bar style); `preferences/` (pure theme/language rules); `utils/` (`weekdayKey`, `capitalizeFirst`); `platform/` (`isWebProvider`, use it instead of reading `kIsWeb` in views; `externalLinkLauncherProvider`, which opens web links in a new tab and `tel:`/`mailto:` in the same one, and never surfaces a launch error); `widgets/` (shared widgets, including `BrandLogo`, the Studio Shaddai SVG seal shared with shaddai-web).
+
+### Material and Cupertino (spec 019)
+
+The UI comes from the decoupled packages: import `package:material_ui/material_ui.dart`, never `package:flutter/material.dart` (deprecated; an acceptance test fails on it). The localization delegates in `main.dart` are `GlobalMaterialLocalizations` from `material_ui`, `GlobalCupertinoLocalizations` from `cupertino_ui` and `GlobalWidgetsLocalizations` from `flutter_localizations`. `flutter gen-l10n` picks the `material_ui` import by itself.
+
+- **The only exception** is `LegacyMaterialBridge` (`lib/core/widgets/legacy_material_bridge.dart`), which wraps the booking calendar: `table_calendar` 3.3.0 still draws its month arrows with the SDK's Material and needs that `Material` and `Theme` above it. Don't use it anywhere else. Delete it (and its exception in spec 019, CA-1) when `table_calendar` publishes a version that uses `material_ui`.
+- **Pages change without animation on purpose** (`pageTransitionsTheme` in `AppTheme`, spec 019, plan D-7). `go_router` didn't recognise the SDK's `MaterialApp` and never animated; with `material_ui` it does, and the animation left the previous page under the new one, duplicating notices. `test/core/router/page_transitions_test.dart` covers it.
 
 ### Theme and colors
 
@@ -165,7 +172,7 @@ Work follows SDD as taught in the Big School course "Desarrollo con IA" (same se
 - **Roles** (`.claude/agents/`, decided 2026-12-17, same model as SpinStreak): PM (`claude --agent pm`, Opus) writes spec, plan and tasks, launches the others and is the only one who updates `MEMORY.md` and the states; `qa-aceptacion` (Opus) writes `test/acceptance/NNN-nombre/` and `functions/test/acceptance/NNN-nombre/` without reading `lib/` or `functions/src/`; `dev` (Sonnet; Orca workers with `--model sonnet`) implements one task; `validador` (Opus) is read-only. The hook `.claude/hooks/proteger_tests_aceptacion.py` enforces it and blocks `firebase deploy` for every agent.
 - Files: `docs/constitution.md` (non-negotiable principles), `docs/ESPECIFICACION.md` (global vision + common requirements), `specs/NNN-nombre/{spec,plan,tasks}.md`.
 - **Tests first** (author's decision, 2026-10-20): each task writes its tests first (red), then the code (green). Never advance with failing tests. Fakes for Firebase are injected through the repository constructors; never hit real Firebase from a test. Nobody but QA touches the acceptance test folders.
-- Gate for every task: `dart format lib test` with no changes, `flutter analyze` with no errors or warnings, `flutter test` green (and `npm test` + `npm run build` in `functions/` if it changed). GitHub Actions checks it on every PR (`.github/workflows/ci.yml`).
+- Gate for every task: `dart format lib test` with no changes, `flutter analyze` with no errors, warnings or infos, `flutter test` green (and `npm test` + `npm run build` in `functions/` if it changed). GitHub Actions checks it on every PR (`.github/workflows/ci.yml`), where an info also fails the analysis step.
 - Fixes and refactors that don't change behaviour don't need a spec.
 - Never deploy, push or open a PR unless the author asks; never commit unless asked (Orca workers commit on their own branch).
 
