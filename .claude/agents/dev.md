@@ -31,7 +31,7 @@ un worktree hijo, con este archivo indicado en la tarea): las reglas son las mis
    - Si cambian los `.arb`: añade las claves al final **como texto** (nunca reescribas el archivo con
      `json.dump`), en ES y PT, y ejecuta `flutter gen-l10n`.
 5. Ejecuta `dart format lib test` (no `dart format .`, que formatea `build/`), `flutter analyze` (sin
-   errores ni avisos) y `flutter test`: los tests de tu tarea en verde y los de aceptación de los RF que
+   errores, avisos ni «info») y `flutter test`: los tests de tu tarea en verde y los de aceptación de los RF que
    completa esta tarea también. Si tocaste `functions/`: `cd functions && npm test && npm run build`.
 6. **Nunca modifiques `test/acceptance/` ni `functions/test/acceptance/`** (el hook lo bloquea) ni le
    pidas cambios a QA: si un test de aceptación te parece incorrecto, devuélvelo como pregunta al PM.

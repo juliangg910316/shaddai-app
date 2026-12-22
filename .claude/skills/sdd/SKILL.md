@@ -112,7 +112,7 @@ Una sola tarea cada vez:
 1. Escribe primero los tests de la tarea (en `test/` replicando `lib/`, o en `functions/test/`) y ejecútalos: deben fallar (rojo).
 2. Escribe el código hasta que pasen (verde). Prohibido avanzar con tests en rojo.
 3. Si cambian los `.arb`, añade las claves al final como texto y ejecuta `flutter gen-l10n`. Si cambia una regla compartida, Dart y TypeScript a la vez, con su caso en `test/fixtures/`. Si cambian las reglas (excepción: pregunta antes), actualiza `rules-check.md`.
-4. `dart format lib test` → `flutter analyze` sin errores ni avisos → `flutter test` (los de la tarea y los de aceptación de los RF que completa, en verde) → si tocó `functions/`, `npm test` y `npm run build`.
+4. `dart format lib test` → `flutter analyze` sin errores, avisos ni «info» → `flutter test` (los de la tarea y los de aceptación de los RF que completa, en verde) → si tocó `functions/`, `npm test` y `npm run build`.
 5. Marca la tarea y PARA.
 
 Nunca modifiques los tests de aceptación. Si uno te parece incorrecto, para y dilo. Firebase en los tests: los repositorios reciben `FirebaseFirestore`/`FirebaseAuth` por constructor; en los tests se inyectan fakes.
