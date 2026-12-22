@@ -9,6 +9,7 @@ import 'package:shaddai/features/shop/presentation/admin_shop_product_detail_vie
 import 'package:shaddai/features/shop/presentation/shop_widgets.dart';
 import 'package:shaddai/l10n/app_localizations.dart';
 
+import '../../../helpers/fake_error_reporter.dart';
 import '../../../helpers/fake_shop.dart';
 import '../../../helpers/pump_app.dart';
 
@@ -27,6 +28,7 @@ ShopProductModel _product({
   String? notes = 'Tela fresca',
   List<ShopProductImage> images = const [],
   bool isActive = true,
+  bool hasInvoices = false,
   DateTime? createdAt,
   DateTime? updatedAt,
 }) {
@@ -45,6 +47,7 @@ ShopProductModel _product({
     notes: notes,
     images: images,
     isActive: isActive,
+    hasInvoices: hasInvoices,
     createdAt: createdAt ?? DateTime.utc(2026, 12, 10, 14, 0),
     updatedAt: updatedAt ?? DateTime.utc(2026, 12, 11, 16, 30),
   );
@@ -515,6 +518,94 @@ void main() {
         imageRepo.completer.complete();
         await tester.pumpAndSettle();
         expect(find.text('route-shop-list'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'producto activo con hasInvoices oculta Eliminar, conserva Editar y Desactivar y muestra nota',
+      (tester) async {
+        final repo = FakeShopProductRepository(
+          initial: [_product(isActive: true, hasInvoices: true)],
+        );
+
+        await pumpApp(
+          tester,
+          router: _detailTestRouter(),
+          shopProductRepository: repo,
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const ValueKey('shop-detail-delete')), findsNothing);
+        expect(find.byKey(const ValueKey('shop-detail-edit')), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('shop-detail-deactivate')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('shop-detail-has-invoices-note')),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
+      'producto desactivado con hasInvoices oculta Eliminar, conserva Reactivar y muestra nota',
+      (tester) async {
+        final repo = FakeShopProductRepository(
+          initial: [_product(isActive: false, hasInvoices: true)],
+        );
+
+        await pumpApp(
+          tester,
+          router: _detailTestRouter(),
+          shopProductRepository: repo,
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const ValueKey('shop-detail-delete')), findsNothing);
+        expect(find.byKey(const ValueKey('shop-detail-edit')), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('shop-detail-reactivate')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('shop-detail-has-invoices-note')),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
+      'concurrencia: si delete lanza ShopProductInUseException, avisa al usuario sin navegar ni reportar error',
+      (tester) async {
+        final reporter = FakeErrorReporter();
+        final repo = FakeShopProductRepository(
+          initial: [_product(hasInvoices: false)],
+        )..inUseError = const ShopProductInUseException();
+
+        await pumpApp(
+          tester,
+          router: _detailTestRouter(),
+          errorReporter: reporter,
+          shopProductRepository: repo,
+        );
+        await tester.pumpAndSettle();
+
+        final deleteButton = find.byKey(const ValueKey('shop-detail-delete'));
+        await tester.ensureVisible(deleteButton);
+        await tester.tap(deleteButton);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('shop-delete-confirm')));
+        await tester.pumpAndSettle();
+
+        final l10n = await AppLocalizations.delegate.load(const Locale('es'));
+        expect(
+          find.text(l10n.adminShopDeleteInUseError),
+          findsAtLeastNWidgets(1),
+        );
+        expect(find.text('route-shop-list'), findsNothing);
+        expect(repo.currentProducts, hasLength(1));
+        expect(reporter.records, isEmpty);
       },
     );
   });

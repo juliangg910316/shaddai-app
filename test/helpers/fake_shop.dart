@@ -18,6 +18,7 @@ class FakeShopProductRepository implements ShopProductRepository {
   Object? saveError;
   Object? setActiveError;
   Object? deleteError;
+  Object? inUseError;
   Completer<void>? saveCompleter;
   Completer<void>? actionCompleter;
 
@@ -130,10 +131,34 @@ class FakeShopProductRepository implements ShopProductRepository {
   @override
   Future<void> delete(String id) async {
     if (actionCompleter != null) await actionCompleter!.future;
+    if (inUseError != null) throw inUseError!;
     if (deleteError != null) throw deleteError!;
     final index = _products.indexWhere((p) => p.id == id);
     if (index < 0) throw const ShopProductNotFoundException();
+    if (_products[index].hasInvoices) {
+      throw const ShopProductInUseException();
+    }
     _products.removeAt(index);
+    emit(List.of(_products));
+  }
+
+  /// Actualiza el producto simulando la escritura atómica de una Cloud
+  /// Function (stock, activación y marca `hasInvoices`, spec 018).
+  void applyServerProductUpdate(
+    String id, {
+    int? stock,
+    bool? isActive,
+    bool? hasInvoices,
+    DateTime? updatedAt,
+  }) {
+    final index = _products.indexWhere((p) => p.id == id);
+    if (index < 0) return;
+    _products[index] = _products[index].copyWith(
+      stock: stock,
+      isActive: isActive,
+      hasInvoices: hasInvoices,
+      updatedAt: updatedAt,
+    );
     emit(List.of(_products));
   }
 }

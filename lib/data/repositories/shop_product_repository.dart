@@ -12,6 +12,11 @@ class ShopProductNotFoundException implements Exception {
   const ShopProductNotFoundException();
 }
 
+/// El producto ya figura en alguna factura y no puede eliminarse (spec 018).
+class ShopProductInUseException implements Exception {
+  const ShopProductInUseException();
+}
+
 /// Acceso a la colección `shopProducts` en Firestore (spec 017, plan § 9.2).
 class ShopProductRepository {
   ShopProductRepository({FirebaseFirestore? firestore})
@@ -111,11 +116,28 @@ class ShopProductRepository {
     });
   }
 
-  /// Elimina permanentemente un producto de Firestore.
+  /// Elimina permanentemente un producto de Firestore. Lanza
+  /// [ShopProductInUseException] si tiene facturas asociadas (spec 018, RF-26).
   Future<void> delete(String id) async {
     final docRef = _collection.doc(id);
     final doc = await docRef.get();
-    if (!doc.exists) throw const ShopProductNotFoundException();
-    await docRef.delete();
+    final data = doc.data();
+    if (!doc.exists || data == null) {
+      throw const ShopProductNotFoundException();
+    }
+    if (data['hasInvoices'] == true) {
+      throw const ShopProductInUseException();
+    }
+    try {
+      await docRef.delete();
+    } on FirebaseException catch (error) {
+      if (error.code == 'permission-denied') {
+        final latest = await docRef.get();
+        if (latest.data()?['hasInvoices'] == true) {
+          throw const ShopProductInUseException();
+        }
+      }
+      rethrow;
+    }
   }
 }

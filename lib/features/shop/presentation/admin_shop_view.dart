@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../core/platform/platform_provider.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/theme/brand_colors.dart';
 import '../../../core/widgets/app_widgets.dart';
@@ -11,12 +13,18 @@ import '../../services/logic/price_list_view_logic.dart';
 import '../../services/presentation/price_list_notices.dart';
 import '../logic/shop_catalog_logic.dart';
 import '../providers/shop_provider.dart';
+import 'admin_shop_invoices_tab.dart';
 import 'shop_widgets.dart';
 
-/// Vista principal de Stock de tienda en el panel de administración
-/// (spec 017, RF-4 a RF-10, RNF-1 a RNF-4, RNF-6).
+/// Pestañas disponibles en Tienda del panel de administración (spec 018, RF-1).
+enum ShopTab { stock, invoices }
+
+/// Vista principal de Tienda en el panel de administración (Stock y Facturas)
+/// (specs 017 y 018, RF-1, RF-4 a RF-10, RNF-1 a RNF-4, RNF-6).
 class AdminShopView extends ConsumerStatefulWidget {
-  const AdminShopView({super.key});
+  const AdminShopView({super.key, this.initialTab = ShopTab.stock});
+
+  final ShopTab initialTab;
 
   @override
   ConsumerState<AdminShopView> createState() => _AdminShopViewState();
@@ -24,19 +32,39 @@ class AdminShopView extends ConsumerStatefulWidget {
 
 class _AdminShopViewState extends ConsumerState<AdminShopView> {
   late final TextEditingController _searchController;
+  late ShopTab _activeTab;
 
   @override
   void initState() {
     super.initState();
+    _activeTab = widget.initialTab;
     _searchController = TextEditingController(
       text: ref.read(shopCatalogFilterProvider).query,
     );
   }
 
   @override
+  void didUpdateWidget(covariant AdminShopView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialTab != widget.initialTab) {
+      _activeTab = widget.initialTab;
+    }
+  }
+
+  @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _selectTab(ShopTab tab) {
+    if (ref.read(isWebProvider)) {
+      context.go(tab == ShopTab.stock ? '/admin/shop' : '/admin/shop/invoices');
+      return;
+    }
+    if (_activeTab != tab) {
+      setState(() => _activeTab = tab);
+    }
   }
 
   void _clearSearch() {
@@ -53,95 +81,238 @@ class _AdminShopViewState extends ConsumerState<AdminShopView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final brand = context.brand;
-    final allProductsAsync = ref.watch(shopProductsStreamProvider);
-    final filteredAsync = ref.watch(filteredShopProductsProvider);
-    final filter = ref.watch(shopCatalogFilterProvider);
-    final summary = ref.watch(shopInventorySummaryProvider);
+    final showLabeledInvoiceAdd =
+        MediaQuery.sizeOf(context).width >= 480 &&
+        MediaQuery.textScalerOf(context).scale(1) <= 1.3;
 
     return Scaffold(
       backgroundColor: brand.background,
       appBar: AppBar(
-        title: Text(l10n.adminShopTitle),
+        title: Text(
+          _activeTab == ShopTab.stock
+              ? l10n.adminShopTitle
+              : l10n.adminShopTabInvoices,
+        ),
         actions: [
-          IconButton(
-            key: const ValueKey('shop-add-product'),
-            tooltip: l10n.adminShopAddAction,
-            icon: const Icon(Icons.add),
-            onPressed: () => openAdminPage(context, ref, '/admin/shop/new'),
-          ),
+          if (_activeTab == ShopTab.stock)
+            IconButton(
+              key: const ValueKey('shop-add-product'),
+              tooltip: l10n.adminShopAddAction,
+              icon: const Icon(Icons.add),
+              onPressed: () => openAdminPage(context, ref, '/admin/shop/new'),
+            )
+          else if (showLabeledInvoiceAdd)
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: FilledButton.icon(
+                key: const ValueKey('shop-invoice-add'),
+                onPressed: () =>
+                    openAdminPage(context, ref, '/admin/shop/invoices/new'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: brand.brand,
+                  foregroundColor: brand.onPhoto,
+                  minimumSize: const Size(48, 48),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
+                ),
+                icon: const Icon(Icons.post_add_outlined),
+                label: Text(
+                  l10n.adminShopInvoicesAddAction,
+                  style: AppText.sans(
+                    size: 14,
+                    weight: FontWeight.w600,
+                    color: brand.onPhoto,
+                  ),
+                ),
+              ),
+            )
+          else
+            IconButton(
+              key: const ValueKey('shop-invoice-add'),
+              tooltip: l10n.adminShopInvoicesAddAction,
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              icon: const Icon(Icons.post_add_outlined),
+              onPressed: () =>
+                  openAdminPage(context, ref, '/admin/shop/invoices/new'),
+            ),
         ],
       ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 960),
-          child: filteredAsync.when(
-            loading: () =>
-                const Center(child: CircularProgressIndicator(strokeWidth: 2)),
-            error: (err, _) {
-              debugPrint('Error al cargar el stock de tienda: $err');
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: AppNotice(
-                    message: l10n.adminShopLoadError,
-                    actions: [
-                      AppNoticeButton(
-                        key: const ValueKey('shop-retry'),
-                        label: l10n.adminShopRetry,
-                        onPressed: () =>
-                            ref.invalidate(shopProductsStreamProvider),
-                      ),
-                    ],
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _ShopTabBar(activeTab: _activeTab, onSelect: _selectTab),
+              Expanded(
+                child: _activeTab == ShopTab.stock
+                    ? _buildStockBody(context, l10n)
+                    : const AdminShopInvoicesTab(),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStockBody(BuildContext context, AppLocalizations l10n) {
+    final allProductsAsync = ref.watch(shopProductsStreamProvider);
+    final filteredAsync = ref.watch(filteredShopProductsProvider);
+    final filter = ref.watch(shopCatalogFilterProvider);
+    final summary = ref.watch(shopInventorySummaryProvider);
+
+    return filteredAsync.when(
+      loading: () =>
+          const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+      error: (err, _) {
+        debugPrint('Error al cargar el stock de tienda: $err');
+        return Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: AppNotice(
+              message: l10n.adminShopLoadError,
+              actions: [
+                AppNoticeButton(
+                  key: const ValueKey('shop-retry'),
+                  label: l10n.adminShopRetry,
+                  onPressed: () => ref.invalidate(shopProductsStreamProvider),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+      data: (products) {
+        final allProducts = allProductsAsync.value ?? const [];
+        final wantActive = filter.status == ShopStatusFilter.active;
+        final hasAnyInStatus = allProducts.any((p) => p.isActive == wantActive);
+
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+          children: [
+            _InventorySummaryCard(summary: summary),
+            const SizedBox(height: 16),
+            _SearchField(
+              controller: _searchController,
+              query: filter.query,
+              onChanged: (value) =>
+                  ref.read(shopCatalogFilterProvider.notifier).setQuery(value),
+              onClear: _clearSearch,
+            ),
+            const SizedBox(height: 12),
+            _FilterBar(filter: filter),
+            const SizedBox(height: 16),
+            if (products.isEmpty)
+              _EmptyOrNoResultsState(
+                status: filter.status,
+                hasAnyInStatus: hasAnyInStatus,
+                onAddProduct: () =>
+                    openAdminPage(context, ref, '/admin/shop/new'),
+                onClearFilters: _clearAllFilters,
+              )
+            else
+              for (var i = 0; i < products.length; i++) ...[
+                if (i > 0) const SizedBox(height: 12),
+                _ProductCard(
+                  product: products[i],
+                  onTap: () => openAdminPage(
+                    context,
+                    ref,
+                    '/admin/shop/${products[i].id}',
                   ),
                 ),
-              );
-            },
-            data: (products) {
-              final allProducts = allProductsAsync.value ?? const [];
-              final wantActive = filter.status == ShopStatusFilter.active;
-              final hasAnyInStatus = allProducts.any(
-                (p) => p.isActive == wantActive,
-              );
+              ],
+          ],
+        );
+      },
+    );
+  }
+}
 
-              return ListView(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-                children: [
-                  _InventorySummaryCard(summary: summary),
-                  const SizedBox(height: 16),
-                  _SearchField(
-                    controller: _searchController,
-                    query: filter.query,
-                    onChanged: (value) => ref
-                        .read(shopCatalogFilterProvider.notifier)
-                        .setQuery(value),
-                    onClear: _clearSearch,
-                  ),
-                  const SizedBox(height: 12),
-                  _FilterBar(filter: filter),
-                  const SizedBox(height: 16),
-                  if (products.isEmpty)
-                    _EmptyOrNoResultsState(
-                      status: filter.status,
-                      hasAnyInStatus: hasAnyInStatus,
-                      onAddProduct: () =>
-                          openAdminPage(context, ref, '/admin/shop/new'),
-                      onClearFilters: _clearAllFilters,
-                    )
-                  else
-                    for (var i = 0; i < products.length; i++) ...[
-                      if (i > 0) const SizedBox(height: 12),
-                      _ProductCard(
-                        product: products[i],
-                        onTap: () => openAdminPage(
-                          context,
-                          ref,
-                          '/admin/shop/${products[i].id}',
-                        ),
-                      ),
-                    ],
-                ],
-              );
-            },
+class _ShopTabBar extends StatelessWidget {
+  const _ShopTabBar({required this.activeTab, required this.onSelect});
+
+  final ShopTab activeTab;
+  final ValueChanged<ShopTab> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final brand = context.brand;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          _ShopTabButton(
+            key: const ValueKey('shop-tab-stock'),
+            label: l10n.adminShopTabStock,
+            selected: activeTab == ShopTab.stock,
+            brand: brand,
+            onPressed: () => onSelect(ShopTab.stock),
+          ),
+          _ShopTabButton(
+            key: const ValueKey('shop-tab-invoices'),
+            label: l10n.adminShopTabInvoices,
+            selected: activeTab == ShopTab.invoices,
+            brand: brand,
+            onPressed: () => onSelect(ShopTab.invoices),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ShopTabButton extends StatelessWidget {
+  const _ShopTabButton({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.brand,
+    required this.onPressed,
+  });
+
+  final String label;
+  final bool selected;
+  final BrandColors brand;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = selected ? brand.brand : brand.surface;
+    final fg = selected ? brand.onPhoto : brand.inkStrong;
+    final border = selected ? brand.brand : brand.hairlineStrong;
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+        child: Material(
+          color: bg,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+            side: BorderSide(color: border),
+          ),
+          child: InkWell(
+            onTap: onPressed,
+            borderRadius: BorderRadius.circular(10),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Text(
+                label,
+                style: AppText.sans(
+                  size: 14,
+                  weight: FontWeight.w600,
+                  color: fg,
+                ),
+              ),
+            ),
           ),
         ),
       ),

@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -3989,6 +3986,609 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Sin foto'**
   String get adminShopNoImageLabel;
+
+  /// No description provided for @adminShopTabStock.
+  ///
+  /// In es, this message translates to:
+  /// **'Stock'**
+  String get adminShopTabStock;
+
+  /// No description provided for @adminShopTabInvoices.
+  ///
+  /// In es, this message translates to:
+  /// **'Facturas'**
+  String get adminShopTabInvoices;
+
+  /// No description provided for @adminShopInvoicesAddAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva factura'**
+  String get adminShopInvoicesAddAction;
+
+  /// No description provided for @adminShopInvoiceTypeSale.
+  ///
+  /// In es, this message translates to:
+  /// **'Venta'**
+  String get adminShopInvoiceTypeSale;
+
+  /// No description provided for @adminShopInvoiceTypeExchange.
+  ///
+  /// In es, this message translates to:
+  /// **'Troca'**
+  String get adminShopInvoiceTypeExchange;
+
+  /// No description provided for @adminShopInvoiceTypeSupplierReturn.
+  ///
+  /// In es, this message translates to:
+  /// **'Devolución al proveedor'**
+  String get adminShopInvoiceTypeSupplierReturn;
+
+  /// No description provided for @adminShopInvoiceStatusActive.
+  ///
+  /// In es, this message translates to:
+  /// **'Activas'**
+  String get adminShopInvoiceStatusActive;
+
+  /// No description provided for @adminShopInvoiceStatusVoided.
+  ///
+  /// In es, this message translates to:
+  /// **'Anuladas'**
+  String get adminShopInvoiceStatusVoided;
+
+  /// No description provided for @adminShopInvoiceStatusAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas'**
+  String get adminShopInvoiceStatusAll;
+
+  /// No description provided for @adminShopInvoiceTypeAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos los tipos'**
+  String get adminShopInvoiceTypeAll;
+
+  /// No description provided for @adminShopInvoicePeriodAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo el período'**
+  String get adminShopInvoicePeriodAll;
+
+  /// No description provided for @adminShopInvoicePeriodThisMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Este mes'**
+  String get adminShopInvoicePeriodThisMonth;
+
+  /// No description provided for @adminShopInvoicePeriodPreviousMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Mes anterior'**
+  String get adminShopInvoicePeriodPreviousMonth;
+
+  /// No description provided for @adminShopInvoicePeriodLast30Days.
+  ///
+  /// In es, this message translates to:
+  /// **'Últimos 30 días'**
+  String get adminShopInvoicePeriodLast30Days;
+
+  /// No description provided for @adminShopInvoicesSummaryCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 factura activa} other{{count} facturas activas}}'**
+  String adminShopInvoicesSummaryCount(int count);
+
+  /// No description provided for @adminShopInvoicesSummaryNet.
+  ///
+  /// In es, this message translates to:
+  /// **'Neto ventas/trocas: {amount}'**
+  String adminShopInvoicesSummaryNet(String amount);
+
+  /// No description provided for @adminShopInvoicesSummarySupplierReturns.
+  ///
+  /// In es, this message translates to:
+  /// **'Devoluciones al proveedor: {amount}'**
+  String adminShopInvoicesSummarySupplierReturns(String amount);
+
+  /// No description provided for @adminShopInvoicesSummaryVoidedNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Las facturas anuladas no suman en los totales.'**
+  String get adminShopInvoicesSummaryVoidedNote;
+
+  /// No description provided for @adminShopInvoicesSearchHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar por clienta, proveedor, prenda o código...'**
+  String get adminShopInvoicesSearchHint;
+
+  /// No description provided for @adminShopInvoicesEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay facturas registradas.'**
+  String get adminShopInvoicesEmpty;
+
+  /// No description provided for @adminShopInvoicesEmptyVoided.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay facturas anuladas.'**
+  String get adminShopInvoicesEmptyVoided;
+
+  /// No description provided for @adminShopInvoicesEmptyAddAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva factura'**
+  String get adminShopInvoicesEmptyAddAction;
+
+  /// No description provided for @adminShopInvoicesNoResults.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay facturas que coincidan con la búsqueda o los filtros.'**
+  String get adminShopInvoicesNoResults;
+
+  /// No description provided for @adminShopInvoicesLoadError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron cargar las facturas. Inténtalo de nuevo.'**
+  String get adminShopInvoicesLoadError;
+
+  /// No description provided for @adminShopInvoiceUnitsCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 ud.} other{{count} uds.}}'**
+  String adminShopInvoiceUnitsCount(int count);
+
+  /// No description provided for @adminShopPaymentMethodTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Método de pago'**
+  String get adminShopPaymentMethodTitle;
+
+  /// No description provided for @adminShopPaymentPix.
+  ///
+  /// In es, this message translates to:
+  /// **'Pix'**
+  String get adminShopPaymentPix;
+
+  /// No description provided for @adminShopPaymentCash.
+  ///
+  /// In es, this message translates to:
+  /// **'Efectivo'**
+  String get adminShopPaymentCash;
+
+  /// No description provided for @adminShopPaymentDebitCard.
+  ///
+  /// In es, this message translates to:
+  /// **'Tarjeta de débito'**
+  String get adminShopPaymentDebitCard;
+
+  /// No description provided for @adminShopPaymentCreditCard.
+  ///
+  /// In es, this message translates to:
+  /// **'Tarjeta de crédito'**
+  String get adminShopPaymentCreditCard;
+
+  /// No description provided for @adminShopInvoiceSubtotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Subtotal'**
+  String get adminShopInvoiceSubtotal;
+
+  /// No description provided for @adminShopInvoiceReturnedTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Total devuelto'**
+  String get adminShopInvoiceReturnedTotal;
+
+  /// No description provided for @adminShopInvoiceTakenTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Total llevado'**
+  String get adminShopInvoiceTakenTotal;
+
+  /// No description provided for @adminShopInvoiceDifference.
+  ///
+  /// In es, this message translates to:
+  /// **'Diferencia'**
+  String get adminShopInvoiceDifference;
+
+  /// No description provided for @adminShopInvoiceDiscount.
+  ///
+  /// In es, this message translates to:
+  /// **'Descuento (R\$)'**
+  String get adminShopInvoiceDiscount;
+
+  /// No description provided for @adminShopInvoiceFinalTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Total final'**
+  String get adminShopInvoiceFinalTotal;
+
+  /// No description provided for @adminShopInvoiceExchangeToCollect.
+  ///
+  /// In es, this message translates to:
+  /// **'A cobrar'**
+  String get adminShopInvoiceExchangeToCollect;
+
+  /// No description provided for @adminShopInvoiceExchangeEven.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin diferencia'**
+  String get adminShopInvoiceExchangeEven;
+
+  /// No description provided for @adminShopInvoiceExchangeClientFavor.
+  ///
+  /// In es, this message translates to:
+  /// **'A favor de la clienta'**
+  String get adminShopInvoiceExchangeClientFavor;
+
+  /// No description provided for @adminShopInvoiceFormTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva factura'**
+  String get adminShopInvoiceFormTitle;
+
+  /// No description provided for @adminShopInvoiceTypeLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo de factura'**
+  String get adminShopInvoiceTypeLabel;
+
+  /// No description provided for @adminShopInvoiceSwitchTypeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cambiar tipo de factura?'**
+  String get adminShopInvoiceSwitchTypeTitle;
+
+  /// No description provided for @adminShopInvoiceSwitchTypeBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Se limpiarán las prendas cargadas para evitar errores entre tipos.'**
+  String get adminShopInvoiceSwitchTypeBody;
+
+  /// No description provided for @adminShopInvoiceSwitchTypeConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Sí, cambiar'**
+  String get adminShopInvoiceSwitchTypeConfirm;
+
+  /// No description provided for @adminShopInvoiceDateLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha de la factura'**
+  String get adminShopInvoiceDateLabel;
+
+  /// No description provided for @adminShopInvoiceItemsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Prendas'**
+  String get adminShopInvoiceItemsTitle;
+
+  /// No description provided for @adminShopInvoiceReturnedTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Prendas devueltas'**
+  String get adminShopInvoiceReturnedTitle;
+
+  /// No description provided for @adminShopInvoiceTakenTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Prendas llevadas (opcional)'**
+  String get adminShopInvoiceTakenTitle;
+
+  /// No description provided for @adminShopInvoiceAddItemAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir prenda'**
+  String get adminShopInvoiceAddItemAction;
+
+  /// No description provided for @adminShopInvoiceAddReturnedAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir prenda devuelta'**
+  String get adminShopInvoiceAddReturnedAction;
+
+  /// No description provided for @adminShopInvoiceNoTakenItems.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin prendas llevadas'**
+  String get adminShopInvoiceNoTakenItems;
+
+  /// No description provided for @adminShopInvoicePickerTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Seleccionar prenda'**
+  String get adminShopInvoicePickerTitle;
+
+  /// No description provided for @adminShopInvoicePickerEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay prendas disponibles para añadir.'**
+  String get adminShopInvoicePickerEmpty;
+
+  /// No description provided for @adminShopInvoiceUnitPriceLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio unitario (R\$)'**
+  String get adminShopInvoiceUnitPriceLabel;
+
+  /// No description provided for @adminShopInvoiceClientSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Clienta (opcional)'**
+  String get adminShopInvoiceClientSection;
+
+  /// No description provided for @adminShopInvoiceClientNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Ninguna'**
+  String get adminShopInvoiceClientNone;
+
+  /// No description provided for @adminShopInvoiceClientRegistered.
+  ///
+  /// In es, this message translates to:
+  /// **'Clienta registrada'**
+  String get adminShopInvoiceClientRegistered;
+
+  /// No description provided for @adminShopInvoiceClientFree.
+  ///
+  /// In es, this message translates to:
+  /// **'Otra persona'**
+  String get adminShopInvoiceClientFree;
+
+  /// No description provided for @adminShopInvoiceClientPickAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir clienta'**
+  String get adminShopInvoiceClientPickAction;
+
+  /// No description provided for @adminShopInvoiceClientClearAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar clienta'**
+  String get adminShopInvoiceClientClearAction;
+
+  /// No description provided for @adminShopInvoiceClientNameLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre de la clienta'**
+  String get adminShopInvoiceClientNameLabel;
+
+  /// No description provided for @adminShopInvoiceClientPhoneLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'WhatsApp (opcional)'**
+  String get adminShopInvoiceClientPhoneLabel;
+
+  /// No description provided for @adminShopInvoiceSupplierLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Proveedor (opcional)'**
+  String get adminShopInvoiceSupplierLabel;
+
+  /// No description provided for @adminShopInvoiceNotesLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Notas (opcional)'**
+  String get adminShopInvoiceNotesLabel;
+
+  /// No description provided for @adminShopInvoiceSaveAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar factura'**
+  String get adminShopInvoiceSaveAction;
+
+  /// No description provided for @adminShopInvoiceCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'Factura registrada.'**
+  String get adminShopInvoiceCreated;
+
+  /// No description provided for @adminShopInvoiceLineIncrease.
+  ///
+  /// In es, this message translates to:
+  /// **'Aumentar cantidad'**
+  String get adminShopInvoiceLineIncrease;
+
+  /// No description provided for @adminShopInvoiceLineDecrease.
+  ///
+  /// In es, this message translates to:
+  /// **'Disminuir cantidad'**
+  String get adminShopInvoiceLineDecrease;
+
+  /// No description provided for @adminShopInvoiceLineRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar prenda'**
+  String get adminShopInvoiceLineRemove;
+
+  /// No description provided for @adminShopInvoiceErrorItemsRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Añade al menos una prenda.'**
+  String get adminShopInvoiceErrorItemsRequired;
+
+  /// No description provided for @adminShopInvoiceErrorReturnedRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Añade al menos una prenda devuelta.'**
+  String get adminShopInvoiceErrorReturnedRequired;
+
+  /// No description provided for @adminShopInvoiceErrorFutureDate.
+  ///
+  /// In es, this message translates to:
+  /// **'La fecha no puede ser futura.'**
+  String get adminShopInvoiceErrorFutureDate;
+
+  /// No description provided for @adminShopInvoiceErrorTooManyLines.
+  ///
+  /// In es, this message translates to:
+  /// **'Se superó el máximo de líneas por factura.'**
+  String get adminShopInvoiceErrorTooManyLines;
+
+  /// No description provided for @adminShopInvoiceErrorInvalidPrice.
+  ///
+  /// In es, this message translates to:
+  /// **'Introduce un precio válido.'**
+  String get adminShopInvoiceErrorInvalidPrice;
+
+  /// No description provided for @adminShopInvoiceErrorInvalidDiscount.
+  ///
+  /// In es, this message translates to:
+  /// **'Introduce un descuento válido.'**
+  String get adminShopInvoiceErrorInvalidDiscount;
+
+  /// No description provided for @adminShopInvoiceErrorDiscountExceedsTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'El descuento no puede superar el total.'**
+  String get adminShopInvoiceErrorDiscountExceedsTotal;
+
+  /// No description provided for @adminShopInvoiceErrorPaymentRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige un método de pago.'**
+  String get adminShopInvoiceErrorPaymentRequired;
+
+  /// No description provided for @adminShopInvoiceErrorInsufficientStock.
+  ///
+  /// In es, this message translates to:
+  /// **'Stock insuficiente para {product} (disponible: {available}).'**
+  String adminShopInvoiceErrorInsufficientStock(String product, int available);
+
+  /// No description provided for @adminShopInvoiceErrorProductInactive.
+  ///
+  /// In es, this message translates to:
+  /// **'{product} está desactivado y no puede venderse ni devolverse.'**
+  String adminShopInvoiceErrorProductInactive(String product);
+
+  /// No description provided for @adminShopInvoiceErrorProductNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No se encontró el producto {product}.'**
+  String adminShopInvoiceErrorProductNotFound(String product);
+
+  /// No description provided for @adminShopInvoiceErrorStockOverflow.
+  ///
+  /// In es, this message translates to:
+  /// **'El stock de {product} supera el límite permitido.'**
+  String adminShopInvoiceErrorStockOverflow(String product);
+
+  /// No description provided for @adminShopInvoiceErrorDuplicateTagCode.
+  ///
+  /// In es, this message translates to:
+  /// **'No se puede reactivar {product} porque ya existe otro producto activo con el código {code}. Edita primero su código de etiqueta antes de registrar la troca.'**
+  String adminShopInvoiceErrorDuplicateTagCode(String product, String code);
+
+  /// No description provided for @adminShopInvoiceErrorAlreadyVoided.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta factura ya fue anulada.'**
+  String get adminShopInvoiceErrorAlreadyVoided;
+
+  /// No description provided for @adminShopInvoiceErrorVoidInsufficientStock.
+  ///
+  /// In es, this message translates to:
+  /// **'No se puede anular: stock insuficiente para revertir {product} (disponible: {available}).'**
+  String adminShopInvoiceErrorVoidInsufficientStock(
+    String product,
+    int available,
+  );
+
+  /// No description provided for @adminShopInvoiceSaveError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar la factura. Inténtalo de nuevo.'**
+  String get adminShopInvoiceSaveError;
+
+  /// No description provided for @adminShopInvoiceDetailTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Detalle de factura'**
+  String get adminShopInvoiceDetailTitle;
+
+  /// No description provided for @adminShopInvoiceDetailNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos esta factura.'**
+  String get adminShopInvoiceDetailNotFound;
+
+  /// No description provided for @adminShopInvoiceDetailInvoiceDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha de factura: {date}'**
+  String adminShopInvoiceDetailInvoiceDate(String date);
+
+  /// No description provided for @adminShopInvoiceDetailCreatedAt.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrada el {date}'**
+  String adminShopInvoiceDetailCreatedAt(String date);
+
+  /// No description provided for @adminShopInvoiceDetailVoidedAt.
+  ///
+  /// In es, this message translates to:
+  /// **'Anulada el {date}'**
+  String adminShopInvoiceDetailVoidedAt(String date);
+
+  /// No description provided for @adminShopInvoiceDetailVoidReason.
+  ///
+  /// In es, this message translates to:
+  /// **'Motivo: {reason}'**
+  String adminShopInvoiceDetailVoidReason(String reason);
+
+  /// No description provided for @adminShopInvoiceVoidAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Anular factura'**
+  String get adminShopInvoiceVoidAction;
+
+  /// No description provided for @adminShopInvoiceVoidTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Anular factura?'**
+  String get adminShopInvoiceVoidTitle;
+
+  /// No description provided for @adminShopInvoiceVoidBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Se revertirá el stock de las prendas de forma atómica. Esta acción no se puede deshacer.'**
+  String get adminShopInvoiceVoidBody;
+
+  /// No description provided for @adminShopInvoiceVoidReasonLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Motivo de anulación (opcional)'**
+  String get adminShopInvoiceVoidReasonLabel;
+
+  /// No description provided for @adminShopInvoiceVoidConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Sí, anular'**
+  String get adminShopInvoiceVoidConfirm;
+
+  /// No description provided for @adminShopInvoiceVoidedSuccess.
+  ///
+  /// In es, this message translates to:
+  /// **'Factura anulada.'**
+  String get adminShopInvoiceVoidedSuccess;
+
+  /// No description provided for @adminShopInvoiceVoidError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo anular la factura. Inténtalo de nuevo.'**
+  String get adminShopInvoiceVoidError;
+
+  /// No description provided for @adminShopDetailHasInvoicesNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Este producto figura en facturas registradas y no puede eliminarse permanentemente. Puedes desactivarlo o reactivarlo.'**
+  String get adminShopDetailHasInvoicesNote;
+
+  /// No description provided for @adminShopDeleteInUseError.
+  ///
+  /// In es, this message translates to:
+  /// **'Este producto ya figura en facturas y no puede eliminarse. Puedes desactivarlo en su lugar.'**
+  String get adminShopDeleteInUseError;
 }
 
 class _AppLocalizationsDelegate
