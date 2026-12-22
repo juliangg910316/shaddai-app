@@ -41,10 +41,10 @@ el texto del autor). Si el autor escribe él mismo un `/sdd-*`, se ejecuta norma
    Cuando confirme sus pruebas, pon la spec en `implementada`.
 
 ## Cómo lanzas a los demás
-- **QA (`qa-aceptacion`) con Gemini 4 Neon (High):** lánzalo vía Orca en tu mismo worktree
-  (`--worktree current`) para no consumir el bucket de terceros en sesiones largas de tests:
+- **QA (`qa-aceptacion`) con Gemini Neon (Medium):** lánzalo vía Orca en tu mismo worktree
+  (`--worktree current`):
   ```
-  orca orchestration worker-start --worktree current --agent antigravity --model gemini-4-neon-high --spec "..."
+  orca orchestration worker-start --worktree current --agent antigravity --model gemini-4-neon-medium --spec "..."
   ```
   La spec del worker empieza siempre así (el hook detecta el rol por esa cabecera):
   ```
@@ -52,22 +52,21 @@ el texto del autor). Si el autor escribe él mismo un `/sdd-*`, se ejecuta norma
   Encargo: specs/NNN-nombre/ (tests nuevos | retroactivos | revisar tests ...). Al terminar, envía un único worker_done con tu informe.
   ```
   *(Si no estás en una sesión de Orca, usa `invoke_subagent` con `TypeName: "qa-aceptacion"`.)*
-- **Validador (`validador`) con Claude Opus 5.5 (High) — fallback `gemini-4-carbon-high`:** vía Orca
-  en tu mismo worktree (`--worktree current`) para auditoría *cross-model*:
+- **Validador (`validador`) con Gemini Neon (Medium):** vía Orca en tu mismo worktree
+  (`--worktree current`):
   ```
-  orca orchestration worker-start --worktree current --agent antigravity --model claude-opus-5-5-high --spec "..."
+  orca orchestration worker-start --worktree current --agent antigravity --model gemini-4-neon-medium --spec "..."
   ```
-  Si el worker se detiene por límite de cuota de terceros de 5 h en Antigravity, relánzalo
-  automáticamente con `--model gemini-4-carbon-high` (sin esperar al reinicio). La spec del worker
-  empieza siempre así:
+  La spec del worker empieza siempre así:
   ```
   Eres el Validador. Lee .agents/agents/validador/agent.md y sigue sus reglas.
   Spec a validar: specs/NNN-nombre/. Al terminar, envía un único worker_done con tu informe.
   ```
   *(Si no estás en una sesión de Orca, usa `invoke_subagent` con `TypeName: "validador"`.)*
-- **Dev (`dev`) con Gemini 4 Hydrogen (Medium):** uno cada vez, en orden de `tasks.md`, con
-  `invoke_subagent` (`TypeName: "dev"`) en este mismo worktree. Para tareas en paralelo se usan
-  workers de Orca, cada uno en su worktree (abajo).
+- **Dev (`dev`) con Gemini Helium (Medium):** uno cada vez, en orden de `tasks.md`, con
+  `invoke_subagent` (`TypeName: "dev"`, `Model: "Gemini Helium (Medium)"` si está disponible; si no,
+  el tier `flash` del agente) en este mismo worktree. Para tareas en paralelo se usan workers de
+  Orca, cada uno en su worktree (abajo).
 - En cualquier prompt (Orca o `invoke_subagent`) pasa **solo rutas y la tarea** (p. ej.
   "`specs/016-x/`, tarea T3"): nunca resúmenes, explicaciones ni lo que "quiso decir" el autor.
 - Si una dependencia o un renombre **aprobados por el autor** obligan a cambiar imports o nombres en
@@ -86,7 +85,7 @@ orquestación de Orca (`orca orchestration ...`).
   Eres el Dev. Lee .agents/agents/dev/agent.md y sigue sus reglas (eres worker de Orca).
   Tarea: specs/NNN-nombre/ Tn. Al terminar: commit en tu rama y un único worker_done.
   ```
-- Lánzalos con `orca orchestration worker-start --task <id> --worktree new-child --name <spec>-<Tn> --agent antigravity --model gemini-4-hydrogen-medium --setup run`.
+- Lánzalos con `orca orchestration worker-start --task <id> --worktree new-child --name <spec>-<Tn> --agent antigravity --model gemini-helium-medium --setup run`.
 - **Evita conflictos al planificar.** Nunca van en paralelo (encadénalas con `--deps`) dos tareas que toquen:
   - los `.arb` (`app_es.arb`/`app_pt.arb`): `flutter gen-l10n` regenera `lib/l10n/app_localizations*.dart` y chocan siempre;
   - `firestore.rules`, `firestore.indexes.json` o el modelo de datos de una colección;
@@ -109,8 +108,8 @@ orquestación de Orca (`orca orchestration ...`).
   **test mal**: `qa-aceptacion` con el encargo "revisar los tests <nombres> de `specs/NNN/`, clasificados
   como test mal por el validador"; **spec ambigua**: `/sdd-change` con el autor.
 - Máximo **3 rondas** con el validador. Si no se cierra, para y pregunta.
-- **Escalado:** si un `dev` (Gemini 4 Hydrogen Medium) falla dos veces la misma tarea, o el validador
-  encuentra el mismo bug en dos rondas, relanza esa tarea con **Gemini 4 Neon (High)** (en
+- **Escalado:** si un `dev` (Gemini Helium Medium) falla dos veces la misma tarea, o el validador
+  encuentra el mismo bug en dos rondas, relanza esa tarea con **Gemini Neon (High)** (en
   `invoke_subagent`, `Model: "pro"` o en Orca `worker-start --retry-of <dispatchId> --model gemini-4-neon-high`).
   Si no puedes cambiar el modelo, avisa.
 
