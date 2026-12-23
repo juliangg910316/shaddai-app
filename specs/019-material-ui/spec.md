@@ -1,5 +1,5 @@
 # Spec 019 — Migración a la UI desacoplada de Flutter (material_ui)
-Estado: aprobada
+Estado: implementada
 
 > Enmienda aprobada por el autor el 2026-12-22 (durante el plan): RF-1 y CA-1 admiten un único puente aislado hacia el Material antiguo para el calendario de Reservas (ver «Casos límite»).
 >
