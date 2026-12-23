@@ -1,6 +1,6 @@
 # Spec 017 — Stock de tienda en el panel de admin
 
-Estado: aprobada
+Estado: implementada
 
 ## Resumen
 

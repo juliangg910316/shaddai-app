@@ -1,5 +1,5 @@
 # Spec 016 — Corrección de la vuelta desde captura de perfil a Reservas
-Estado: aprobada
+Estado: implementada
 
 ## Resumen
 En Android e iOS, cuando una persona con el perfil incompleto (sin WhatsApp, sin nombre o sin ambos) intenta entrar en Reservas, completa sus datos en la pantalla de captura de perfil y vuelve automáticamente a Reservas, la aplicación produce un error en ejecución al construir la pantalla.
