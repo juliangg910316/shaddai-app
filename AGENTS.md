@@ -16,7 +16,7 @@ Guía de entrada para agentes de **Antigravity (`agy`)** y workers de **Orca** (
 - **Paridad Dart / TypeScript**: si cambia una regla de agenda o seña, actualizar ambos lados y añadir el caso en `test/fixtures/*.json`.
 - **Verificación obligatoria**:
   - `dart format lib test` (nunca `dart format .`)
-  - `flutter analyze` (cero errores ni avisos)
+  - `flutter analyze` (cero errores, avisos e «info»)
   - `flutter test`
   - Si cambia `functions/`: `cd functions && npm test && npm run build`
 - **Nunca desplegar**: ningún agente ejecuta `firebase deploy`, `firestore:delete` ni `functions:delete`. El orden de despliegue (`funciones → app → reglas`) lo sigue el autor.

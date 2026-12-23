@@ -23,7 +23,7 @@ docs/constitution.md, CLAUDE.md y la skill sdd.
    actualiza firestore.rules y rules-check.md si el plan lo dice. Si cambia una regla compartida,
    Dart y TypeScript a la vez, con su caso en test/fixtures/.
 4. Ejecuta `dart format lib test`, `flutter analyze` y `flutter test` (y, si tocaste functions/,
-   `cd functions && npm test && npm run build`), y muéstrame el resultado: sin errores ni avisos, los
+   `cd functions && npm test && npm run build`), y muéstrame el resultado: sin errores, avisos ni «info», los
    tests de la tarea en verde y los de aceptación de los RF que completa esta tarea también. Nunca
    modifiques test/acceptance/ ni functions/test/acceptance/: si un test de aceptación te parece
    incorrecto, para y dímelo.

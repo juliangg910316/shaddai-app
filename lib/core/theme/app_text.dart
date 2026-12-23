@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Familias tipográficas de la marca (RF-13).
 /// Cormorant Garamond para títulos (serif editorial), Inter para toda la UI.

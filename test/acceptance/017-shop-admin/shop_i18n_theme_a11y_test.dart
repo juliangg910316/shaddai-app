@@ -1,7 +1,7 @@
 // Spec 017 — Idiomas ES/PT, tema claro y oscuro con contraste WCAG AA,
 // accesibilidad (áreas táctiles ≥ 48×48 px y semántica), texto al 200 % en
 // 320 px y diseño responsive en Web < 900 px y ≥ 900 px (CA-22, RNF-1 a RNF-4).
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shaddai/data/models/shop_product_model.dart';
 
