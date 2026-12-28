@@ -11,6 +11,8 @@ import '../../booking/logic/whatsapp.dart';
 import '../../services/presentation/price_list_notices.dart';
 import '../../booking/presentation/booking_notices.dart';
 import '../providers/admin_clients_provider.dart';
+import 'admin_columns.dart';
+import 'admin_frame.dart';
 import '../providers/admin_provider.dart';
 import 'client_block_dialog.dart';
 
@@ -27,7 +29,11 @@ class AdminUsersView extends ConsumerWidget {
     final brand = context.brand;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.adminClientsTitle)),
+      appBar: AppBar(
+        automaticallyImplyLeading: !AdminLayout.of(context).isLarge,
+        leading: adminSectionLeading(context),
+        title: Text(l10n.adminClientsTitle),
+      ),
       body: clients.when(
         loading: () =>
             const Center(child: CircularProgressIndicator(strokeWidth: 2)),
@@ -62,11 +68,17 @@ class AdminUsersView extends ConsumerWidget {
               ),
             );
           }
-          return ListView.separated(
-            padding: const EdgeInsets.all(20),
-            itemCount: users.length,
-            separatorBuilder: (_, index) => const SizedBox(height: 12),
-            itemBuilder: (context, index) => _ClientRow(client: users[index]),
+          return CustomScrollView(
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.all(20),
+                sliver: SliverAdminCardGrid(
+                  itemCount: users.length,
+                  itemBuilder: (context, index) =>
+                      _ClientRow(client: users[index]),
+                ),
+              ),
+            ],
           );
         },
       ),

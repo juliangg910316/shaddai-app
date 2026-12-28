@@ -13,12 +13,25 @@ import '../../preferences/presentation/preferences_section.dart';
 import '../../booking/logic/salon_time.dart';
 import '../../booking/providers/booking_provider.dart';
 import '../../navigation/providers/tab_scroll_provider.dart';
+import '../../admin/logic/admin_layout.dart';
+import '../../admin/presentation/admin_navigation.dart';
 import '../../services/presentation/price_list_notices.dart';
 import '../providers/profile_provider.dart';
 import '../logic/account_deletion.dart';
 import 'change_whatsapp_dialog.dart';
 import 'delete_account_dialog.dart';
 import 'profile_cards.dart';
+
+/// En pantalla grande, el panel con su dirección (spec 020); en pequeña,
+/// encima del perfil, para que la agenda conserve su flecha de volver (RF-2).
+void _openAdminPanel(BuildContext context, WidgetRef ref) {
+  final size = MediaQuery.sizeOf(context);
+  if (adminMenuMode(size.width, size.height) == AdminMenuMode.none) {
+    context.push('/admin');
+  } else {
+    openAdminPage(context, ref, '/admin');
+  }
+}
 
 /// El perfil (spec 009): cabecera con "Cerrar sesión", identidad, acceso al
 /// panel (solo la admin), el turno activo o la invitación a reservar, el
@@ -123,7 +136,7 @@ class ProfileView extends ConsumerWidget {
                   child: SizedBox(
                     width: double.infinity,
                     child: ElevatedButton.icon(
-                      onPressed: () => context.push('/admin'),
+                      onPressed: () => _openAdminPanel(context, ref),
                       icon: Icon(
                         Icons.admin_panel_settings_outlined,
                         color: brand.onBrand,

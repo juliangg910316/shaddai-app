@@ -8,10 +8,12 @@ import '../../../core/theme/brand_colors.dart';
 import '../../../core/widgets/app_widgets.dart';
 import '../../../data/models/shop_product_model.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../admin/presentation/admin_columns.dart';
 import '../../admin/presentation/admin_navigation.dart';
 import '../../services/logic/price_list_view_logic.dart';
 import '../../services/presentation/price_list_notices.dart';
 import '../logic/shop_catalog_logic.dart';
+import '../../admin/presentation/admin_frame.dart';
 import '../providers/shop_provider.dart';
 import 'admin_shop_invoices_tab.dart';
 import 'shop_widgets.dart';
@@ -88,6 +90,8 @@ class _AdminShopViewState extends ConsumerState<AdminShopView> {
     return Scaffold(
       backgroundColor: brand.background,
       appBar: AppBar(
+        automaticallyImplyLeading: !AdminLayout.of(context).isLarge,
+        leading: adminSectionLeading(context),
         title: Text(
           _activeTab == ShopTab.stock
               ? l10n.adminShopTitle
@@ -141,7 +145,10 @@ class _AdminShopViewState extends ConsumerState<AdminShopView> {
       ),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 960),
+          // En pantalla grande, a todo el ancho (spec 020, RF-12).
+          constraints: BoxConstraints(
+            maxWidth: AdminLayout.of(context).isLarge ? double.infinity : 960,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -190,33 +197,41 @@ class _AdminShopViewState extends ConsumerState<AdminShopView> {
         final wantActive = filter.status == ShopStatusFilter.active;
         final hasAnyInStatus = allProducts.any((p) => p.isActive == wantActive);
 
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-          children: [
-            _InventorySummaryCard(summary: summary),
-            const SizedBox(height: 16),
-            _SearchField(
-              controller: _searchController,
-              query: filter.query,
-              onChanged: (value) =>
-                  ref.read(shopCatalogFilterProvider.notifier).setQuery(value),
-              onClear: _clearSearch,
+        return CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+              sliver: SliverList.list(
+                children: [
+                  _InventorySummaryCard(summary: summary),
+                  const SizedBox(height: 16),
+                  _SearchField(
+                    controller: _searchController,
+                    query: filter.query,
+                    onChanged: (value) => ref
+                        .read(shopCatalogFilterProvider.notifier)
+                        .setQuery(value),
+                    onClear: _clearSearch,
+                  ),
+                  const SizedBox(height: 12),
+                  _FilterBar(filter: filter),
+                  const SizedBox(height: 16),
+                  if (products.isEmpty)
+                    _EmptyOrNoResultsState(
+                      status: filter.status,
+                      hasAnyInStatus: hasAnyInStatus,
+                      onAddProduct: () =>
+                          openAdminPage(context, ref, '/admin/shop/new'),
+                      onClearFilters: _clearAllFilters,
+                    ),
+                ],
+              ),
             ),
-            const SizedBox(height: 12),
-            _FilterBar(filter: filter),
-            const SizedBox(height: 16),
-            if (products.isEmpty)
-              _EmptyOrNoResultsState(
-                status: filter.status,
-                hasAnyInStatus: hasAnyInStatus,
-                onAddProduct: () =>
-                    openAdminPage(context, ref, '/admin/shop/new'),
-                onClearFilters: _clearAllFilters,
-              )
-            else
-              for (var i = 0; i < products.length; i++) ...[
-                if (i > 0) const SizedBox(height: 12),
-                _ProductCard(
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+              sliver: SliverAdminCardGrid(
+                itemCount: products.length,
+                itemBuilder: (context, i) => _ProductCard(
                   product: products[i],
                   onTap: () => openAdminPage(
                     context,
@@ -224,7 +239,8 @@ class _AdminShopViewState extends ConsumerState<AdminShopView> {
                     '/admin/shop/${products[i].id}',
                   ),
                 ),
-              ],
+              ),
+            ),
           ],
         );
       },

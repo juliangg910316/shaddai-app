@@ -10,6 +10,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../booking/logic/closures.dart';
 import '../../booking/providers/booking_provider.dart';
 import '../../services/presentation/price_list_notices.dart';
+import 'admin_columns.dart';
+import 'admin_frame.dart';
 import '../providers/admin_closures_provider.dart';
 import 'admin_navigation.dart';
 
@@ -24,11 +26,12 @@ class AdminClosuresView extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final brand = context.brand;
     final entries = ref.watch(adminClosureEntriesProvider);
+    final isLarge = AdminLayout.of(context).isLarge;
 
     final Widget content;
     if (entries.hasError) {
       // Sin "Nuevo cierre": no se sabe qué hay (RF-10).
-      content = AppNotice(
+      final notice = AppNotice(
         message: l10n.adminClosuresLoadError,
         actions: [
           AppNoticeButton(
@@ -40,6 +43,7 @@ class AdminClosuresView extends ConsumerWidget {
           ),
         ],
       );
+      content = isLarge ? Center(child: notice) : notice;
     } else if (entries.value case final list?) {
       content = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -49,13 +53,18 @@ class AdminClosuresView extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(vertical: 16),
               child: Text(
                 l10n.adminClosuresEmpty,
+                textAlign: isLarge ? TextAlign.center : null,
                 style: AppText.sans(size: 15, color: brand.ink, height: 1.6),
               ),
             ),
-          for (final entry in list)
+          if (list.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
-              child: _ClosureTile(entry: entry),
+              child: AdminCardGrid(
+                children: [
+                  for (final entry in list) _ClosureTile(entry: entry),
+                ],
+              ),
             ),
           Align(
             alignment: AlignmentDirectional.centerStart,
@@ -89,7 +98,11 @@ class AdminClosuresView extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: brand.background,
-      appBar: AppBar(title: Text(l10n.adminClosuresTitle)),
+      appBar: AppBar(
+        automaticallyImplyLeading: !AdminLayout.of(context).isLarge,
+        leading: adminSectionLeading(context),
+        title: Text(l10n.adminClosuresTitle),
+      ),
       body: SingleChildScrollView(
         // Margen inferior para que el último cierre pueda subir por encima
         // de un aviso (`SnackBar`).

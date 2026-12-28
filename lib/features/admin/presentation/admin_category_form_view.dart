@@ -10,7 +10,9 @@ import '../../services/logic/price_list_view_logic.dart';
 import '../../services/presentation/price_list_notices.dart';
 import '../../services/providers/price_list_provider.dart';
 import '../providers/admin_services_provider.dart';
+import 'admin_columns.dart';
 import 'admin_services_widgets.dart';
+import 'admin_unsaved.dart';
 
 /// Formulario de una categoría: nombre, subtítulo y nota en español y en
 /// portugués (spec 004, RF-21 a RF-23, RF-33, RF-34). Con [categoryId]
@@ -70,6 +72,34 @@ class _AdminCategoryFormViewState extends ConsumerState<AdminCategoryFormView> {
   BilingualText _text(TextEditingController es, TextEditingController pt) =>
       BilingualText(es: es.text.trim(), pt: pt.text.trim());
 
+  /// Marca el guardado en curso, también en un reintento (spec 020).
+  Future<AdminServicesResult> _saving(
+    Future<AdminServicesResult> Function() save,
+  ) async {
+    if (mounted) setState(() => _busy = true);
+    try {
+      return await save();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _cancel() async {
+    if (await confirmAdminPageLeave(context) && mounted) {
+      closeAdminServicesForm(context);
+    }
+  }
+
+  /// Lo que se compara para saber si hay cambios sin guardar (spec 020).
+  List<Object?> _snapshot() => [
+    _nameEs.text,
+    _namePt.text,
+    _subtitleEs.text,
+    _subtitlePt.text,
+    _noteEs.text,
+    _notePt.text,
+  ];
+
   Future<void> _save() async {
     final errors = validateCategory(
       PriceForm(
@@ -91,18 +121,18 @@ class _AdminCategoryFormViewState extends ConsumerState<AdminCategoryFormView> {
     final controller = ref.read(adminServicesControllerProvider);
     // Una categoría nueva lleva un id nuevo en cada intento: si el primero
     // falla, el reintento no la duplica, porque no se guardó nada.
-    setState(() => _busy = true);
     await runAdminServicesAction(
       context,
-      () => controller.saveCategory(
-        id,
-        name: name,
-        subtitle: subtitle,
-        note: note,
+      () => _saving(
+        () => controller.saveCategory(
+          id,
+          name: name,
+          subtitle: subtitle,
+          note: note,
+        ),
       ),
       onSaved: () => closeAdminServicesForm(context),
     );
-    if (mounted) setState(() => _busy = false);
   }
 
   @override
@@ -134,67 +164,75 @@ class _AdminCategoryFormViewState extends ConsumerState<AdminCategoryFormView> {
     String? error(PriceFormField field, int maxLength) =>
         adminFieldErrorText(l10n, _errors[field], maxLength: maxLength);
 
-    return Scaffold(
-      backgroundColor: brand.background,
-      appBar: AppBar(
-        title: Text(
-          _isNew
-              ? l10n.adminServicesNewCategory
-              : l10n.adminServicesEditCategory,
+    return AdminFormGuard(
+      ready: _isNew || _filled,
+      saving: _busy,
+      snapshot: _snapshot,
+      child: Scaffold(
+        backgroundColor: brand.background,
+        appBar: AppBar(
+          title: Text(
+            _isNew
+                ? l10n.adminServicesNewCategory
+                : l10n.adminServicesEditCategory,
+          ),
         ),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child:
-            notice ??
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                AdminTextField(
-                  controller: _nameEs,
-                  label: l10n.adminFieldNameEs,
-                  errorText: error(PriceFormField.nameEs, maxNameLength),
-                ),
-                AdminTextField(
-                  controller: _namePt,
-                  label: l10n.adminFieldNamePt,
-                  errorText: error(PriceFormField.namePt, maxNameLength),
-                ),
-                AdminTextField(
-                  controller: _subtitleEs,
-                  label: l10n.adminFieldSubtitleEs,
-                  errorText: error(
-                    PriceFormField.subtitleEs,
-                    maxSubtitleLength,
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child:
+              notice ??
+              AdminTwoColumns(
+                first: [
+                  AdminTextField(
+                    controller: _nameEs,
+                    label: l10n.adminFieldNameEs,
+                    errorText: error(PriceFormField.nameEs, maxNameLength),
                   ),
-                ),
-                AdminTextField(
-                  controller: _subtitlePt,
-                  label: l10n.adminFieldSubtitlePt,
-                  errorText: error(
-                    PriceFormField.subtitlePt,
-                    maxSubtitleLength,
+                  AdminTextField(
+                    controller: _namePt,
+                    label: l10n.adminFieldNamePt,
+                    errorText: error(PriceFormField.namePt, maxNameLength),
                   ),
-                ),
-                AdminTextField(
-                  controller: _noteEs,
-                  label: l10n.adminFieldNoteEs,
-                  multiline: true,
-                  errorText: error(PriceFormField.noteEs, maxLongTextLength),
-                ),
-                AdminTextField(
-                  controller: _notePt,
-                  label: l10n.adminFieldNotePt,
-                  multiline: true,
-                  errorText: error(PriceFormField.notePt, maxLongTextLength),
-                ),
-                const SizedBox(height: 8),
-                AdminFormActions(
-                  onCancel: () => closeAdminServicesForm(context),
-                  onSave: _busy ? null : _save,
-                ),
-              ],
-            ),
+                  AdminTextField(
+                    controller: _subtitleEs,
+                    label: l10n.adminFieldSubtitleEs,
+                    errorText: error(
+                      PriceFormField.subtitleEs,
+                      maxSubtitleLength,
+                    ),
+                  ),
+                  AdminTextField(
+                    controller: _subtitlePt,
+                    label: l10n.adminFieldSubtitlePt,
+                    errorText: error(
+                      PriceFormField.subtitlePt,
+                      maxSubtitleLength,
+                    ),
+                  ),
+                ],
+                second: [
+                  AdminTextField(
+                    controller: _noteEs,
+                    label: l10n.adminFieldNoteEs,
+                    multiline: true,
+                    errorText: error(PriceFormField.noteEs, maxLongTextLength),
+                  ),
+                  AdminTextField(
+                    controller: _notePt,
+                    label: l10n.adminFieldNotePt,
+                    multiline: true,
+                    errorText: error(PriceFormField.notePt, maxLongTextLength),
+                  ),
+                ],
+                footer: [
+                  const SizedBox(height: 8),
+                  AdminFormActions(
+                    onCancel: _cancel,
+                    onSave: _busy ? null : _save,
+                  ),
+                ],
+              ),
+        ),
       ),
     );
   }

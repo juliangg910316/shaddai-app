@@ -8,6 +8,8 @@ import '../../../core/theme/app_text.dart';
 import '../../../core/theme/brand_colors.dart';
 import '../../../data/models/shop_product_model.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../admin/presentation/admin_columns.dart';
+import '../../admin/presentation/admin_frame.dart';
 import '../../admin/presentation/admin_navigation.dart';
 import '../../services/logic/price_list_view_logic.dart';
 import '../../services/presentation/price_list_notices.dart';
@@ -243,9 +245,16 @@ class _AdminShopProductDetailViewState
     return Scaffold(
       backgroundColor: brand.background,
       appBar: AppBar(title: Text(l10n.adminShopDetailTitle)),
-      body: Center(
+      // En pantalla grande, arriba aunque el contenido sea corto.
+      body: Align(
+        alignment: AdminLayout.of(context).isLarge
+            ? Alignment.topCenter
+            : Alignment.center,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 760),
+          // En pantalla grande, el ancho lo limitan las columnas.
+          constraints: BoxConstraints(
+            maxWidth: AdminLayout.of(context).isLarge ? double.infinity : 760,
+          ),
           child: productAsync.when(
             loading: () =>
                 const Center(child: CircularProgressIndicator(strokeWidth: 2)),
@@ -355,9 +364,9 @@ class _DetailBody extends StatelessWidget {
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 64),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+      child: AdminTwoColumns(
+        gap: 20,
+        first: [
           if (images.isEmpty)
             const ShopImagePlaceholder(
               height: 220,
@@ -415,7 +424,8 @@ class _DetailBody extends StatelessWidget {
               ),
             ],
           ],
-          const SizedBox(height: 20),
+        ],
+        second: [
           Text(
             product.name,
             style: AppText.serif(size: 26, color: brand.inkStrong),

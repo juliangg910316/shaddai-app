@@ -12,14 +12,15 @@ import '../../booking/providers/booking_provider.dart';
 import '../../services/presentation/price_list_notices.dart';
 import '../logic/deposit_form.dart';
 import '../providers/admin_provider.dart';
+import 'admin_unsaved.dart';
 
 /// «Seña» en los ajustes del calendario (spec 014, RF-26 a RF-28): el
 /// porcentaje, el tipo de clave Pix, la clave, el beneficiario y la ciudad,
 /// con su botón de guardar. Avisa si se pide seña sin datos de Pix.
 ///
 /// Copia lo guardado a los campos una sola vez, cuando llega, para no pisar
-/// lo que se está escribiendo. Se mantiene viva en la lista de los ajustes,
-/// para no perderlo al desplazarse.
+/// lo que se está escribiendo. Avisa de sus cambios sin guardar aparte del
+/// horario (spec 020, RF-16).
 class AdminDepositSection extends ConsumerStatefulWidget {
   const AdminDepositSection({super.key});
 
@@ -28,8 +29,7 @@ class AdminDepositSection extends ConsumerStatefulWidget {
       _AdminDepositSectionState();
 }
 
-class _AdminDepositSectionState extends ConsumerState<AdminDepositSection>
-    with AutomaticKeepAliveClientMixin {
+class _AdminDepositSectionState extends ConsumerState<AdminDepositSection> {
   final _percent = TextEditingController();
   final _key = TextEditingController();
   final _name = TextEditingController();
@@ -38,9 +38,16 @@ class _AdminDepositSectionState extends ConsumerState<AdminDepositSection>
   bool _loaded = false;
   bool _saving = false;
   DepositFormErrors? _errors;
+  final _guard = GlobalKey<AdminFormGuardState>();
 
-  @override
-  bool get wantKeepAlive => true;
+  /// Lo que se compara para saber si hay cambios sin guardar (spec 020).
+  List<Object?> _snapshot() => [
+    _percent.text,
+    _keyType,
+    _key.text,
+    _name.text,
+    _city.text,
+  ];
 
   @override
   void dispose() {
@@ -81,6 +88,7 @@ class _AdminDepositSectionState extends ConsumerState<AdminDepositSection>
     if (saved) {
       // Muestra lo guardado: la clave normalizada, sin espacios.
       setState(() => _load(settings));
+      _guard.currentState?.markSaved();
     }
     showBookingMessage(
       context,
@@ -114,7 +122,17 @@ class _AdminDepositSectionState extends ConsumerState<AdminDepositSection>
 
   @override
   Widget build(BuildContext context) {
-    super.build(context);
+    final section = _section(context);
+    return AdminFormGuard(
+      key: _guard,
+      ready: _loaded,
+      saving: _saving,
+      snapshot: _snapshot,
+      child: section,
+    );
+  }
+
+  Widget _section(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final brand = context.brand;
     final payment = ref.watch(paymentSettingsProvider);

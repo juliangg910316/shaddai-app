@@ -10,6 +10,9 @@ import '../../../data/models/shop_product_model.dart';
 import '../../../data/repositories/shop_image_picker.dart';
 import '../../../data/repositories/shop_image_repository.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../admin/presentation/admin_columns.dart';
+import '../../admin/presentation/admin_frame.dart';
+import '../../admin/presentation/admin_unsaved.dart';
 import '../../services/presentation/price_list_notices.dart';
 import '../logic/shop_product_rules.dart';
 import '../providers/shop_provider.dart';
@@ -233,6 +236,23 @@ class _AdminShopProductFormViewState
     });
   }
 
+  /// Lo que se compara para saber si hay cambios sin guardar (spec 020).
+  List<Object?> _snapshot() => [
+    _nameController.text,
+    _tagCodeController.text,
+    _categoryController.text,
+    _sizeController.text,
+    _colorController.text,
+    _gender,
+    _priceController.text,
+    _stockController.text,
+    _costController.text,
+    _supplierController.text,
+    _notesController.text,
+    _isActive,
+    ..._images,
+  ];
+
   Future<void> _onSavePressed() async {
     if (_saving) return;
     final l10n = AppLocalizations.of(context)!;
@@ -378,13 +398,25 @@ class _AdminShopProductFormViewState
       body = _buildForm(context, l10n, brand);
     }
 
-    return Scaffold(
-      backgroundColor: brand.background,
-      appBar: AppBar(title: Text(title)),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 720),
-          child: body,
+    return AdminFormGuard(
+      ready: _initialized,
+      saving: _saving,
+      snapshot: _snapshot,
+      child: Scaffold(
+        backgroundColor: brand.background,
+        appBar: AppBar(title: Text(title)),
+        // En pantalla grande, arriba aunque el formulario sea corto.
+        body: Align(
+          alignment: AdminLayout.of(context).isLarge
+              ? Alignment.topCenter
+              : Alignment.center,
+          child: ConstrainedBox(
+            // En pantalla grande, el ancho lo limitan las columnas.
+            constraints: BoxConstraints(
+              maxWidth: AdminLayout.of(context).isLarge ? double.infinity : 720,
+            ),
+            child: body,
+          ),
         ),
       ),
     );
@@ -396,12 +428,79 @@ class _AdminShopProductFormViewState
     BrandColors brand,
   ) {
     final limitReached = _images.length >= shopMaxImages;
+    // En dos columnas las fotos van en la primera; si no, donde siempre.
+    final twoColumns = AdminLayout.of(context).twoColumns;
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
+    final photos = FlatCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                l10n.adminShopImagesTitle(_images.length, shopMaxImages),
+                style: AppText.sans(
+                  size: 14,
+                  weight: FontWeight.w600,
+                  color: brand.inkStrong,
+                ),
+              ),
+              OutlinedButton.icon(
+                key: const ValueKey('shop-form-add-image'),
+                onPressed: _saving || limitReached ? null : _onAddImagePressed,
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(48, 48),
+                ),
+                icon: const Icon(Icons.add_a_photo_outlined, size: 18),
+                label: Text(l10n.adminShopAddImage),
+              ),
+            ],
+          ),
+          if (_imageNotice != null) ...[
+            const SizedBox(height: 8),
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                _imageNotice!,
+                style: AppText.sans(size: 12, color: brand.danger),
+              ),
+            ),
+          ],
+          if (limitReached) ...[
+            const SizedBox(height: 8),
+            Text(
+              l10n.adminShopImagesLimitReached,
+              style: AppText.sans(size: 12, color: brand.inkMuted),
+            ),
+          ],
+          if (_images.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            for (var i = 0; i < _images.length; i++) ...[
+              if (i > 0) const SizedBox(height: 10),
+              _ImageItemRow(
+                key: ValueKey('shop-form-image-$i'),
+                index: i,
+                item: _images[i],
+                enabled: !_saving,
+                onMakeCover: i == 0 ? null : () => _promoteToCover(i),
+                onRemove: () => _removeImage(i),
+              ),
+            ],
+          ],
+        ],
+      ),
+    );
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
+      child: AdminTwoColumns(
+        gap: 16,
+        first: [
+          if (twoColumns) ...[photos, const SizedBox(height: 20)],
           _FormTextField(
             fieldKey: const ValueKey('shop-field-name'),
             controller: _nameController,
@@ -510,7 +609,8 @@ class _AdminShopProductFormViewState
               style: AppText.sans(size: 12, color: brand.danger),
             ),
           ],
-          const SizedBox(height: 16),
+        ],
+        second: [
           _FormTextField(
             fieldKey: const ValueKey('shop-field-price'),
             controller: _priceController,
@@ -574,72 +674,9 @@ class _AdminShopProductFormViewState
             maxLines: 4,
             textInputAction: TextInputAction.newline,
           ),
-          const SizedBox(height: 20),
-          FlatCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 8,
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      l10n.adminShopImagesTitle(_images.length, shopMaxImages),
-                      style: AppText.sans(
-                        size: 14,
-                        weight: FontWeight.w600,
-                        color: brand.inkStrong,
-                      ),
-                    ),
-                    OutlinedButton.icon(
-                      key: const ValueKey('shop-form-add-image'),
-                      onPressed: _saving || limitReached
-                          ? null
-                          : _onAddImagePressed,
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(48, 48),
-                      ),
-                      icon: const Icon(Icons.add_a_photo_outlined, size: 18),
-                      label: Text(l10n.adminShopAddImage),
-                    ),
-                  ],
-                ),
-                if (_imageNotice != null) ...[
-                  const SizedBox(height: 8),
-                  Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      _imageNotice!,
-                      style: AppText.sans(size: 12, color: brand.danger),
-                    ),
-                  ),
-                ],
-                if (limitReached) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    l10n.adminShopImagesLimitReached,
-                    style: AppText.sans(size: 12, color: brand.inkMuted),
-                  ),
-                ],
-                if (_images.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  for (var i = 0; i < _images.length; i++) ...[
-                    if (i > 0) const SizedBox(height: 10),
-                    _ImageItemRow(
-                      key: ValueKey('shop-form-image-$i'),
-                      index: i,
-                      item: _images[i],
-                      enabled: !_saving,
-                      onMakeCover: i == 0 ? null : () => _promoteToCover(i),
-                      onRemove: () => _removeImage(i),
-                    ),
-                  ],
-                ],
-              ],
-            ),
-          ),
+          if (!twoColumns) ...[const SizedBox(height: 20), photos],
+        ],
+        footer: [
           const SizedBox(height: 24),
           FilledButton(
             key: const ValueKey('shop-form-save'),

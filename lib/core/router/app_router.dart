@@ -12,7 +12,9 @@ import '../../features/auth/presentation/phone_capture_view.dart';
 import '../../features/auth/providers/auth_provider.dart';
 import '../../features/booking/logic/booking_request.dart';
 import '../../features/booking/presentation/booking_view.dart';
+import '../../features/admin/logic/admin_section.dart';
 import '../../features/admin/presentation/admin_dashboard_view.dart';
+import '../../features/admin/presentation/admin_frame.dart';
 import '../../features/admin/presentation/admin_closure_form_view.dart';
 import '../../features/admin/presentation/admin_edit_view.dart';
 import '../../features/admin/presentation/admin_closures_view.dart';
@@ -107,6 +109,11 @@ Widget _priceItemForm(GoRouterState state) => AdminPriceItemFormView(
   kind: PriceItemKind.fromName(state.uri.queryParameters['kind']),
 );
 
+/// Una página del panel, con su marco (spec 020, D-1). [root] marca la página
+/// principal de la sección.
+Widget _admin(AdminSection section, Widget child, {bool root = false}) =>
+    AdminFrame(section: section, isSectionRoot: root, child: child);
+
 /// Web: todas las páginas dentro de [WebShell], con la barra superior
 /// (spec 002, RF-13). La landing es la entrada.
 List<RouteBase> _webRoutes() => [
@@ -170,25 +177,29 @@ List<RouteBase> _webRoutes() => [
       GoRoute(
         path: '/admin',
         builder: (context, state) =>
-            const WebAccountPage(child: AdminDashboardView()),
+            _admin(AdminSection.agenda, const AdminDashboardView(), root: true),
         // Cierres de la agenda (spec 008, RF-1), anidados: cada página queda
         // debajo de la siguiente, como en Android/iOS, y la edición de un
         // turno que choca vuelve al cierre con lo elegido (Navegación).
         routes: [
           GoRoute(
             path: 'closures',
-            builder: (context, state) =>
-                const WebAccountPage(child: AdminClosuresView()),
+            builder: (context, state) => _admin(
+              AdminSection.closures,
+              const AdminClosuresView(),
+              root: true,
+            ),
             routes: [
               GoRoute(
                 path: 'new',
                 builder: (context, state) =>
-                    const WebAccountPage(child: AdminClosureFormView()),
+                    _admin(AdminSection.closures, const AdminClosureFormView()),
                 routes: [
                   GoRoute(
                     path: 'appointments/:id/edit',
-                    builder: (context, state) => WebAccountPage(
-                      child: AdminAppointmentEditView(
+                    builder: (context, state) => _admin(
+                      AdminSection.agenda,
+                      AdminAppointmentEditView(
                         appointmentId: state.pathParameters['id']!,
                       ),
                     ),
@@ -202,28 +213,33 @@ List<RouteBase> _webRoutes() => [
           GoRoute(
             path: 'shop',
             builder: (context, state) =>
-                const WebAccountPage(child: AdminShopView()),
+                _admin(AdminSection.shop, const AdminShopView(), root: true),
             routes: [
               GoRoute(
                 path: 'new',
                 builder: (context, state) =>
-                    const WebAccountPage(child: AdminShopProductFormView()),
+                    _admin(AdminSection.shop, const AdminShopProductFormView()),
               ),
               GoRoute(
                 path: 'invoices',
-                builder: (context, state) => const WebAccountPage(
-                  child: AdminShopView(initialTab: ShopTab.invoices),
+                builder: (context, state) => _admin(
+                  AdminSection.shop,
+                  const AdminShopView(initialTab: ShopTab.invoices),
+                  root: true,
                 ),
                 routes: [
                   GoRoute(
                     path: 'new',
-                    builder: (context, state) =>
-                        const WebAccountPage(child: AdminShopInvoiceFormView()),
+                    builder: (context, state) => _admin(
+                      AdminSection.shop,
+                      const AdminShopInvoiceFormView(),
+                    ),
                   ),
                   GoRoute(
                     path: ':invoiceId',
-                    builder: (context, state) => WebAccountPage(
-                      child: AdminShopInvoiceDetailView(
+                    builder: (context, state) => _admin(
+                      AdminSection.shop,
+                      AdminShopInvoiceDetailView(
                         invoiceId: state.pathParameters['invoiceId']!,
                       ),
                     ),
@@ -232,16 +248,18 @@ List<RouteBase> _webRoutes() => [
               ),
               GoRoute(
                 path: ':id',
-                builder: (context, state) => WebAccountPage(
-                  child: AdminShopProductDetailView(
+                builder: (context, state) => _admin(
+                  AdminSection.shop,
+                  AdminShopProductDetailView(
                     productId: state.pathParameters['id']!,
                   ),
                 ),
                 routes: [
                   GoRoute(
                     path: 'edit',
-                    builder: (context, state) => WebAccountPage(
-                      child: AdminShopProductFormView(
+                    builder: (context, state) => _admin(
+                      AdminSection.shop,
+                      AdminShopProductFormView(
                         productId: state.pathParameters['id']!,
                       ),
                     ),
@@ -255,42 +273,49 @@ List<RouteBase> _webRoutes() => [
       GoRoute(
         path: '/admin/users',
         builder: (context, state) =>
-            const WebAccountPage(child: AdminUsersView()),
+            _admin(AdminSection.clients, const AdminUsersView(), root: true),
       ),
       GoRoute(
         path: '/admin/settings',
-        builder: (context, state) =>
-            const WebAccountPage(child: AdminSettingsView()),
+        builder: (context, state) => _admin(
+          AdminSection.schedule,
+          const AdminSettingsView(),
+          root: true,
+        ),
       ),
       // La edición de un turno por la admin (spec 008, RF-19).
       GoRoute(
         path: '/admin/appointments/:id/edit',
-        builder: (context, state) => WebAccountPage(
-          child: AdminAppointmentEditView(
-            appointmentId: state.pathParameters['id']!,
-          ),
+        builder: (context, state) => _admin(
+          AdminSection.agenda,
+          AdminAppointmentEditView(appointmentId: state.pathParameters['id']!),
         ),
       ),
       GoRoute(
         path: '/admin/services',
-        builder: (context, state) =>
-            const WebAccountPage(child: AdminServicesView()),
+        builder: (context, state) => _admin(
+          AdminSection.services,
+          const AdminServicesView(),
+          root: true,
+        ),
       ),
       GoRoute(
         path: '/admin/services/category/:id',
-        builder: (context, state) => WebAccountPage(
-          child: AdminCategoryFormView(categoryId: state.pathParameters['id']!),
+        builder: (context, state) => _admin(
+          AdminSection.services,
+          AdminCategoryFormView(categoryId: state.pathParameters['id']!),
         ),
       ),
       GoRoute(
         path: '/admin/services/category/:categoryId/item/:id',
         builder: (context, state) =>
-            WebAccountPage(child: _priceItemForm(state)),
+            _admin(AdminSection.services, _priceItemForm(state)),
       ),
       GoRoute(
         path: '/admin/services/combo/:id',
-        builder: (context, state) => WebAccountPage(
-          child: AdminComboFormView(comboId: state.pathParameters['id']!),
+        builder: (context, state) => _admin(
+          AdminSection.services,
+          AdminComboFormView(comboId: state.pathParameters['id']!),
         ),
       ),
       // Direcciones de las pestañas móviles: `resolveRedirect` las lleva a
@@ -305,82 +330,106 @@ List<RouteBase> _webRoutes() => [
 List<RouteBase> _mobileRoutes() => [
   GoRoute(
     path: '/admin',
-    builder: (context, state) => const AdminDashboardView(),
+    builder: (context, state) =>
+        _admin(AdminSection.agenda, const AdminDashboardView(), root: true),
   ),
   GoRoute(
     path: '/admin/users',
-    builder: (context, state) => const AdminUsersView(),
+    builder: (context, state) =>
+        _admin(AdminSection.clients, const AdminUsersView(), root: true),
   ),
   GoRoute(
     path: '/admin/settings',
-    builder: (context, state) => const AdminSettingsView(),
+    builder: (context, state) =>
+        _admin(AdminSection.schedule, const AdminSettingsView(), root: true),
   ),
   // Cierres de la agenda (spec 008, RF-1).
   GoRoute(
     path: '/admin/closures',
-    builder: (context, state) => const AdminClosuresView(),
+    builder: (context, state) =>
+        _admin(AdminSection.closures, const AdminClosuresView(), root: true),
   ),
   GoRoute(
     path: '/admin/closures/new',
-    builder: (context, state) => const AdminClosureFormView(),
+    builder: (context, state) =>
+        _admin(AdminSection.closures, const AdminClosureFormView()),
   ),
   // La edición de un turno por la admin (spec 008, RF-19).
   GoRoute(
     path: '/admin/appointments/:id/edit',
-    builder: (context, state) =>
-        AdminAppointmentEditView(appointmentId: state.pathParameters['id']!),
+    builder: (context, state) => _admin(
+      AdminSection.agenda,
+      AdminAppointmentEditView(appointmentId: state.pathParameters['id']!),
+    ),
   ),
   GoRoute(
     path: '/admin/services',
-    builder: (context, state) => const AdminServicesView(),
+    builder: (context, state) =>
+        _admin(AdminSection.services, const AdminServicesView(), root: true),
   ),
   GoRoute(
     path: '/admin/services/category/:id',
-    builder: (context, state) =>
-        AdminCategoryFormView(categoryId: state.pathParameters['id']!),
+    builder: (context, state) => _admin(
+      AdminSection.services,
+      AdminCategoryFormView(categoryId: state.pathParameters['id']!),
+    ),
   ),
   GoRoute(
     path: '/admin/services/category/:categoryId/item/:id',
-    builder: (context, state) => _priceItemForm(state),
+    builder: (context, state) =>
+        _admin(AdminSection.services, _priceItemForm(state)),
   ),
   GoRoute(
     path: '/admin/services/combo/:id',
-    builder: (context, state) =>
-        AdminComboFormView(comboId: state.pathParameters['id']!),
+    builder: (context, state) => _admin(
+      AdminSection.services,
+      AdminComboFormView(comboId: state.pathParameters['id']!),
+    ),
   ),
   // Stock de tienda (spec 017, RF-1, RF-22).
   GoRoute(
     path: '/admin/shop',
-    builder: (context, state) => const AdminShopView(),
+    builder: (context, state) =>
+        _admin(AdminSection.shop, const AdminShopView(), root: true),
   ),
   GoRoute(
     path: '/admin/shop/new',
-    builder: (context, state) => const AdminShopProductFormView(),
+    builder: (context, state) =>
+        _admin(AdminSection.shop, const AdminShopProductFormView()),
   ),
   GoRoute(
     path: '/admin/shop/invoices',
-    builder: (context, state) =>
-        const AdminShopView(initialTab: ShopTab.invoices),
+    builder: (context, state) => _admin(
+      AdminSection.shop,
+      const AdminShopView(initialTab: ShopTab.invoices),
+      root: true,
+    ),
   ),
   GoRoute(
     path: '/admin/shop/invoices/new',
-    builder: (context, state) => const AdminShopInvoiceFormView(),
+    builder: (context, state) =>
+        _admin(AdminSection.shop, const AdminShopInvoiceFormView()),
   ),
   GoRoute(
     path: '/admin/shop/invoices/:invoiceId',
-    builder: (context, state) => AdminShopInvoiceDetailView(
-      invoiceId: state.pathParameters['invoiceId']!,
+    builder: (context, state) => _admin(
+      AdminSection.shop,
+      AdminShopInvoiceDetailView(invoiceId: state.pathParameters['invoiceId']!),
     ),
   ),
   GoRoute(
     path: '/admin/shop/:id',
-    builder: (context, state) =>
-        AdminShopProductDetailView(productId: state.pathParameters['id']!),
+    builder: (context, state) => _admin(
+      AdminSection.shop,
+      AdminShopProductDetailView(productId: state.pathParameters['id']!),
+    ),
   ),
   GoRoute(
     path: '/admin/shop/:id/edit',
-    builder: (context, state) =>
-        AdminShopProductFormView(productId: state.pathParameters['id']!),
+    builder: (context, state) => _admin(
+      AdminSection.shop,
+      AdminShopProductFormView(productId: state.pathParameters['id']!),
+    ),
   ),
   GoRoute(path: '/login', builder: (context, state) => const LoginView()),
   GoRoute(

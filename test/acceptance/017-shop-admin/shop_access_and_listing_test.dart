@@ -268,6 +268,7 @@ void main() {
 
       await pumpWebApp(
         tester,
+        width: 700,
         location: '/admin/shop',
         user: testAdmin,
         shopProductRepository: shopRepo,

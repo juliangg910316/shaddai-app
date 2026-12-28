@@ -15,6 +15,9 @@ import '../../admin/providers/admin_provider.dart';
 import '../../booking/logic/recipient.dart';
 import '../../booking/logic/salon_time.dart';
 import '../../booking/providers/booking_provider.dart';
+import '../../admin/presentation/admin_columns.dart';
+import '../../admin/presentation/admin_frame.dart';
+import '../../admin/presentation/admin_unsaved.dart';
 import '../../services/presentation/price_list_notices.dart';
 import '../logic/shop_invoice_rules.dart';
 import '../logic/shop_product_rules.dart';
@@ -192,7 +195,8 @@ class _AdminShopInvoiceFormViewState
     );
     if (picked != null && mounted) {
       setState(() {
-        _selectedDay = DateTime(picked.year, picked.month, picked.day);
+        // Como el día inicial (UTC), para que [_snapshot] los compare igual.
+        _selectedDay = salonDay(picked);
         _errors = Map.of(_errors)..remove(ShopInvoiceField.invoiceDate);
       });
     }
@@ -325,6 +329,29 @@ class _AdminShopInvoiceFormViewState
       discountCents: discountCents,
     );
   }
+
+  /// Lo que se compara para saber si hay cambios sin guardar (spec 020). Cada
+  /// lista de líneas va precedida de su largo, para no confundirlas.
+  List<Object?> _snapshot() => [
+    _type,
+    _selectedDay,
+    for (final lines in [_items, _returnedItems]) ...[
+      lines.length,
+      for (final line in lines) ...[
+        line.productId,
+        line.quantity,
+        line.priceController?.text,
+      ],
+    ],
+    _discountController.text,
+    _paymentMethod,
+    _clientMode,
+    _selectedClient?.uid,
+    _clientNameController.text,
+    _clientPhoneController.text,
+    _supplierController.text,
+    _notesController.text,
+  ];
 
   Future<void> _submit(List<ShopProductModel> products) async {
     if (_saving) return;
@@ -475,166 +502,60 @@ class _AdminShopInvoiceFormViewState
     final now = ref.watch(clockProvider)();
     final productsAsync = ref.watch(shopProductsStreamProvider);
 
-    return Scaffold(
-      backgroundColor: brand.background,
-      appBar: AppBar(title: Text(l10n.adminShopInvoiceFormTitle)),
-      body: productsAsync.when(
-        loading: () =>
-            const Center(child: CircularProgressIndicator(strokeWidth: 2)),
-        error: (_, _) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: AppNotice(
-              message: l10n.adminShopLoadError,
-              actions: [
-                AppNoticeButton(
-                  label: l10n.adminShopRetry,
-                  onPressed: () => ref.invalidate(shopProductsStreamProvider),
-                ),
-              ],
+    return AdminFormGuard(
+      saving: _saving,
+      snapshot: _snapshot,
+      child: Scaffold(
+        backgroundColor: brand.background,
+        appBar: AppBar(title: Text(l10n.adminShopInvoiceFormTitle)),
+        body: productsAsync.when(
+          loading: () =>
+              const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+          error: (_, _) => Center(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: AppNotice(
+                message: l10n.adminShopLoadError,
+                actions: [
+                  AppNoticeButton(
+                    label: l10n.adminShopRetry,
+                    onPressed: () => ref.invalidate(shopProductsStreamProvider),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-        data: (products) {
-          final byId = {for (final p in products) p.id: p};
-          final totals = _computeLiveTotals(byId);
-          final showDiscount =
-              _type != ShopInvoiceType.exchange || totals.grossTotalCents > 0;
-          final showPayment =
-              _type == ShopInvoiceType.sale ||
-              (_type == ShopInvoiceType.exchange && totals.grossTotalCents > 0);
-          final locale = Localizations.localeOf(context).toLanguageTag();
+          data: (products) {
+            final byId = {for (final p in products) p.id: p};
+            final totals = _computeLiveTotals(byId);
+            final showDiscount =
+                _type != ShopInvoiceType.exchange || totals.grossTotalCents > 0;
+            final showPayment =
+                _type == ShopInvoiceType.sale ||
+                (_type == ShopInvoiceType.exchange &&
+                    totals.grossTotalCents > 0);
+            final locale = Localizations.localeOf(context).toLanguageTag();
 
-          return Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 760),
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (_serverError != null) ...[
-                      AppNotice(message: _serverError!, actions: const []),
-                      const SizedBox(height: 16),
-                    ],
-                    Text(
-                      l10n.adminShopInvoiceTypeLabel,
-                      style: AppText.sans(
-                        size: 14,
-                        weight: FontWeight.w600,
-                        color: brand.inkStrong,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final type in ShopInvoiceType.values)
-                          _SelectableChipButton(
-                            key: ValueKey(
-                              'shop-invoice-type-${type.wireValue}',
-                            ),
-                            label: shopInvoiceTypeLabel(l10n, type),
-                            selected: _type == type,
-                            onPressed: _saving
-                                ? null
-                                : () => _onSelectType(type),
-                          ),
+            return Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                // En pantalla grande, el ancho lo limitan las columnas.
+                constraints: BoxConstraints(
+                  maxWidth: AdminLayout.of(context).isLarge
+                      ? double.infinity
+                      : 760,
+                ),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+                  child: AdminTwoColumns(
+                    gap: 20,
+                    first: [
+                      if (_serverError != null) ...[
+                        AppNotice(message: _serverError!, actions: const []),
+                        const SizedBox(height: 16),
                       ],
-                    ),
-                    const SizedBox(height: 16),
-                    _DateSection(
-                      selectedDay: _selectedDay,
-                      locale: locale,
-                      errorText: _errors[ShopInvoiceField.invoiceDate] != null
-                          ? _fieldErrorText(
-                              l10n,
-                              ShopInvoiceField.invoiceDate,
-                              _errors[ShopInvoiceField.invoiceDate]!,
-                            )
-                          : null,
-                      onPressed: _saving ? null : () => _pickDate(now),
-                    ),
-                    const SizedBox(height: 20),
-                    if (_type == ShopInvoiceType.exchange) ...[
-                      _LinesSection(
-                        title: l10n.adminShopInvoiceReturnedTitle,
-                        addButtonKey: const ValueKey(
-                          'shop-invoice-add-returned',
-                        ),
-                        addLabel: l10n.adminShopInvoiceAddReturnedAction,
-                        lines: _returnedItems,
-                        productsById: byId,
-                        isReturnedList: true,
-                        isSupplierReturn: false,
-                        saving: _saving,
-                        sectionError:
-                            _errors[ShopInvoiceField.returnedItems] != null
-                            ? _fieldErrorText(
-                                l10n,
-                                ShopInvoiceField.returnedItems,
-                                _errors[ShopInvoiceField.returnedItems]!,
-                              )
-                            : null,
-                        linePriceErrors: const {},
-                        onAddPressed: () => _openProductPicker(
-                          allProducts: products,
-                          isReturnedList: true,
-                        ),
-                        onChanged: () => setState(() => _serverError = null),
-                      ),
-                      const SizedBox(height: 20),
-                    ],
-                    _LinesSection(
-                      title: _type == ShopInvoiceType.exchange
-                          ? l10n.adminShopInvoiceTakenTitle
-                          : l10n.adminShopInvoiceItemsTitle,
-                      addButtonKey: const ValueKey('shop-invoice-add-item'),
-                      addLabel: l10n.adminShopInvoiceAddItemAction,
-                      lines: _items,
-                      productsById: byId,
-                      isReturnedList: false,
-                      isSupplierReturn: _type == ShopInvoiceType.supplierReturn,
-                      saving: _saving,
-                      sectionError: _errors[ShopInvoiceField.items] != null
-                          ? _fieldErrorText(
-                              l10n,
-                              ShopInvoiceField.items,
-                              _errors[ShopInvoiceField.items]!,
-                            )
-                          : null,
-                      linePriceErrors: _linePriceErrors,
-                      onAddPressed: () => _openProductPicker(
-                        allProducts: products,
-                        isReturnedList: false,
-                      ),
-                      onChanged: () => setState(() => _serverError = null),
-                    ),
-                    const SizedBox(height: 20),
-                    _TotalsCard(
-                      type: _type,
-                      totals: totals,
-                      showDiscount: showDiscount,
-                      discountController: _discountController,
-                      discountError: _errors[ShopInvoiceField.discount] != null
-                          ? _fieldErrorText(
-                              l10n,
-                              ShopInvoiceField.discount,
-                              _errors[ShopInvoiceField.discount]!,
-                            )
-                          : null,
-                      saving: _saving,
-                      onDiscountChanged: () => setState(() {
-                        _errors = Map.of(_errors)
-                          ..remove(ShopInvoiceField.discount);
-                      }),
-                    ),
-                    if (showPayment) ...[
-                      const SizedBox(height: 20),
                       Text(
-                        l10n.adminShopPaymentMethodTitle,
+                        l10n.adminShopInvoiceTypeLabel,
                         style: AppText.sans(
                           size: 14,
                           weight: FontWeight.w600,
@@ -646,132 +567,257 @@ class _AdminShopInvoiceFormViewState
                         spacing: 8,
                         runSpacing: 8,
                         children: [
-                          for (final method in ShopPaymentMethod.values)
+                          for (final type in ShopInvoiceType.values)
                             _SelectableChipButton(
                               key: ValueKey(
-                                'shop-invoice-payment-${method.wireValue}',
+                                'shop-invoice-type-${type.wireValue}',
                               ),
-                              label: shopPaymentMethodLabel(l10n, method),
-                              selected: _paymentMethod == method,
+                              label: shopInvoiceTypeLabel(l10n, type),
+                              selected: _type == type,
                               onPressed: _saving
                                   ? null
-                                  : () => setState(() {
-                                      _paymentMethod = method;
-                                      _errors = Map.of(
-                                        _errors,
-                                      )..remove(ShopInvoiceField.paymentMethod);
-                                    }),
+                                  : () => _onSelectType(type),
                             ),
                         ],
                       ),
-                      if (_errors[ShopInvoiceField.paymentMethod] != null) ...[
-                        const SizedBox(height: 6),
-                        Text(
-                          _fieldErrorText(
-                            l10n,
-                            ShopInvoiceField.paymentMethod,
-                            _errors[ShopInvoiceField.paymentMethod]!,
-                          ),
-                          style: AppText.sans(size: 12, color: brand.danger),
-                        ),
-                      ],
-                    ],
-                    if (_type != ShopInvoiceType.supplierReturn) ...[
-                      const SizedBox(height: 20),
-                      _ClientSection(
-                        mode: _clientMode,
-                        selectedClient: _selectedClient,
-                        nameController: _clientNameController,
-                        phoneController: _clientPhoneController,
-                        nameError: _errors[ShopInvoiceField.clientName] != null
+                      const SizedBox(height: 16),
+                      _DateSection(
+                        selectedDay: _selectedDay,
+                        locale: locale,
+                        errorText: _errors[ShopInvoiceField.invoiceDate] != null
                             ? _fieldErrorText(
                                 l10n,
-                                ShopInvoiceField.clientName,
-                                _errors[ShopInvoiceField.clientName]!,
+                                ShopInvoiceField.invoiceDate,
+                                _errors[ShopInvoiceField.invoiceDate]!,
                               )
                             : null,
-                        phoneError:
-                            _errors[ShopInvoiceField.clientPhone] != null
+                        onPressed: _saving ? null : () => _pickDate(now),
+                      ),
+                      const SizedBox(height: 20),
+                      if (_type == ShopInvoiceType.exchange) ...[
+                        _LinesSection(
+                          title: l10n.adminShopInvoiceReturnedTitle,
+                          addButtonKey: const ValueKey(
+                            'shop-invoice-add-returned',
+                          ),
+                          addLabel: l10n.adminShopInvoiceAddReturnedAction,
+                          lines: _returnedItems,
+                          productsById: byId,
+                          isReturnedList: true,
+                          isSupplierReturn: false,
+                          saving: _saving,
+                          sectionError:
+                              _errors[ShopInvoiceField.returnedItems] != null
+                              ? _fieldErrorText(
+                                  l10n,
+                                  ShopInvoiceField.returnedItems,
+                                  _errors[ShopInvoiceField.returnedItems]!,
+                                )
+                              : null,
+                          linePriceErrors: const {},
+                          onAddPressed: () => _openProductPicker(
+                            allProducts: products,
+                            isReturnedList: true,
+                          ),
+                          onChanged: () => setState(() => _serverError = null),
+                        ),
+                        const SizedBox(height: 20),
+                      ],
+                      _LinesSection(
+                        title: _type == ShopInvoiceType.exchange
+                            ? l10n.adminShopInvoiceTakenTitle
+                            : l10n.adminShopInvoiceItemsTitle,
+                        addButtonKey: const ValueKey('shop-invoice-add-item'),
+                        addLabel: l10n.adminShopInvoiceAddItemAction,
+                        lines: _items,
+                        productsById: byId,
+                        isReturnedList: false,
+                        isSupplierReturn:
+                            _type == ShopInvoiceType.supplierReturn,
+                        saving: _saving,
+                        sectionError: _errors[ShopInvoiceField.items] != null
                             ? _fieldErrorText(
                                 l10n,
-                                ShopInvoiceField.clientPhone,
-                                _errors[ShopInvoiceField.clientPhone]!,
+                                ShopInvoiceField.items,
+                                _errors[ShopInvoiceField.items]!,
+                              )
+                            : null,
+                        linePriceErrors: _linePriceErrors,
+                        onAddPressed: () => _openProductPicker(
+                          allProducts: products,
+                          isReturnedList: false,
+                        ),
+                        onChanged: () => setState(() => _serverError = null),
+                      ),
+                    ],
+                    second: [
+                      _TotalsCard(
+                        type: _type,
+                        totals: totals,
+                        showDiscount: showDiscount,
+                        discountController: _discountController,
+                        discountError:
+                            _errors[ShopInvoiceField.discount] != null
+                            ? _fieldErrorText(
+                                l10n,
+                                ShopInvoiceField.discount,
+                                _errors[ShopInvoiceField.discount]!,
                               )
                             : null,
                         saving: _saving,
-                        onModeChanged: (mode) => setState(() {
-                          _clientMode = mode;
-                          if (mode != _ClientMode.registered) {
-                            _selectedClient = null;
-                          }
+                        onDiscountChanged: () => setState(() {
+                          _errors = Map.of(_errors)
+                            ..remove(ShopInvoiceField.discount);
                         }),
-                        onPickClient: _openClientPicker,
-                        onClearClient: () =>
-                            setState(() => _selectedClient = null),
                       ),
-                    ] else ...[
-                      const SizedBox(height: 20),
-                      TextFormField(
-                        key: const ValueKey('shop-invoice-supplier'),
-                        controller: _supplierController,
-                        enabled: !_saving,
-                        maxLength: shopMaxSupplierLength,
-                        decoration: InputDecoration(
-                          labelText: l10n.adminShopInvoiceSupplierLabel,
-                          errorText: _errors[ShopInvoiceField.supplier] != null
+                      if (showPayment) ...[
+                        const SizedBox(height: 20),
+                        Text(
+                          l10n.adminShopPaymentMethodTitle,
+                          style: AppText.sans(
+                            size: 14,
+                            weight: FontWeight.w600,
+                            color: brand.inkStrong,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final method in ShopPaymentMethod.values)
+                              _SelectableChipButton(
+                                key: ValueKey(
+                                  'shop-invoice-payment-${method.wireValue}',
+                                ),
+                                label: shopPaymentMethodLabel(l10n, method),
+                                selected: _paymentMethod == method,
+                                onPressed: _saving
+                                    ? null
+                                    : () => setState(() {
+                                        _paymentMethod = method;
+                                        _errors = Map.of(_errors)
+                                          ..remove(
+                                            ShopInvoiceField.paymentMethod,
+                                          );
+                                      }),
+                              ),
+                          ],
+                        ),
+                        if (_errors[ShopInvoiceField.paymentMethod] !=
+                            null) ...[
+                          const SizedBox(height: 6),
+                          Text(
+                            _fieldErrorText(
+                              l10n,
+                              ShopInvoiceField.paymentMethod,
+                              _errors[ShopInvoiceField.paymentMethod]!,
+                            ),
+                            style: AppText.sans(size: 12, color: brand.danger),
+                          ),
+                        ],
+                      ],
+                      if (_type != ShopInvoiceType.supplierReturn) ...[
+                        const SizedBox(height: 20),
+                        _ClientSection(
+                          mode: _clientMode,
+                          selectedClient: _selectedClient,
+                          nameController: _clientNameController,
+                          phoneController: _clientPhoneController,
+                          nameError:
+                              _errors[ShopInvoiceField.clientName] != null
                               ? _fieldErrorText(
                                   l10n,
-                                  ShopInvoiceField.supplier,
-                                  _errors[ShopInvoiceField.supplier]!,
+                                  ShopInvoiceField.clientName,
+                                  _errors[ShopInvoiceField.clientName]!,
+                                )
+                              : null,
+                          phoneError:
+                              _errors[ShopInvoiceField.clientPhone] != null
+                              ? _fieldErrorText(
+                                  l10n,
+                                  ShopInvoiceField.clientPhone,
+                                  _errors[ShopInvoiceField.clientPhone]!,
+                                )
+                              : null,
+                          saving: _saving,
+                          onModeChanged: (mode) => setState(() {
+                            _clientMode = mode;
+                            if (mode != _ClientMode.registered) {
+                              _selectedClient = null;
+                            }
+                          }),
+                          onPickClient: _openClientPicker,
+                          onClearClient: () =>
+                              setState(() => _selectedClient = null),
+                        ),
+                      ] else ...[
+                        const SizedBox(height: 20),
+                        TextFormField(
+                          key: const ValueKey('shop-invoice-supplier'),
+                          controller: _supplierController,
+                          enabled: !_saving,
+                          maxLength: shopMaxSupplierLength,
+                          decoration: InputDecoration(
+                            labelText: l10n.adminShopInvoiceSupplierLabel,
+                            errorText:
+                                _errors[ShopInvoiceField.supplier] != null
+                                ? _fieldErrorText(
+                                    l10n,
+                                    ShopInvoiceField.supplier,
+                                    _errors[ShopInvoiceField.supplier]!,
+                                  )
+                                : null,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        key: const ValueKey('shop-invoice-notes'),
+                        controller: _notesController,
+                        enabled: !_saving,
+                        maxLines: 3,
+                        maxLength: shopMaxNotesLength,
+                        decoration: InputDecoration(
+                          labelText: l10n.adminShopInvoiceNotesLabel,
+                          errorText: _errors[ShopInvoiceField.notes] != null
+                              ? _fieldErrorText(
+                                  l10n,
+                                  ShopInvoiceField.notes,
+                                  _errors[ShopInvoiceField.notes]!,
                                 )
                               : null,
                         ),
                       ),
                     ],
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      key: const ValueKey('shop-invoice-notes'),
-                      controller: _notesController,
-                      enabled: !_saving,
-                      maxLines: 3,
-                      maxLength: shopMaxNotesLength,
-                      decoration: InputDecoration(
-                        labelText: l10n.adminShopInvoiceNotesLabel,
-                        errorText: _errors[ShopInvoiceField.notes] != null
-                            ? _fieldErrorText(
-                                l10n,
-                                ShopInvoiceField.notes,
-                                _errors[ShopInvoiceField.notes]!,
+                    footer: [
+                      const SizedBox(height: 24),
+                      ElevatedButton(
+                        key: const ValueKey('shop-invoice-submit'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: brand.brand,
+                          foregroundColor: brand.onPhoto,
+                          minimumSize: const Size(double.infinity, 52),
+                        ),
+                        onPressed: _saving ? null : () => _submit(products),
+                        child: _saving
+                            ? SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: brand.onPhoto,
+                                ),
                               )
-                            : null,
+                            : Text(l10n.adminShopInvoiceSaveAction),
                       ),
-                    ),
-                    const SizedBox(height: 24),
-                    ElevatedButton(
-                      key: const ValueKey('shop-invoice-submit'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: brand.brand,
-                        foregroundColor: brand.onPhoto,
-                        minimumSize: const Size(double.infinity, 52),
-                      ),
-                      onPressed: _saving ? null : () => _submit(products),
-                      child: _saving
-                          ? SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: brand.onPhoto,
-                              ),
-                            )
-                          : Text(l10n.adminShopInvoiceSaveAction),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }

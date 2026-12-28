@@ -9,6 +9,8 @@ import '../../../core/theme/brand_colors.dart';
 import '../../../data/models/shop_invoice_model.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../booking/logic/salon_time.dart';
+import '../../admin/presentation/admin_columns.dart';
+import '../../admin/presentation/admin_frame.dart';
 import '../../services/presentation/price_list_notices.dart';
 import '../logic/shop_invoice_rules.dart';
 import '../providers/shop_invoice_provider.dart';
@@ -101,9 +103,16 @@ class _AdminShopInvoiceDetailViewState
     return Scaffold(
       backgroundColor: brand.background,
       appBar: AppBar(title: Text(l10n.adminShopInvoiceDetailTitle)),
-      body: Center(
+      // En pantalla grande, arriba aunque el contenido sea corto.
+      body: Align(
+        alignment: AdminLayout.of(context).isLarge
+            ? Alignment.topCenter
+            : Alignment.center,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 760),
+          // En pantalla grande, el ancho lo limitan las columnas.
+          constraints: BoxConstraints(
+            maxWidth: AdminLayout.of(context).isLarge ? double.infinity : 760,
+          ),
           child: invoiceAsync.when(
             loading: () =>
                 const Center(child: CircularProgressIndicator(strokeWidth: 2)),
@@ -273,9 +282,9 @@ class _InvoiceDetailBody extends StatelessWidget {
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 64),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+      child: AdminTwoColumns(
+        gap: 20,
+        first: [
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -354,7 +363,8 @@ class _InvoiceDetailBody extends StatelessWidget {
               ),
             ),
           ],
-          const SizedBox(height: 20),
+        ],
+        second: [
           if (invoice.type == ShopInvoiceType.exchange) ...[
             _LinesSection(
               title: l10n.adminShopInvoiceReturnedTitle,

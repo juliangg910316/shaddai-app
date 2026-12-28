@@ -22,8 +22,9 @@ class LanguageSwitch extends ConsumerWidget {
       AppLanguage.pt: (l10n.languageCodePt, l10n.languagePortuguese),
     };
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
+    // Donde no caben las dos (menú reducido del panel), una debajo de otra.
+    return Wrap(
+      alignment: WrapAlignment.center,
       children: [
         for (final MapEntry(key: language, value: (code, name))
             in options.entries)

@@ -249,10 +249,12 @@ void main() {
       testWidgets('abre la pantalla (${web ? 'Web' : 'Android/iOS'}), con '
           '48 px y tooltip', (tester) async {
         if (web) {
+          // En pantalla grande manda el menú lateral (spec 020, RF-7).
           await pumpWebApp(
             tester,
             location: '/admin',
             user: testAdmin,
+            width: 700,
             overrides: panel(),
           );
         } else {

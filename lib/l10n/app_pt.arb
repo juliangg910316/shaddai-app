@@ -779,5 +779,18 @@
   "adminShopInvoiceVoidedSuccess": "Fatura cancelada.",
   "adminShopInvoiceVoidError": "Não foi possível cancelar a fatura. Tente novamente.",
   "adminShopDetailHasInvoicesNote": "Este produto consta em faturas registradas e não pode ser excluído permanentemente. Você pode desativá-lo ou reativá-lo.",
-  "adminShopDeleteInUseError": "Este produto já consta em faturas e não pode ser excluído. Você pode desativá-lo em vez disso."
+  "adminShopDeleteInUseError": "Este produto já consta em faturas e não pode ser excluído. Você pode desativá-lo em vez disso.",
+  "adminMenuLabel": "Menu do painel",
+  "adminMenuAgenda": "Agenda",
+  "adminMenuClients": "Clientes",
+  "adminMenuServices": "Serviços",
+  "adminMenuClosures": "Fechamentos",
+  "adminMenuShop": "Loja",
+  "adminMenuSchedule": "Horários",
+  "adminMenuBackToSite": "Voltar ao site",
+  "adminMenuBackToApp": "Voltar ao app",
+  "adminUnsavedTitle": "Você tem alterações não salvas",
+  "adminUnsavedBody": "Se sair agora, você perde o que alterou.",
+  "adminUnsavedKeep": "Continuar editando",
+  "adminUnsavedDiscard": "Sair sem salvar"
 }

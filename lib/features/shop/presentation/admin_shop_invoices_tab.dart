@@ -7,6 +7,7 @@ import '../../../core/theme/brand_colors.dart';
 import '../../../core/widgets/app_widgets.dart';
 import '../../../data/models/shop_invoice_model.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../admin/presentation/admin_columns.dart';
 import '../../admin/presentation/admin_navigation.dart';
 import '../../booking/logic/salon_time.dart';
 import '../../services/presentation/price_list_notices.dart';
@@ -123,17 +124,19 @@ class _AdminShopInvoicesTabState extends ConsumerState<AdminShopInvoicesTab> {
                   onClearFilters: _clearAllFilters,
                 )
               else
-                for (var i = 0; i < invoices.length; i++) ...[
-                  if (i > 0) const SizedBox(height: 12),
-                  _InvoiceCard(
-                    invoice: invoices[i],
-                    onTap: () => openAdminPage(
-                      context,
-                      ref,
-                      '/admin/shop/invoices/${invoices[i].id}',
-                    ),
-                  ),
-                ],
+                AdminCardGrid(
+                  children: [
+                    for (final invoice in invoices)
+                      _InvoiceCard(
+                        invoice: invoice,
+                        onTap: () => openAdminPage(
+                          context,
+                          ref,
+                          '/admin/shop/invoices/${invoice.id}',
+                        ),
+                      ),
+                  ],
+                ),
             ],
           ),
         );

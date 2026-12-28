@@ -10,6 +10,8 @@ import '../../services/logic/price_list_edit_logic.dart';
 import '../../services/logic/price_list_view_logic.dart';
 import '../../services/presentation/price_list_notices.dart';
 import '../../services/providers/price_list_provider.dart';
+import 'admin_columns.dart';
+import 'admin_frame.dart';
 import '../providers/admin_services_provider.dart';
 import 'admin_services_widgets.dart';
 
@@ -23,17 +25,26 @@ class AdminServicesView extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final brand = context.brand;
     final state = ref.watch(currentPriceListProvider);
+    final isLarge = AdminLayout.of(context).isLarge;
 
-    final Widget content = switch (state) {
+    Widget content = switch (state) {
       PriceListLoading() => const PriceListLoadingIndicator(),
       PriceListUnavailable() => const PriceListUnavailableNotice(),
       PriceListReady(:final list) when !list.hasContent => const _SeedPrompt(),
       PriceListReady(:final list) => _PriceListOverview(list: list),
     };
+    // En pantalla grande, los avisos salen centrados (spec 020).
+    if (isLarge && content is! _PriceListOverview) {
+      content = Center(child: content);
+    }
 
     return Scaffold(
       backgroundColor: brand.background,
-      appBar: AppBar(title: Text(l10n.adminServicesTitle)),
+      appBar: AppBar(
+        automaticallyImplyLeading: !isLarge,
+        leading: adminSectionLeading(context),
+        title: Text(l10n.adminServicesTitle),
+      ),
       body: SingleChildScrollView(
         // Margen inferior para que el último elemento pueda subir por encima
         // de un aviso (`SnackBar`) y sus botones se puedan pulsar.
@@ -171,98 +182,115 @@ class _PriceListOverview extends ConsumerWidget {
 
     final categories = list.categories;
     final combos = list.combos;
+    // En una columna van seguidos, como en el móvil (RF-2).
+    final spacing = AdminLayout.of(context).isLarge ? 12.0 : 0.0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final (index, category) in categories.indexed) ...[
-          _AdminRow(
-            id: category.id,
-            title: Text(
-              category.name.of(language),
-              style: AppText.serif(size: 22, color: brand.ink),
-            ),
-            visible: category.visible,
-            isFirst: index == 0,
-            isLast: index == categories.length - 1,
-            onEdit: () =>
-                context.push('/admin/services/category/${category.id}'),
-            onMove: (offset) =>
-                run(() => controller().moveCategory(category.id, offset)),
-            onToggleVisible: () => run(
-              () => controller().setCategoryVisible(
-                category.id,
-                !category.visible,
-              ),
-            ),
-            onDelete: () async {
-              if (canDeleteCategory(list, category.id) ==
-                  CategoryDeleteCheck.hasItems) {
-                await _showCategoryNotEmpty(context);
-                return;
-              }
-              if (await _confirmDelete(context, category.name) &&
-                  context.mounted) {
-                run(() => controller().deleteCategory(category.id));
-              }
-            },
-          ),
-          for (final (itemIndex, item) in category.items.indexed)
-            Padding(
-              padding: const EdgeInsets.only(left: 12),
-              child: _AdminRow(
-                id: item.id,
-                title: Text(
-                  item.name.of(language),
-                  style: AppText.sans(size: 14, color: brand.ink),
-                ),
-                price: formatPrice(
-                  item.priceCents,
-                  addon: !item.isService,
-                  from: item.isService && item.priceFrom
-                      ? l10n.priceFrom
-                      : null,
-                ),
-                visible: item.visible,
-                isFirst: itemIndex == 0,
-                isLast: itemIndex == category.items.length - 1,
-                onEdit: () => context.push(
-                  '/admin/services/category/${category.id}/item/${item.id}',
-                ),
-                onMove: (offset) =>
-                    run(() => controller().moveItem(item.id, offset)),
-                onToggleVisible: () => run(
-                  () => controller().setItemVisible(item.id, !item.visible),
-                ),
-                onDelete: () async {
-                  if (await _confirmDelete(context, item.name) &&
-                      context.mounted) {
-                    run(() => controller().deleteItem(item.id));
-                  }
-                },
-              ),
-            ),
-          Padding(
-            padding: const EdgeInsets.only(left: 12),
-            child: Wrap(
-              children: [
-                for (final kind in PriceItemKind.values)
-                  _AddButton(
-                    key: ValueKey(
-                      'admin-services-add-${kind.name}-${category.id}',
+        // Cada categoría, con sus servicios, es un bloque (spec 020, RF-14).
+        AdminCardGrid(
+          spacing: spacing,
+          children: [
+            for (final (index, category) in categories.indexed)
+              Column(
+                key: ValueKey('admin-services-category-${category.id}'),
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _AdminRow(
+                    id: category.id,
+                    title: Text(
+                      category.name.of(language),
+                      style: AppText.serif(size: 22, color: brand.ink),
                     ),
-                    label: kind == PriceItemKind.service
-                        ? l10n.adminServicesAddService
-                        : l10n.adminServicesAddAddon,
-                    onPressed: () => context.push(
-                      '/admin/services/category/${category.id}/item/'
-                      '$newElementId?kind=${kind.name}',
+                    visible: category.visible,
+                    isFirst: index == 0,
+                    isLast: index == categories.length - 1,
+                    onEdit: () =>
+                        context.push('/admin/services/category/${category.id}'),
+                    onMove: (offset) => run(
+                      () => controller().moveCategory(category.id, offset),
+                    ),
+                    onToggleVisible: () => run(
+                      () => controller().setCategoryVisible(
+                        category.id,
+                        !category.visible,
+                      ),
+                    ),
+                    onDelete: () async {
+                      if (canDeleteCategory(list, category.id) ==
+                          CategoryDeleteCheck.hasItems) {
+                        await _showCategoryNotEmpty(context);
+                        return;
+                      }
+                      if (await _confirmDelete(context, category.name) &&
+                          context.mounted) {
+                        run(() => controller().deleteCategory(category.id));
+                      }
+                    },
+                  ),
+                  for (final (itemIndex, item) in category.items.indexed)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 12),
+                      child: _AdminRow(
+                        id: item.id,
+                        title: Text(
+                          item.name.of(language),
+                          style: AppText.sans(size: 14, color: brand.ink),
+                        ),
+                        price: formatPrice(
+                          item.priceCents,
+                          addon: !item.isService,
+                          from: item.isService && item.priceFrom
+                              ? l10n.priceFrom
+                              : null,
+                        ),
+                        visible: item.visible,
+                        isFirst: itemIndex == 0,
+                        isLast: itemIndex == category.items.length - 1,
+                        onEdit: () => context.push(
+                          '/admin/services/category/${category.id}/item/${item.id}',
+                        ),
+                        onMove: (offset) =>
+                            run(() => controller().moveItem(item.id, offset)),
+                        onToggleVisible: () => run(
+                          () => controller().setItemVisible(
+                            item.id,
+                            !item.visible,
+                          ),
+                        ),
+                        onDelete: () async {
+                          if (await _confirmDelete(context, item.name) &&
+                              context.mounted) {
+                            run(() => controller().deleteItem(item.id));
+                          }
+                        },
+                      ),
+                    ),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 12),
+                    child: Wrap(
+                      children: [
+                        for (final kind in PriceItemKind.values)
+                          _AddButton(
+                            key: ValueKey(
+                              'admin-services-add-${kind.name}-${category.id}',
+                            ),
+                            label: kind == PriceItemKind.service
+                                ? l10n.adminServicesAddService
+                                : l10n.adminServicesAddAddon,
+                            onPressed: () => context.push(
+                              '/admin/services/category/${category.id}/item/'
+                              '$newElementId?kind=${kind.name}',
+                            ),
+                          ),
+                      ],
                     ),
                   ),
-              ],
-            ),
-          ),
-        ],
+                ],
+              ),
+          ],
+        ),
         const SizedBox(height: 12),
         Align(
           alignment: AlignmentDirectional.centerStart,
@@ -274,30 +302,35 @@ class _PriceListOverview extends ConsumerWidget {
         ),
         // Siempre visible, también sin combos, para poder añadir el primero.
         heading(l10n.adminServicesCombos),
-        for (final (index, combo) in combos.indexed)
-          _AdminRow(
-            id: combo.id,
-            title: Text(
-              combo.name.of(language),
-              style: AppText.sans(size: 14, color: brand.ink),
-            ),
-            price: formatPrice(combo.priceCents),
-            visible: combo.visible,
-            isFirst: index == 0,
-            isLast: index == combos.length - 1,
-            onEdit: () => context.push('/admin/services/combo/${combo.id}'),
-            onMove: (offset) =>
-                run(() => controller().moveCombo(combo.id, offset)),
-            onToggleVisible: () => run(
-              () => controller().setComboVisible(combo.id, !combo.visible),
-            ),
-            onDelete: () async {
-              if (await _confirmDelete(context, combo.name) &&
-                  context.mounted) {
-                run(() => controller().deleteCombo(combo.id));
-              }
-            },
-          ),
+        AdminCardGrid(
+          spacing: spacing,
+          children: [
+            for (final (index, combo) in combos.indexed)
+              _AdminRow(
+                id: combo.id,
+                title: Text(
+                  combo.name.of(language),
+                  style: AppText.sans(size: 14, color: brand.ink),
+                ),
+                price: formatPrice(combo.priceCents),
+                visible: combo.visible,
+                isFirst: index == 0,
+                isLast: index == combos.length - 1,
+                onEdit: () => context.push('/admin/services/combo/${combo.id}'),
+                onMove: (offset) =>
+                    run(() => controller().moveCombo(combo.id, offset)),
+                onToggleVisible: () => run(
+                  () => controller().setComboVisible(combo.id, !combo.visible),
+                ),
+                onDelete: () async {
+                  if (await _confirmDelete(context, combo.name) &&
+                      context.mounted) {
+                    run(() => controller().deleteCombo(combo.id));
+                  }
+                },
+              ),
+          ],
+        ),
         const SizedBox(height: 12),
         Align(
           alignment: AlignmentDirectional.centerStart,

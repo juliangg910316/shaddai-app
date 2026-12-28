@@ -18,7 +18,10 @@ import '../../booking/providers/booking_provider.dart';
 import '../providers/admin_closures_provider.dart';
 import '../providers/admin_appointment_actions_provider.dart';
 import 'admin_cancel_dialog.dart';
+import 'admin_columns.dart';
+import 'admin_frame.dart';
 import 'admin_navigation.dart';
+import 'admin_unsaved.dart';
 
 /// "Nuevo cierre": una franja o días enteros, con sus errores bajo cada
 /// campo y, si hay turnos que chocan, la lista para editarlos o cancelarlos
@@ -67,6 +70,16 @@ class _AdminClosureFormViewState extends ConsumerState<AdminClosureFormView> {
     ),
     ClosureKind.days => DaysDraft(firstDay: _firstDay, lastDay: _lastDay),
   };
+
+  /// Lo que se compara para saber si hay cambios sin guardar (spec 020).
+  List<Object?> _snapshot() => [
+    _kind,
+    _day,
+    _fromMinutes,
+    _toMinutes,
+    _firstDay,
+    _lastDay,
+  ];
 
   /// Cambia lo elegido; los choques de antes ya no valen.
   void _change(VoidCallback change) => setState(() {
@@ -292,77 +305,96 @@ class _AdminClosureFormViewState extends ConsumerState<AdminClosureFormView> {
 
     final conflicts = _conflicts;
 
-    return Scaffold(
-      backgroundColor: brand.background,
-      appBar: AppBar(title: Text(l10n.adminClosuresNew)),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 96),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SegmentedButton<ClosureKind>(
-              segments: [
-                ButtonSegment(
-                  value: ClosureKind.range,
-                  label: Text(l10n.closureKindRange),
+    return AdminFormGuard(
+      saving: _saving,
+      snapshot: _snapshot,
+      child: Scaffold(
+        backgroundColor: brand.background,
+        appBar: AppBar(title: Text(l10n.adminClosuresNew)),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 96),
+          child: AdminTwoColumns(
+            // El tipo y la primera fecha; las horas o el último día.
+            first: [
+              SegmentedButton<ClosureKind>(
+                // Con el texto muy ampliado, en pantalla grande las dos
+                // opciones van una debajo de la otra para no cortarse.
+                direction:
+                    AdminLayout.of(context).isLarge &&
+                        MediaQuery.textScalerOf(context).scale(14) / 14 > 1.3
+                    ? Axis.vertical
+                    : Axis.horizontal,
+                segments: [
+                  ButtonSegment(
+                    value: ClosureKind.range,
+                    label: Text(l10n.closureKindRange),
+                  ),
+                  ButtonSegment(
+                    value: ClosureKind.days,
+                    label: Text(l10n.closureKindDays),
+                  ),
+                ],
+                selected: {_kind},
+                onSelectionChanged: (kinds) =>
+                    _change(() => _kind = kinds.first),
+              ),
+              const SizedBox(height: 20),
+              fields.first,
+            ],
+            second: fields.sublist(1),
+            footer: [
+              const SizedBox(height: 8),
+              ElevatedButton(
+                onPressed: _saving ? null : _save,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: brand.brand,
+                  foregroundColor: brand.onBrand,
+                  minimumSize: const Size(48, 48),
+                  shape: const StadiumBorder(),
                 ),
-                ButtonSegment(
-                  value: ClosureKind.days,
-                  label: Text(l10n.closureKindDays),
-                ),
-              ],
-              selected: {_kind},
-              onSelectionChanged: (kinds) => _change(() => _kind = kinds.first),
-            ),
-            const SizedBox(height: 20),
-            ...fields,
-            const SizedBox(height: 8),
-            ElevatedButton(
-              onPressed: _saving ? null : _save,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: brand.brand,
-                foregroundColor: brand.onBrand,
-                minimumSize: const Size(48, 48),
-                shape: const StadiumBorder(),
-              ),
-              child: Text(
-                l10n.adminSave.toUpperCase(),
-                style: AppText.sans(
-                  size: 12,
-                  weight: FontWeight.w600,
-                  spacing: 1.2,
-                  color: brand.onBrand,
-                ),
-              ),
-            ),
-            if (conflicts != null && conflicts.isNotEmpty) ...[
-              const SizedBox(height: 28),
-              Text(
-                l10n.closureConflictsTitle,
-                style: AppText.serif(size: 22, color: brand.inkStrong),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                l10n.closureConflictsBody,
-                style: AppText.sans(size: 15, color: brand.ink, height: 1.6),
-              ),
-              const SizedBox(height: 12),
-              for (final appointment in conflicts)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: _ConflictCard(
-                    appointment: appointment,
-                    onEdit: () => openAdminEdit(
-                      context,
-                      ref,
-                      appointment.id,
-                      fromClosure: true,
-                    ),
-                    onCancel: () => _cancel(appointment),
+                child: Text(
+                  l10n.adminSave.toUpperCase(),
+                  style: AppText.sans(
+                    size: 12,
+                    weight: FontWeight.w600,
+                    spacing: 1.2,
+                    color: brand.onBrand,
                   ),
                 ),
+              ),
+              if (conflicts != null && conflicts.isNotEmpty) ...[
+                const SizedBox(height: 28),
+                Text(
+                  l10n.closureConflictsTitle,
+                  style: AppText.serif(size: 22, color: brand.inkStrong),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  l10n.closureConflictsBody,
+                  style: AppText.sans(size: 15, color: brand.ink, height: 1.6),
+                ),
+                const SizedBox(height: 12),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: AdminCardGrid(
+                    children: [
+                      for (final appointment in conflicts)
+                        _ConflictCard(
+                          appointment: appointment,
+                          onEdit: () => openAdminEdit(
+                            context,
+                            ref,
+                            appointment.id,
+                            fromClosure: true,
+                          ),
+                          onCancel: () => _cancel(appointment),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
