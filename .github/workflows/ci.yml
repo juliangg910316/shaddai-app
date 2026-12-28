@@ -20,7 +20,7 @@ permissions:
 jobs:
   app:
     name: Verificación (app)
-    runs-on: macos-latest   # antes: ubuntu-latest. textContrastGuideline mide píxeles y en Linux las fuentes se dibujan distinto
+    runs-on: macos-15   # macos-latest se quedaba sin máquinas (2026-12-28). No ubuntu: textContrastGuideline mide píxeles y en Linux las fuentes se dibujan distinto
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
