@@ -229,7 +229,7 @@ Sin rutas nuevas. `/profile` (Web) y la pestaña Perfil (móvil) siguen igual; l
 | `whatsAppSaved` | Tu WhatsApp se actualizó | Seu WhatsApp foi atualizado |
 | `whatsAppSaveFailed` | No se pudo guardar. Inténtalo de nuevo. | Não foi possível salvar. Tente novamente. |
 | `deleteAccountAction` | Eliminar mi cuenta | Excluir minha conta |
-| `deleteAccountExplain` | Se cancelará tu turno activo y se borrarán tu cuenta, tu nombre, tu correo, tu foto y tu WhatsApp. El salón conservará tus turnos, con tu nombre y tu WhatsApp, para su agenda. | Seu horário ativo será cancelado e sua conta, nome, e-mail, foto e WhatsApp serão apagados. O salão manterá seus horários, com seu nome e WhatsApp, na agenda. |
+| `deleteAccountExplain` (frase final cambiada el 2026-12-28, § 13) | Se cancelará tu turno activo y se borrarán tu cuenta, tu nombre, tu correo, tu foto y tu WhatsApp. El salón conservará tus turnos, con tu nombre y tu WhatsApp, para su agenda. | Seu horário ativo será cancelado e sua conta, nome, e-mail, foto e WhatsApp serão apagados. O salão manterá seus horários, com seu nome e WhatsApp, na agenda. |
 | `deleteAccountContinue` | Continuar | Continuar |
 | `deleteAccountWord` | ELIMINAR | EXCLUIR |
 | `deleteAccountTypeWord(word)` | Escribe {word} para confirmar | Digite {word} para confirmar |
@@ -305,3 +305,13 @@ Salen unas 14 tareas (lógica, modelo y repositorios, cancelar ×3, perfil ×3, 
 1. Aprobadas las dependencias de D-9: `cloud_functions` en la app; `firebase-admin`, `firebase-functions` y `typescript` en `functions/`. El proyecto pasa al plan Blaze para desplegar la función.
 2. D-7 aceptada: `isValidWhatsApp` en el registro y en el cambio, con el mismo texto de consentimiento y sin casilla.
 3. § 11: una sola spec, con las tareas en tres bloques: (A) cancelar e historial, (B) WhatsApp, (C) borrar la cuenta.
+
+## 13. Cambio del 2026-12-28: las compras de la tienda en el aviso de borrar la cuenta
+Solo cambia la frase final de `deleteAccountExplain` en los dos `.arb` (y `flutter gen-l10n`):
+- **ES:** El salón conservará tus turnos y las compras de la tienda registradas a tu nombre, con tu nombre y tu WhatsApp.
+- **PT:** O salão manterá seus horários e as compras da loja registradas em seu nome, com seu nome e WhatsApp.
+
+### Interfaces para los tests
+- **Montaje:** `pumpWebApp` y `pumpMobileApp` con `location: '/profile'`, una clienta con sesión y `stored: {'language': 'es' | 'pt'}`.
+- **Abrir el aviso:** tocar el texto `deleteAccountAction` del `.arb`, en mayúsculas, en «Tu cuenta» del perfil (puede haber que desplazarse).
+- **Aviso:** un `AlertDialog` con un `Text` que contiene la frase literal de arriba (`find.textContaining`).

@@ -1455,7 +1455,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get deleteAccountExplain =>
-      'Seu horário ativo será cancelado e sua conta, nome, e-mail, foto e WhatsApp serão apagados. O salão manterá seus horários, com seu nome e WhatsApp, na agenda.';
+      'Seu horário ativo será cancelado e sua conta, nome, e-mail, foto e WhatsApp serão apagados. O salão manterá seus horários e as compras da loja registradas em seu nome, com seu nome e WhatsApp.';
 
   @override
   String get deleteAccountContinue => 'Continuar';
@@ -1642,14 +1642,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get legalPrivacyDataBody =>
-      '• Os da sua conta do Google ou da Apple: nome, e-mail e foto de perfil. Com a Apple, você pode ocultar seu e-mail; nesse caso, guardamos o endereço que a Apple nos fornece.\n• Seu número de WhatsApp, que você informa ao criar a conta.\n• Seus horários: dia, hora, serviços, preço, situação, e seu nome e seu WhatsApp.\n• Se o salão agendar para você sem conta, apenas seu nome e seu WhatsApp, com a sua permissão.\n• Somente da administradora: um identificador de cada aparelho dela em que recebe os avisos da agenda.\n• Somente nos apps de Android e iPhone: relatórios de erros, com dados técnicos do aparelho (modelo, sistema, versão do app), a tela em que você estava, o que falhou e o identificador interno da sua conta, sem seu nome, e-mail ou WhatsApp.\n\nO idioma e o tema que você escolhe ficam salvos apenas no seu aparelho. Não usamos publicidade nem ferramentas de análise de uso.';
+      '• Os da sua conta do Google ou da Apple: nome, e-mail e foto de perfil. Com a Apple, você pode ocultar seu e-mail; nesse caso, guardamos o endereço que a Apple nos fornece.\n• Seu número de WhatsApp, que você informa ao criar a conta.\n• Seus horários: dia, hora, serviços, preço, sinal, se houver, situação, e seu nome e seu WhatsApp.\n• Se o salão agendar para você sem conta, apenas seu nome e seu WhatsApp, com a sua permissão.\n• Se você comprar roupas no salão e registrarmos a venda em seu nome: as peças, o preço, a data, a forma de pagamento, as observações da venda e, se os anotarmos, seu nome e seu WhatsApp. Isso pode acontecer mesmo que você não tenha conta.\n• Somente da administradora: um identificador de cada aparelho dela em que recebe os avisos da agenda.\n• Somente nos apps de Android e iPhone: relatórios de erros, com dados técnicos do aparelho (modelo, sistema, versão do app), a tela em que você estava, o que falhou e o identificador interno da sua conta, sem seu nome, e-mail ou WhatsApp.\n\nO idioma e o tema que você escolhe ficam salvos apenas no seu aparelho. Não usamos publicidade nem ferramentas de análise de uso.';
 
   @override
   String get legalPrivacyPurposeTitle => 'Para que usamos';
 
   @override
   String get legalPrivacyPurposeBody =>
-      '• Identificar você quando entra na sua conta.\n• Agendar, alterar e cancelar seus horários, e avisar a administradora das mudanças.\n• Falar com você pelo WhatsApp sobre seus horários.\n• Evitar abusos da agenda, como agendamentos repetidos sem comparecimento.\n• Encontrar e corrigir erros do app.\n\nA base legal é a execução do serviço que você pede (art. 7º, V, da LGPD) e, para evitar abusos e corrigir erros, o legítimo interesse do salão (art. 7º, IX). Não vendemos seus dados nem os usamos para publicidade.';
+      '• Identificar você quando entra na sua conta.\n• Agendar, alterar e cancelar seus horários, e avisar a administradora das mudanças.\n• Falar com você pelo WhatsApp sobre seus horários.\n• Registrar as vendas, as trocas e as devoluções da loja.\n• Evitar abusos da agenda, como agendamentos repetidos sem comparecimento.\n• Encontrar e corrigir erros do app.\n\nA base legal é a execução do serviço que você pede (art. 7º, V, da LGPD) e, para evitar abusos e corrigir erros, o legítimo interesse do salão (art. 7º, IX). Não vendemos seus dados nem os usamos para publicidade.';
 
   @override
   String get legalPrivacySharingTitle => 'Com quem compartilhamos';
@@ -1663,7 +1663,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get legalPrivacyRetentionBody =>
-      'Os dados da sua conta ficam guardados enquanto você a tiver. Se você excluir a conta, são apagados sua conta e seu perfil (nome, e-mail, foto e WhatsApp); seus horários são mantidos, com seu nome e seu WhatsApp e sem sua foto, como registro da agenda do salão. Os identificadores dos aparelhos da administradora são apagados quando ela sai da conta ou quando deixam de ser válidos. Os relatórios de erros são apagados automaticamente após 90 dias.';
+      'Os dados da sua conta ficam guardados enquanto você a tiver. Se você excluir a conta, são apagados sua conta e seu perfil (nome, e-mail, foto e WhatsApp); seus horários são mantidos, com seu nome e seu WhatsApp e sem sua foto, como registro da agenda do salão. As vendas da loja são mantidas, com o nome e o WhatsApp que tiverem, como registro de vendas do salão, mesmo que você exclua sua conta. Os identificadores dos aparelhos da administradora são apagados quando ela sai da conta ou quando deixam de ser válidos. Os relatórios de erros são apagados automaticamente após 90 dias.';
 
   @override
   String get legalPrivacyRightsTitle => 'Seus direitos';
@@ -1720,7 +1720,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get legalDeleteKeptBody =>
-      'Seus horários passados e cancelados, com seu nome e seu WhatsApp e sem sua foto, como registro da agenda do salão. Se quiser que eles também sejam apagados, escreva para nós.';
+      '• Seus horários passados e cancelados, com seu nome e seu WhatsApp e sem sua foto, como registro da agenda do salão.\n• As compras da loja registradas em seu nome, como registro de vendas do salão.\n\nSe quiser que eles também sejam apagados, escreva para nós.';
 
   @override
   String get legalDeleteWithoutAppTitle => 'Se você não tem mais o app';

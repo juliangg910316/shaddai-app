@@ -196,7 +196,7 @@ void main() {
         // Y la página los muestra, con la fecha nueva.
         final scrollable = inPage(find.byType(Scrollable)).first;
         for (final text in [
-          DateFormat.yMMMMd(language).format(DateTime(2026, 12, 9)),
+          DateFormat.yMMMMd(language).format(DateTime(2026, 12, 28)),
           l10n.legalPrivacyDataBody,
           l10n.legalPrivacyPurposeBody,
           l10n.legalPrivacySharingBody,
@@ -213,7 +213,7 @@ void main() {
     }
 
     test('la fecha de actualización es la del cambio', () {
-      expect(LegalContent.lastUpdated, DateTime(2026, 12, 9));
+      expect(LegalContent.lastUpdated, DateTime(2026, 12, 28));
     });
   });
 }
