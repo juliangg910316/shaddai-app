@@ -1,5 +1,5 @@
 # Spec 020 — Panel de administración a pantalla completa en pantallas grandes
-Estado: aprobada
+Estado: implementada
 
 ## Resumen
 En la web, el panel de administración se ve hoy en una columna centrada de 640 px, aunque la ventana sea mucho mayor. En las tablets ocupa el ancho, pero con el diseño del móvil estirado. Esta spec le da un diseño propio para pantallas grandes, **el mismo en la web y en las tablets**.
