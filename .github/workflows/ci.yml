@@ -60,7 +60,7 @@ jobs:
           xargs flutter test < "$RUNNER_TEMP/tests.txt"
 
   contraste:
-    # textContrastGuideline mide píxeles y en Linux las fuentes se dibujan distinto. Va aparte porque
+    # Las guías de contraste miden píxeles y en Linux las fuentes se dibujan distinto. Va aparte porque
     # GitHub a veces no tiene Mac libres (2026-12-28): entonces falla solo este job, sin ejecutar nada.
     name: Verificación (contraste, en Mac)
     runs-on: macos-15
