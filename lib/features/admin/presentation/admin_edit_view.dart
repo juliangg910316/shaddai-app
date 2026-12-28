@@ -22,6 +22,7 @@ import '../../services/providers/price_list_provider.dart';
 import '../logic/admin_agenda.dart';
 import '../providers/admin_provider.dart';
 import 'admin_navigation.dart';
+import 'admin_unsaved.dart';
 
 /// La edición de un turno por la admin (spec 008, RF-19 a RF-35): el
 /// formulario de reserva con la persona, el día, la hora y lo reservado del
@@ -81,6 +82,30 @@ class _AdminAppointmentEditViewState
   }
 
   void _leave() => closeAdminEdit(context, ref);
+
+  /// "Cancelar": con cambios sin guardar, pregunta antes (spec 020, RF-16).
+  Future<void> _cancel() async {
+    if (await confirmAdminPageLeave(context) && mounted) _leave();
+  }
+
+  /// Lo que se compara para saber si hay cambios sin guardar (spec 020): la
+  /// persona (con cuenta, cuál es, no los datos de su ficha), el día, la hora
+  /// y lo elegido, sin contar en qué orden se marcó.
+  List<Object?> _snapshot() {
+    final recipient = ref.read(bookingRecipientProvider).recipient;
+    final selection = ref.read(bookingSelectionProvider).selection;
+    final items = [...selection.items]
+      ..sort((a, b) => '${a.ref}'.compareTo('${b.ref}'));
+    return [
+      switch (recipient) {
+        AccountRecipient(:final uid) => uid,
+        _ => recipient,
+      },
+      selection.day,
+      selection.start,
+      ...items,
+    ];
+  }
 
   /// "Guardar cambios" con todo elegido (RF-26 a RF-31).
   Future<void> _confirm() async {
@@ -208,6 +233,16 @@ class _AdminAppointmentEditViewState
 
     final appointment = ref.watch(adminEditAppointmentProvider(id));
     final editing = ref.watch(adminEditProvider) == id;
+    // La primera foto se toma cuando llegaron los datos con los que se
+    // ajusta lo elegido: ese ajuste no es un cambio de la admin.
+    final catalog = ref.watch(bookableCatalogProvider);
+    final settings = ref.watch(calendarSettingsProvider);
+    final busy = ref.watch(busyRangesProvider);
+    final ready =
+        editing &&
+        catalog is! PriceViewLoading &&
+        (settings.hasValue || settings.hasError) &&
+        (busy.hasValue || busy.hasError);
     final Widget body;
     if (editing) {
       body = BookingForm(
@@ -216,7 +251,7 @@ class _AdminAppointmentEditViewState
         showTitle: false,
         scrollController: _scroll,
         onConfirmed: _confirm,
-        onCancel: _leave,
+        onCancel: _cancel,
       );
     } else if (appointment.hasError) {
       body = const _Message(child: BookingLoadErrorNotice());
@@ -239,23 +274,28 @@ class _AdminAppointmentEditViewState
       );
     }
 
-    return Scaffold(
-      backgroundColor: brand.background,
-      appBar: AppBar(title: Text(l10n.bookingEditTitle)),
-      body: Stack(
-        children: [
-          body,
-          if (_saving)
-            Container(
-              color: brand.brand.withValues(alpha: 0.45),
-              child: Center(
-                child: CircularProgressIndicator(
-                  color: brand.onBrand,
-                  strokeWidth: 2,
+    return AdminFormGuard(
+      ready: ready,
+      saving: _saving,
+      snapshot: _snapshot,
+      child: Scaffold(
+        backgroundColor: brand.background,
+        appBar: AppBar(title: Text(l10n.bookingEditTitle)),
+        body: Stack(
+          children: [
+            body,
+            if (_saving)
+              Container(
+                color: brand.brand.withValues(alpha: 0.45),
+                child: Center(
+                  child: CircularProgressIndicator(
+                    color: brand.onBrand,
+                    strokeWidth: 2,
+                  ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

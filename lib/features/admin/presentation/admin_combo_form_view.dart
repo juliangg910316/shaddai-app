@@ -11,7 +11,9 @@ import '../../services/presentation/price_list_notices.dart';
 import '../../services/providers/price_list_provider.dart';
 import '../providers/admin_services_provider.dart';
 import 'admin_price_item_form_view.dart' show priceCentsToInput;
+import 'admin_columns.dart';
 import 'admin_services_widgets.dart';
+import 'admin_unsaved.dart';
 
 /// Formulario de un combo: nombre y descripción en español y en portugués,
 /// precio y duración (spec 004, RF-21 a RF-25, RF-33, RF-34). Con [comboId]
@@ -69,6 +71,34 @@ class _AdminComboFormViewState extends ConsumerState<AdminComboFormView> {
   BilingualText _text(TextEditingController es, TextEditingController pt) =>
       BilingualText(es: es.text.trim(), pt: pt.text.trim());
 
+  /// Marca el guardado en curso, también en un reintento (spec 020).
+  Future<AdminServicesResult> _saving(
+    Future<AdminServicesResult> Function() save,
+  ) async {
+    if (mounted) setState(() => _busy = true);
+    try {
+      return await save();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _cancel() async {
+    if (await confirmAdminPageLeave(context) && mounted) {
+      closeAdminServicesForm(context);
+    }
+  }
+
+  /// Lo que se compara para saber si hay cambios sin guardar (spec 020).
+  List<Object?> _snapshot() => [
+    _nameEs.text,
+    _namePt.text,
+    _descriptionEs.text,
+    _descriptionPt.text,
+    _price.text,
+    _duration.text,
+  ];
+
   Future<void> _save() async {
     final errors = validateCombo(
       PriceForm(
@@ -90,19 +120,19 @@ class _AdminComboFormViewState extends ConsumerState<AdminComboFormView> {
     final duration = parseDuration(_duration.text)!;
     final controller = ref.read(adminServicesControllerProvider);
 
-    setState(() => _busy = true);
     await runAdminServicesAction(
       context,
-      () => controller.saveCombo(
-        id,
-        name: name,
-        description: description,
-        priceCents: priceCents,
-        durationMinutes: duration,
+      () => _saving(
+        () => controller.saveCombo(
+          id,
+          name: name,
+          description: description,
+          priceCents: priceCents,
+          durationMinutes: duration,
+        ),
       ),
       onSaved: () => closeAdminServicesForm(context),
     );
-    if (mounted) setState(() => _busy = false);
   }
 
   @override
@@ -134,69 +164,77 @@ class _AdminComboFormViewState extends ConsumerState<AdminComboFormView> {
     String? error(PriceFormField field, [int? maxLength]) =>
         adminFieldErrorText(l10n, _errors[field], maxLength: maxLength);
 
-    return Scaffold(
-      backgroundColor: brand.background,
-      appBar: AppBar(
-        title: Text(
-          _isNew ? l10n.adminServicesNewCombo : l10n.adminServicesEditCombo,
+    return AdminFormGuard(
+      ready: _isNew || _filled,
+      saving: _busy,
+      snapshot: _snapshot,
+      child: Scaffold(
+        backgroundColor: brand.background,
+        appBar: AppBar(
+          title: Text(
+            _isNew ? l10n.adminServicesNewCombo : l10n.adminServicesEditCombo,
+          ),
         ),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child:
-            notice ??
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                AdminTextField(
-                  controller: _nameEs,
-                  label: l10n.adminFieldNameEs,
-                  errorText: error(PriceFormField.nameEs, maxNameLength),
-                ),
-                AdminTextField(
-                  controller: _namePt,
-                  label: l10n.adminFieldNamePt,
-                  errorText: error(PriceFormField.namePt, maxNameLength),
-                ),
-                AdminTextField(
-                  controller: _descriptionEs,
-                  label: l10n.adminFieldDescriptionEs,
-                  multiline: true,
-                  errorText: error(
-                    PriceFormField.descriptionEs,
-                    maxLongTextLength,
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child:
+              notice ??
+              AdminTwoColumns(
+                first: [
+                  AdminTextField(
+                    controller: _nameEs,
+                    label: l10n.adminFieldNameEs,
+                    errorText: error(PriceFormField.nameEs, maxNameLength),
                   ),
-                ),
-                AdminTextField(
-                  controller: _descriptionPt,
-                  label: l10n.adminFieldDescriptionPt,
-                  multiline: true,
-                  errorText: error(
-                    PriceFormField.descriptionPt,
-                    maxLongTextLength,
+                  AdminTextField(
+                    controller: _namePt,
+                    label: l10n.adminFieldNamePt,
+                    errorText: error(PriceFormField.namePt, maxNameLength),
                   ),
-                ),
-                AdminTextField(
-                  controller: _price,
-                  label: l10n.adminFieldPrice,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
+                  AdminTextField(
+                    controller: _descriptionEs,
+                    label: l10n.adminFieldDescriptionEs,
+                    multiline: true,
+                    errorText: error(
+                      PriceFormField.descriptionEs,
+                      maxLongTextLength,
+                    ),
                   ),
-                  errorText: error(PriceFormField.price),
-                ),
-                AdminTextField(
-                  controller: _duration,
-                  label: l10n.adminFieldDuration,
-                  keyboardType: TextInputType.number,
-                  errorText: error(PriceFormField.duration),
-                ),
-                const SizedBox(height: 8),
-                AdminFormActions(
-                  onCancel: () => closeAdminServicesForm(context),
-                  onSave: _busy ? null : _save,
-                ),
-              ],
-            ),
+                  AdminTextField(
+                    controller: _descriptionPt,
+                    label: l10n.adminFieldDescriptionPt,
+                    multiline: true,
+                    errorText: error(
+                      PriceFormField.descriptionPt,
+                      maxLongTextLength,
+                    ),
+                  ),
+                ],
+                second: [
+                  AdminTextField(
+                    controller: _price,
+                    label: l10n.adminFieldPrice,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    errorText: error(PriceFormField.price),
+                  ),
+                  AdminTextField(
+                    controller: _duration,
+                    label: l10n.adminFieldDuration,
+                    keyboardType: TextInputType.number,
+                    errorText: error(PriceFormField.duration),
+                  ),
+                ],
+                footer: [
+                  const SizedBox(height: 8),
+                  AdminFormActions(
+                    onCancel: _cancel,
+                    onSave: _busy ? null : _save,
+                  ),
+                ],
+              ),
+        ),
       ),
     );
   }

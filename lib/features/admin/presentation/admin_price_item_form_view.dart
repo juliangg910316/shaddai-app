@@ -10,7 +10,9 @@ import '../../services/logic/price_list_view_logic.dart';
 import '../../services/presentation/price_list_notices.dart';
 import '../../services/providers/price_list_provider.dart';
 import '../providers/admin_services_provider.dart';
+import 'admin_columns.dart';
 import 'admin_services_widgets.dart';
+import 'admin_unsaved.dart';
 
 /// El precio en céntimos como se escribe en el campo: "30" o "30,50".
 String priceCentsToInput(int cents) {
@@ -96,6 +98,38 @@ class _AdminPriceItemFormViewState
   BilingualText _text(TextEditingController es, TextEditingController pt) =>
       BilingualText(es: es.text.trim(), pt: pt.text.trim());
 
+  /// Marca el guardado en curso, también en un reintento (spec 020).
+  Future<AdminServicesResult> _saving(
+    Future<AdminServicesResult> Function() save,
+  ) async {
+    if (mounted) setState(() => _busy = true);
+    try {
+      return await save();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _cancel() async {
+    if (await confirmAdminPageLeave(context) && mounted) {
+      closeAdminServicesForm(context);
+    }
+  }
+
+  /// Lo que se compara para saber si hay cambios sin guardar (spec 020).
+  List<Object?> _snapshot() => [
+    _categoryId,
+    _nameEs.text,
+    _namePt.text,
+    _descriptionEs.text,
+    _descriptionPt.text,
+    _groupEs.text,
+    _groupPt.text,
+    _price.text,
+    _priceFrom,
+    _duration.text,
+  ];
+
   Future<void> _save() async {
     final form = PriceForm(
       nameEs: _nameEs.text,
@@ -124,23 +158,23 @@ class _AdminPriceItemFormViewState
         : defaultDurationMinutes;
     final controller = ref.read(adminServicesControllerProvider);
 
-    setState(() => _busy = true);
     await runAdminServicesAction(
       context,
-      () => controller.saveItem(
-        id,
-        categoryId: categoryId,
-        kind: kind,
-        name: name,
-        description: description,
-        group: group,
-        priceCents: priceCents,
-        priceFrom: priceFrom,
-        durationMinutes: duration,
+      () => _saving(
+        () => controller.saveItem(
+          id,
+          categoryId: categoryId,
+          kind: kind,
+          name: name,
+          description: description,
+          group: group,
+          priceCents: priceCents,
+          priceFrom: priceFrom,
+          durationMinutes: duration,
+        ),
       ),
       onSaved: () => closeAdminServicesForm(context),
     );
-    if (mounted) setState(() => _busy = false);
   }
 
   /// El aviso que sustituye al formulario mientras no hay datos, o `null`.
@@ -197,120 +231,130 @@ class _AdminPriceItemFormViewState
       (false, false) => l10n.adminServicesEditAddon,
     };
 
-    return Scaffold(
-      backgroundColor: brand.background,
-      appBar: AppBar(title: Text(title)),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child:
-            notice ??
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // La categoría a la que pertenece; al cambiarla, va al
-                // final de la nueva (RF-32).
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: DropdownButtonFormField<String>(
-                    initialValue: categories.any((c) => c.id == _categoryId)
-                        ? _categoryId
-                        : null,
-                    isExpanded: true,
-                    decoration: InputDecoration(
-                      labelText: l10n.adminFieldCategory,
-                    ),
-                    style: AppText.sans(size: 16, color: brand.inkStrong),
-                    dropdownColor: brand.surface,
-                    items: [
-                      for (final category in categories)
-                        DropdownMenuItem(
-                          value: category.id,
-                          child: Text(
-                            category.name.of(l10n.localeName),
-                            overflow: TextOverflow.ellipsis,
+    return AdminFormGuard(
+      ready: _filled,
+      saving: _busy,
+      snapshot: _snapshot,
+      child: Scaffold(
+        backgroundColor: brand.background,
+        appBar: AppBar(title: Text(title)),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child:
+              notice ??
+              AdminTwoColumns(
+                first: [
+                  // La categoría a la que pertenece; al cambiarla, va al
+                  // final de la nueva (RF-32).
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: DropdownButtonFormField<String>(
+                      initialValue: categories.any((c) => c.id == _categoryId)
+                          ? _categoryId
+                          : null,
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        labelText: l10n.adminFieldCategory,
+                      ),
+                      style: AppText.sans(size: 16, color: brand.inkStrong),
+                      dropdownColor: brand.surface,
+                      items: [
+                        for (final category in categories)
+                          DropdownMenuItem(
+                            value: category.id,
+                            child: Text(
+                              category.name.of(l10n.localeName),
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
-                        ),
-                    ],
-                    onChanged: (id) {
-                      if (id != null) setState(() => _categoryId = id);
-                    },
-                  ),
-                ),
-                AdminTextField(
-                  controller: _nameEs,
-                  label: l10n.adminFieldNameEs,
-                  errorText: error(PriceFormField.nameEs, maxNameLength),
-                ),
-                AdminTextField(
-                  controller: _namePt,
-                  label: l10n.adminFieldNamePt,
-                  errorText: error(PriceFormField.namePt, maxNameLength),
-                ),
-                if (_isService) ...[
-                  AdminTextField(
-                    controller: _descriptionEs,
-                    label: l10n.adminFieldDescriptionEs,
-                    multiline: true,
-                    errorText: error(
-                      PriceFormField.descriptionEs,
-                      maxLongTextLength,
+                      ],
+                      onChanged: (id) {
+                        if (id != null) setState(() => _categoryId = id);
+                      },
                     ),
                   ),
                   AdminTextField(
-                    controller: _descriptionPt,
-                    label: l10n.adminFieldDescriptionPt,
-                    multiline: true,
-                    errorText: error(
-                      PriceFormField.descriptionPt,
-                      maxLongTextLength,
+                    controller: _nameEs,
+                    label: l10n.adminFieldNameEs,
+                    errorText: error(PriceFormField.nameEs, maxNameLength),
+                  ),
+                  AdminTextField(
+                    controller: _namePt,
+                    label: l10n.adminFieldNamePt,
+                    errorText: error(PriceFormField.namePt, maxNameLength),
+                  ),
+                  if (_isService) ...[
+                    AdminTextField(
+                      controller: _descriptionEs,
+                      label: l10n.adminFieldDescriptionEs,
+                      multiline: true,
+                      errorText: error(
+                        PriceFormField.descriptionEs,
+                        maxLongTextLength,
+                      ),
                     ),
-                  ),
-                  AdminTextField(
-                    controller: _groupEs,
-                    label: l10n.adminFieldGroupEs,
-                    errorText: error(PriceFormField.groupEs, maxGroupLength),
-                  ),
-                  AdminTextField(
-                    controller: _groupPt,
-                    label: l10n.adminFieldGroupPt,
-                    errorText: error(PriceFormField.groupPt, maxGroupLength),
-                  ),
+                    AdminTextField(
+                      controller: _descriptionPt,
+                      label: l10n.adminFieldDescriptionPt,
+                      multiline: true,
+                      errorText: error(
+                        PriceFormField.descriptionPt,
+                        maxLongTextLength,
+                      ),
+                    ),
+                  ],
                 ],
-                AdminTextField(
-                  controller: _price,
-                  label: l10n.adminFieldPrice,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  errorText: error(PriceFormField.price),
-                ),
-                if (_isService) ...[
-                  CheckboxListTile(
-                    value: _priceFrom,
-                    onChanged: (value) =>
-                        setState(() => _priceFrom = value ?? false),
-                    title: Text(
-                      l10n.adminFieldPriceFrom,
-                      style: AppText.sans(size: 15, color: brand.ink),
+                second: [
+                  if (_isService) ...[
+                    AdminTextField(
+                      controller: _groupEs,
+                      label: l10n.adminFieldGroupEs,
+                      errorText: error(PriceFormField.groupEs, maxGroupLength),
                     ),
-                    controlAffinity: ListTileControlAffinity.leading,
-                    contentPadding: EdgeInsets.zero,
+                    AdminTextField(
+                      controller: _groupPt,
+                      label: l10n.adminFieldGroupPt,
+                      errorText: error(PriceFormField.groupPt, maxGroupLength),
+                    ),
+                  ],
+                  AdminTextField(
+                    controller: _price,
+                    label: l10n.adminFieldPrice,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    errorText: error(PriceFormField.price),
                   ),
+                  if (_isService) ...[
+                    CheckboxListTile(
+                      value: _priceFrom,
+                      onChanged: (value) =>
+                          setState(() => _priceFrom = value ?? false),
+                      title: Text(
+                        l10n.adminFieldPriceFrom,
+                        style: AppText.sans(size: 15, color: brand.ink),
+                      ),
+                      controlAffinity: ListTileControlAffinity.leading,
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                    const SizedBox(height: 8),
+                    AdminTextField(
+                      controller: _duration,
+                      label: l10n.adminFieldDuration,
+                      keyboardType: TextInputType.number,
+                      errorText: error(PriceFormField.duration),
+                    ),
+                  ],
+                ],
+                footer: [
                   const SizedBox(height: 8),
-                  AdminTextField(
-                    controller: _duration,
-                    label: l10n.adminFieldDuration,
-                    keyboardType: TextInputType.number,
-                    errorText: error(PriceFormField.duration),
+                  AdminFormActions(
+                    onCancel: _cancel,
+                    onSave: _busy ? null : _save,
                   ),
                 ],
-                const SizedBox(height: 8),
-                AdminFormActions(
-                  onCancel: () => closeAdminServicesForm(context),
-                  onSave: _busy ? null : _save,
-                ),
-              ],
-            ),
+              ),
+        ),
       ),
     );
   }

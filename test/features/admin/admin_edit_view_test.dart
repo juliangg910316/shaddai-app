@@ -297,6 +297,10 @@ void main() {
       await open(tester, web: web);
       await tap(tester, find.text('11:00'));
       await tap(tester, find.text('CANCELAR'));
+      // En la Web, a 1280 px, avisa de los cambios sin guardar (spec 020).
+      final discard = find.byKey(const ValueKey('admin-unsaved-discard'));
+      expect(discard, web ? findsOneWidget : findsNothing);
+      if (web) await tap(tester, discard);
 
       expect(find.byType(AdminDashboardView), findsOneWidget);
       expect(bookings.adminEdits, isEmpty);

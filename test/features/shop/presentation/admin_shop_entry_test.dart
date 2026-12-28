@@ -182,10 +182,13 @@ void main() {
           tester.platformDispatcher.clearTextScaleFactorTestValue();
         });
 
+        // Los botones de la cabecera son los de pantalla pequeña (spec 020).
         await pumpWebApp(
           tester,
           location: '/admin',
           user: testAdmin,
+          width: 320,
+          height: 800,
           shopProductRepository: FakeShopProductRepository(),
           overrides: bookingScheduleOverrides(
             bookings: FakeBookingRepository(),

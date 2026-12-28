@@ -5,6 +5,7 @@ import '../../../core/theme/app_text.dart';
 import '../../../core/theme/brand_colors.dart';
 import '../../../core/widgets/app_widgets.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../admin/presentation/admin_columns.dart';
 import '../../navigation/providers/tab_scroll_provider.dart';
 import '../logic/booking_selection.dart';
 import '../providers/admin_booking_provider.dart';
@@ -82,6 +83,75 @@ class _BookingFormState extends ConsumerState<BookingForm> {
         widget.admin &&
         ref.watch(recipientActiveAppointmentProvider) != null;
 
+    final first = <Widget>[
+      if (widget.showTitle) ...[
+        Center(
+          child: Text(
+            widget.editing
+                ? l10n.bookingEditTitle
+                : widget.admin
+                ? l10n.bookingAdminTitle
+                : l10n.bookAppointment,
+            style: AppText.serif(size: 24, color: brand.inkStrong),
+          ),
+        ),
+        const SizedBox(height: 18),
+      ],
+      if (widget.admin) ...[
+        _MissingFrame(
+          message: missing.contains(BookingPart.recipient)
+              ? l10n.bookingMissingRecipient
+              : null,
+          // Su aviso ya sale dentro de "Para quién".
+          marked: recipientActive,
+          child: RecipientPicker(showErrors: _showMissing),
+        ),
+        const SizedBox(height: 24),
+      ],
+      BookingSectionTitle(l10n.bookingStepDate),
+      const SizedBox(height: 4),
+      // Sin calendario no hay fechas ni horas: un solo aviso (RF-48).
+      if (settingsAsync.hasError)
+        const BookingLoadErrorNotice(schedule: true)
+      else ...[
+        const BookingCalendar(),
+        const SizedBox(height: 18),
+        _MissingFrame(
+          message: missing.contains(BookingPart.slot)
+              ? l10n.bookingMissingSlot
+              : null,
+          child: const SlotGrid(),
+        ),
+      ],
+      const SizedBox(height: 24),
+    ];
+    final second = <Widget>[
+      _MissingFrame(
+        message: missing.contains(BookingPart.item)
+            ? l10n.bookingMissingService
+            : null,
+        child: const ServicePicker(),
+      ),
+      const SizedBox(height: 16),
+      BookingSummary(admin: widget.admin),
+      const SizedBox(height: 24),
+      BookButton(
+        editing: widget.editing,
+        admin: widget.admin,
+        onMissing: () => setState(() => _showMissing = true),
+        onConfirmed: widget.onConfirmed,
+      ),
+      if (widget.editing) ...[
+        const SizedBox(height: 12),
+        OutlinePillButton(
+          label: l10n.cancelAction,
+          onPressed:
+              widget.onCancel ??
+              () => ref.read(editTargetProvider.notifier).end(),
+        ),
+      ],
+    ];
+
     return ListView(
       controller:
           widget.scrollController ??
@@ -92,72 +162,11 @@ class _BookingFormState extends ConsumerState<BookingForm> {
         20,
         32,
       ),
-      children: [
-        if (widget.showTitle) ...[
-          Center(
-            child: Text(
-              widget.editing
-                  ? l10n.bookingEditTitle
-                  : widget.admin
-                  ? l10n.bookingAdminTitle
-                  : l10n.bookAppointment,
-              style: AppText.serif(size: 24, color: brand.inkStrong),
-            ),
-          ),
-          const SizedBox(height: 18),
-        ],
-        if (widget.admin) ...[
-          _MissingFrame(
-            message: missing.contains(BookingPart.recipient)
-                ? l10n.bookingMissingRecipient
-                : null,
-            // Su aviso ya sale dentro de "Para quién".
-            marked: recipientActive,
-            child: RecipientPicker(showErrors: _showMissing),
-          ),
-          const SizedBox(height: 24),
-        ],
-        BookingSectionTitle(l10n.bookingStepDate),
-        const SizedBox(height: 4),
-        // Sin calendario no hay fechas ni horas: un solo aviso (RF-48).
-        if (settingsAsync.hasError)
-          const BookingLoadErrorNotice(schedule: true)
-        else ...[
-          const BookingCalendar(),
-          const SizedBox(height: 18),
-          _MissingFrame(
-            message: missing.contains(BookingPart.slot)
-                ? l10n.bookingMissingSlot
-                : null,
-            child: const SlotGrid(),
-          ),
-        ],
-        const SizedBox(height: 24),
-        _MissingFrame(
-          message: missing.contains(BookingPart.item)
-              ? l10n.bookingMissingService
-              : null,
-          child: const ServicePicker(),
-        ),
-        const SizedBox(height: 16),
-        BookingSummary(admin: widget.admin),
-        const SizedBox(height: 24),
-        BookButton(
-          editing: widget.editing,
-          admin: widget.admin,
-          onMissing: () => setState(() => _showMissing = true),
-          onConfirmed: widget.onConfirmed,
-        ),
-        if (widget.editing) ...[
-          const SizedBox(height: 12),
-          OutlinePillButton(
-            label: l10n.cancelAction,
-            onPressed:
-                widget.onCancel ??
-                () => ref.read(editTargetProvider.notifier).end(),
-          ),
-        ],
-      ],
+      // La edición de la admin reparte sus grupos en dos columnas en pantalla
+      // grande (spec 020, RF-15).
+      children: widget.editing && widget.admin
+          ? [AdminTwoColumns(first: first, second: second)]
+          : [...first, ...second],
     );
   }
 }

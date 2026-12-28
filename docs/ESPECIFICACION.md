@@ -22,6 +22,7 @@
 | Plataformas | Android, iOS y Web, con las mismas funciones |
 | Interfaz por plataforma | Web: landing de una página donde el scroll es la estructura principal. Android/iOS: barra de navegación inferior |
 | Diseño | El de la web: tema claro, oscuro y del sistema (del sistema por defecto), Cormorant Garamond para títulos e Inter para la interfaz |
+| Panel de admin en pantallas grandes | Desde 720 px de ancho y 480 px de alto, el mismo diseño en Web y tabletas: menú lateral fijo con las seis secciones y contenido a lo ancho; por debajo, como en el móvil (spec 020) |
 | Idiomas | Español y portugués, con selector manual que se recuerda; sin preferencia, el del dispositivo (por defecto español) |
 | Acceso | Información pública sin sesión; para reservar, inicio de sesión con Google o con Apple (spec 013) y WhatsApp obligatorio (y el nombre, si Apple no lo da) |
 | Servicios y precios | Guardados en Firestore |
@@ -36,6 +37,16 @@
 - **Visitante**: sin sesión. Ve la información pública.
 - **Cliente**: con sesión de Google o de Apple (spec 013) y WhatsApp registrado. Reserva turnos, ve los suyos y cancela el activo fuera del margen de edición; cambia su WhatsApp y puede borrar su cuenta (spec 009; si entró con Apple, en la app de iPhone también se retira el acceso de la app en su cuenta de Apple, y en Android y la web se le explica cómo hacerlo en appleid.apple.com). Si está bloqueada, no puede reservar ni borrar la cuenta (sí cancelar).
 - **Admin**: rol asignado a mano en Firestore. Configura el calendario, gestiona turnos y bloquea clientas. En Android/iOS recibe un aviso push cuando una clienta reserva, edita o cancela un turno (spec 011).
+
+### El panel de administración en pantallas grandes (spec 020)
+
+En una pantalla grande (720 px o más de ancho y 480 px o más de alto; una ventana estrecha no lo es, y el teclado en pantalla no cuenta), en Web, Android e iOS:
+
+- **Menú lateral fijo** con Agenda, Clientes, Servicios, Cierres, Tienda y Horarios, y al final «Volver al sitio» (Web) o «Volver a la app». Reducido (icono y nombre debajo) hasta 999 px y completo desde 1000 px. En Web sustituye a la barra superior del sitio y lleva el logo, el tema y el idioma.
+- **Contenido a lo ancho:** la agenda del día y las listas, en 1 a 3 columnas según quepan tarjetas de al menos 280 px (más con el texto ampliado); los formularios y detalles, en dos columnas si el contenido mide 720 px o más, sin campos de más de 600 px.
+- **Cambios sin guardar:** salir de un formulario a medias con el menú, la salida, volver, «Cancelar» o atrás de Android pide confirmación. Cerrar la pestaña, recargar y atrás del navegador no.
+
+En pantalla pequeña el panel y el resto de la app no cambian. La semana en la agenda y ver lista y detalle a la vez quedan fuera.
 
 ## 4. Modelo de datos (actual)
 
@@ -104,3 +115,4 @@ Mapa aprobado el 2026-10-20, en orden. El 2026-10-24 el autor dividió las reser
 | 017-shop-admin | Stock de tienda en el panel de admin: CRUD completo de prendas con hasta 5 imágenes en Firebase Storage, búsqueda sin acentos, filtros combinados, desactivación/reactivación y borrado seguro, exclusivo para `admin` | implementada (2026-12-23; validada con recorrido manual del autor) |
 | 018-shop-invoices | Facturas de tienda en el panel de admin: ventas, trocas y devoluciones al proveedor inmutables con actualización atómica de stock, historial filtrado, anulación con reversión de stock y protección de borrado de productos facturados | implementada (2026-12-21; validada con recorrido manual del autor y reglas/funciones desplegadas) |
 | 019-material-ui | Migración solo técnica a la UI desacoplada de Flutter (`material_ui` y `cupertino_ui`), sin cambios visibles; el análisis queda sin avisos y el CI falla también con los «info» | implementada (2026-12-23; validada con recorrido manual del autor) |
+| 020-panel-pantalla-completa | Panel de administración a pantalla completa en pantallas grandes (Web y tabletas): menú lateral, contenido en columnas y aviso de cambios sin guardar | spec aprobada (2026-12-26); implementada (2026-12-28) |

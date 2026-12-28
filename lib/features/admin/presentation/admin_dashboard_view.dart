@@ -25,8 +25,10 @@ import '../providers/admin_closures_provider.dart';
 import '../providers/admin_provider.dart';
 import 'admin_cancel_dialog.dart';
 import 'admin_closures_view.dart';
+import 'admin_columns.dart';
 import 'admin_navigation.dart';
 import 'admin_push_disabled_card.dart';
+import 'admin_frame.dart';
 import '../../../data/models/appointment_model.dart';
 
 class AdminDashboardView extends ConsumerWidget {
@@ -155,10 +157,10 @@ class AdminDashboardView extends ConsumerWidget {
                             20,
                             20,
                           ),
-                          sliver: SliverList.separated(
+                          // En columnas en pantalla grande (spec 020,
+                          // RF-11).
+                          sliver: SliverAdminCardGrid(
                             itemCount: cards.length,
-                            separatorBuilder: (_, _) =>
-                                const SizedBox(height: 12),
                             itemBuilder: (context, index) => cards[index].$2,
                           ),
                         ),
@@ -219,6 +221,9 @@ class _AdminHeader extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final brand = context.brand;
+    // Con el menú lateral, la cabecera no lleva a otras secciones ni sale del
+    // panel (spec 020, RF-7).
+    final hasMenu = AdminLayout.of(context).isLarge;
     final longDate = capitalizeFirst(
       DateFormat.yMMMMEEEEd(l10n.localeName).format(selectedDate),
     );
@@ -252,7 +257,7 @@ class _AdminHeader extends ConsumerWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      if (context.canPop())
+                      if (!hasMenu && context.canPop())
                         Padding(
                           padding: const EdgeInsets.only(right: 8),
                           child: GestureDetector(
@@ -291,63 +296,64 @@ class _AdminHeader extends ConsumerWidget {
                       ),
                     ],
                   ),
-                  Wrap(
-                    children: [
-                      // Stock de tienda (spec 017, RF-1).
-                      IconButton(
-                        key: const ValueKey('admin-open-shop'),
-                        tooltip: l10n.adminShopTitle,
-                        onPressed: () =>
-                            openAdminPage(context, ref, '/admin/shop'),
-                        icon: Icon(
-                          Icons.storefront_outlined,
-                          size: 22,
-                          color: brand.onBrand,
+                  if (!hasMenu)
+                    Wrap(
+                      children: [
+                        // Stock de tienda (spec 017, RF-1).
+                        IconButton(
+                          key: const ValueKey('admin-open-shop'),
+                          tooltip: l10n.adminShopTitle,
+                          onPressed: () =>
+                              openAdminPage(context, ref, '/admin/shop'),
+                          icon: Icon(
+                            Icons.storefront_outlined,
+                            size: 22,
+                            color: brand.onBrand,
+                          ),
                         ),
-                      ),
-                      // Cierres de la agenda (spec 008, RF-1).
-                      IconButton(
-                        tooltip: l10n.adminClosuresTitle,
-                        onPressed: () =>
-                            openAdminPage(context, ref, '/admin/closures'),
-                        icon: Icon(
-                          Icons.event_busy_outlined,
-                          size: 22,
-                          color: brand.onBrand,
+                        // Cierres de la agenda (spec 008, RF-1).
+                        IconButton(
+                          tooltip: l10n.adminClosuresTitle,
+                          onPressed: () =>
+                              openAdminPage(context, ref, '/admin/closures'),
+                          icon: Icon(
+                            Icons.event_busy_outlined,
+                            size: 22,
+                            color: brand.onBrand,
+                          ),
                         ),
-                      ),
-                      // Gestión de servicios y precios (spec 004, RF-19).
-                      IconButton(
-                        tooltip: l10n.adminServicesTitle,
-                        onPressed: () => context.push('/admin/services'),
-                        icon: Icon(
-                          Icons.spa_outlined,
-                          size: 22,
-                          color: brand.onBrand,
+                        // Gestión de servicios y precios (spec 004, RF-19).
+                        IconButton(
+                          tooltip: l10n.adminServicesTitle,
+                          onPressed: () => context.push('/admin/services'),
+                          icon: Icon(
+                            Icons.spa_outlined,
+                            size: 22,
+                            color: brand.onBrand,
+                          ),
                         ),
-                      ),
-                      // Clientas y horarios: botones de 48 px con nombre, como
-                      // los de arriba (spec 008, RNF-2).
-                      IconButton(
-                        tooltip: l10n.adminClientsTitle,
-                        onPressed: () => context.push('/admin/users'),
-                        icon: Icon(
-                          Icons.group_outlined,
-                          size: 22,
-                          color: brand.onBrand,
+                        // Clientas y horarios: botones de 48 px con nombre, como
+                        // los de arriba (spec 008, RNF-2).
+                        IconButton(
+                          tooltip: l10n.adminClientsTitle,
+                          onPressed: () => context.push('/admin/users'),
+                          icon: Icon(
+                            Icons.group_outlined,
+                            size: 22,
+                            color: brand.onBrand,
+                          ),
                         ),
-                      ),
-                      IconButton(
-                        tooltip: l10n.scheduleSettingsTitle,
-                        onPressed: () => context.push('/admin/settings'),
-                        icon: Icon(
-                          Icons.settings_outlined,
-                          size: 22,
-                          color: brand.onBrand,
+                        IconButton(
+                          tooltip: l10n.scheduleSettingsTitle,
+                          onPressed: () => context.push('/admin/settings'),
+                          icon: Icon(
+                            Icons.settings_outlined,
+                            size: 22,
+                            color: brand.onBrand,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
+                      ],
+                    ),
                 ],
               ),
             ),
@@ -675,34 +681,71 @@ class _AppointmentCard extends ConsumerWidget {
           ],
           if (actions == AgendaActions.active) ...[
             const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinePillButton(
-                    label: l10n.adminAppointmentEdit.toUpperCase(),
-                    onPressed: () =>
-                        openAdminEdit(context, ref, appointment.id),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: OutlinePillButton(
-                    label: l10n.cancelAction,
-                    color: brand.danger,
-                    // Pide confirmación (spec 010, RF-12).
-                    onPressed: () =>
-                        showAdminCancelDialog(context, appointment),
-                  ),
-                ),
-                if (waiting) ...[
-                  const SizedBox(width: 10),
-                  Expanded(child: _ConfirmButton(id: appointment.id)),
-                ],
-              ],
-            ),
+            _CardActions(appointment: appointment, waiting: waiting),
           ],
         ],
       ),
+    );
+  }
+}
+
+/// "Editar", "Cancelar" y, si espera, "Confirmar", en una fila. En una tarjeta
+/// estrecha de pantalla grande, "Confirmar" baja a otra fila para que ninguna
+/// palabra se parta (spec 020, RF-11, RNF-4).
+class _CardActions extends ConsumerWidget {
+  const _CardActions({required this.appointment, required this.waiting});
+
+  final AppointmentModel appointment;
+  final bool waiting;
+
+  /// Desde este ancho, con el texto sin ampliar, caben los tres botones.
+  static const _oneRowMinWidth = 300.0;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final brand = context.brand;
+    final isLarge = AdminLayout.of(context).isLarge;
+    final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final confirmBelow =
+            waiting &&
+            isLarge &&
+            constraints.maxWidth < _oneRowMinWidth * textScale;
+        final row = Row(
+          children: [
+            Expanded(
+              child: OutlinePillButton(
+                label: l10n.adminAppointmentEdit.toUpperCase(),
+                onPressed: () => openAdminEdit(context, ref, appointment.id),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: OutlinePillButton(
+                label: l10n.cancelAction,
+                color: brand.danger,
+                // Pide confirmación (spec 010, RF-12).
+                onPressed: () => showAdminCancelDialog(context, appointment),
+              ),
+            ),
+            if (waiting && !confirmBelow) ...[
+              const SizedBox(width: 10),
+              Expanded(child: _ConfirmButton(id: appointment.id)),
+            ],
+          ],
+        );
+        if (!confirmBelow) return row;
+        return Column(
+          children: [
+            row,
+            const SizedBox(height: 10),
+            _ConfirmButton(id: appointment.id),
+          ],
+        );
+      },
     );
   }
 }

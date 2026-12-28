@@ -1239,5 +1239,18 @@
   "adminShopInvoiceVoidedSuccess": "Factura anulada.",
   "adminShopInvoiceVoidError": "No se pudo anular la factura. Inténtalo de nuevo.",
   "adminShopDetailHasInvoicesNote": "Este producto figura en facturas registradas y no puede eliminarse permanentemente. Puedes desactivarlo o reactivarlo.",
-  "adminShopDeleteInUseError": "Este producto ya figura en facturas y no puede eliminarse. Puedes desactivarlo en su lugar."
+  "adminShopDeleteInUseError": "Este producto ya figura en facturas y no puede eliminarse. Puedes desactivarlo en su lugar.",
+  "adminMenuLabel": "Menú del panel",
+  "adminMenuAgenda": "Agenda",
+  "adminMenuClients": "Clientes",
+  "adminMenuServices": "Servicios",
+  "adminMenuClosures": "Cierres",
+  "adminMenuShop": "Tienda",
+  "adminMenuSchedule": "Horarios",
+  "adminMenuBackToSite": "Volver al sitio",
+  "adminMenuBackToApp": "Volver a la app",
+  "adminUnsavedTitle": "Tienes cambios sin guardar",
+  "adminUnsavedBody": "Si sales ahora, se pierde lo que cambiaste.",
+  "adminUnsavedKeep": "Seguir editando",
+  "adminUnsavedDiscard": "Salir sin guardar"
 }

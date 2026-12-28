@@ -68,10 +68,12 @@ void main() {
     });
 
     testWidgets('en Web, igual', (tester) async {
+      // En pantalla grande manda el menú lateral (spec 020, RF-7).
       await pumpWebApp(
         tester,
         location: '/admin',
         user: testAdmin,
+        width: 700,
         overrides: _adminOverrides(),
       );
 

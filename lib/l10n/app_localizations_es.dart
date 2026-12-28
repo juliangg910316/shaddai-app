@@ -2584,4 +2584,43 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get adminShopDeleteInUseError =>
       'Este producto ya figura en facturas y no puede eliminarse. Puedes desactivarlo en su lugar.';
+
+  @override
+  String get adminMenuLabel => 'Menú del panel';
+
+  @override
+  String get adminMenuAgenda => 'Agenda';
+
+  @override
+  String get adminMenuClients => 'Clientes';
+
+  @override
+  String get adminMenuServices => 'Servicios';
+
+  @override
+  String get adminMenuClosures => 'Cierres';
+
+  @override
+  String get adminMenuShop => 'Tienda';
+
+  @override
+  String get adminMenuSchedule => 'Horarios';
+
+  @override
+  String get adminMenuBackToSite => 'Volver al sitio';
+
+  @override
+  String get adminMenuBackToApp => 'Volver a la app';
+
+  @override
+  String get adminUnsavedTitle => 'Tienes cambios sin guardar';
+
+  @override
+  String get adminUnsavedBody => 'Si sales ahora, se pierde lo que cambiaste.';
+
+  @override
+  String get adminUnsavedKeep => 'Seguir editando';
+
+  @override
+  String get adminUnsavedDiscard => 'Salir sin guardar';
 }

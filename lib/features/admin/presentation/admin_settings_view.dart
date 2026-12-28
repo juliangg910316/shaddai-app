@@ -10,6 +10,9 @@ import '../../booking/logic/edit_margin.dart';
 import '../../booking/presentation/booking_notices.dart';
 import '../../booking/providers/booking_provider.dart';
 import '../providers/admin_provider.dart';
+import 'admin_columns.dart';
+import 'admin_frame.dart';
+import 'admin_unsaved.dart';
 import '../../../core/errors/error_reporting.dart';
 import 'admin_deposit_section.dart';
 
@@ -22,7 +25,10 @@ class AdminSettingsView extends ConsumerStatefulWidget {
 
 class _AdminSettingsViewState extends ConsumerState<AdminSettingsView> {
   final Map<String, DaySchedule> _tempHours = {};
+
+  /// Si se está guardando el horario.
   bool _isLoading = false;
+  final _hoursGuard = GlobalKey<AdminFormGuardState>();
 
   final List<String> _daysOrder = [
     'monday',
@@ -90,6 +96,27 @@ class _AdminSettingsViewState extends ConsumerState<AdminSettingsView> {
     );
   }
 
+  /// Lo que se compara para saber si el horario tiene cambios sin guardar
+  /// (spec 020). El margen se guarda al elegirlo: no cuenta.
+  List<Object?> _snapshot() => [
+    for (final day in _daysOrder) ...[
+      _tempHours[day]?.open,
+      _tempHours[day]?.close,
+      _tempHours[day]?.isClosed,
+    ],
+  ];
+
+  /// Cambia el horario de [day] a partir del que tiene ahora, no del que
+  /// tenía al dibujarse el campo.
+  void _setDay(String day, {String? open, String? close, bool? isClosed}) {
+    final current = _tempHours[day] ?? _closedDay;
+    _tempHours[day] = DaySchedule(
+      open: open ?? current.open,
+      close: close ?? current.close,
+      isClosed: isClosed ?? current.isClosed,
+    );
+  }
+
   Future<void> _saveSettings() async {
     setState(() => _isLoading = true);
 
@@ -102,11 +129,26 @@ class _AdminSettingsViewState extends ConsumerState<AdminSettingsView> {
         blockedDates: currentSettings.blockedDates,
       );
 
-      await ref.read(adminControllerProvider).updateSettings(newSettings);
-
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l10n.settingsSavedSuccess)));
+      final sent = _snapshot();
+      // Antes de esperar: la admin puede irse mientras se guarda.
+      final reporter = ref.read(errorReporterProvider);
+      try {
+        await ref.read(adminControllerProvider).updateSettings(newSettings);
+        if (mounted) {
+          _hoursGuard.currentState?.markSaved(sent);
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(l10n.settingsSavedSuccess)));
+        }
+      } catch (error, stack) {
+        reporter.record(error, stack, reason: 'No se pudo guardar el horario');
+        // Lo escrito se queda, como cambio sin guardar, para reintentar.
+        if (mounted) {
+          showBookingMessage(
+            context,
+            (l10n) => l10n.bookingEditSaveError,
+            isError: true,
+          );
+        }
       }
     }
 
@@ -122,7 +164,11 @@ class _AdminSettingsViewState extends ConsumerState<AdminSettingsView> {
       final settings = settingsAsync.value;
       if (settings == null) {
         return Scaffold(
-          appBar: AppBar(title: Text(l10n.scheduleSettingsTitle)),
+          appBar: AppBar(
+            automaticallyImplyLeading: !AdminLayout.of(context).isLarge,
+            leading: adminSectionLeading(context),
+            title: Text(l10n.scheduleSettingsTitle),
+          ),
           // Tras un error, Riverpod reintenta solo: el error manda.
           body: settingsAsync.hasError
               ? const Padding(
@@ -141,8 +187,80 @@ class _AdminSettingsViewState extends ConsumerState<AdminSettingsView> {
     final dayNames = _dayNames(l10n);
     final brand = context.brand;
 
-    return Scaffold(
+    Widget dayCard(String dayKey) {
+      final schedule = _tempHours[dayKey] ?? _closedDay;
+
+      return FlatCard(
+        padding: const EdgeInsets.fromLTRB(18, 14, 12, 18),
+        borderColor: schedule.isClosed
+            ? brand.hairline
+            : brand.goldHairlineSoft,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // El día a la izquierda y "Cerrado" con su interruptor al
+            // extremo derecho; si no caben (texto grande), "Cerrado" baja
+            // a otra línea, también a la derecha. El lector de pantalla
+            // lee el día, "Cerrado" y el interruptor juntos (spec 008,
+            // RNF-2).
+            MergeSemantics(
+              child: _DayHeader(
+                day: Text(
+                  dayNames[dayKey]!,
+                  style: AppText.serif(size: 19, color: brand.inkStrong),
+                ),
+                closed: Text(
+                  l10n.closedLabel,
+                  style: AppText.eyebrow(
+                    size: 10,
+                    spacing: 1.6,
+                    color: schedule.isClosed ? brand.danger : brand.inkMuted,
+                  ),
+                ),
+                toggle: Switch(
+                  value: schedule.isClosed,
+                  activeThumbColor: brand.danger,
+                  inactiveThumbColor: brand.inkMuted,
+                  onChanged: (val) {
+                    setState(() => _setDay(dayKey, isClosed: val));
+                  },
+                ),
+              ),
+            ),
+            if (!schedule.isClosed) ...[
+              const SizedBox(height: 10),
+              Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: _HoursFields(
+                  labels: [l10n.openingTimeLabel, l10n.closingTimeLabel],
+                  first: TextFormField(
+                    initialValue: schedule.open,
+                    style: AppText.sans(size: 15, color: brand.inkStrong),
+                    decoration: InputDecoration(
+                      labelText: l10n.openingTimeLabel,
+                    ),
+                    onChanged: (val) => _setDay(dayKey, open: val),
+                  ),
+                  second: TextFormField(
+                    initialValue: schedule.close,
+                    style: AppText.sans(size: 15, color: brand.inkStrong),
+                    decoration: InputDecoration(
+                      labelText: l10n.closingTimeLabel,
+                    ),
+                    onChanged: (val) => _setDay(dayKey, close: val),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      );
+    }
+
+    final scaffold = Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: !AdminLayout.of(context).isLarge,
+        leading: adminSectionLeading(context),
         title: Text(l10n.scheduleSettingsTitle),
         actions: [
           if (_isLoading)
@@ -164,123 +282,111 @@ class _AdminSettingsViewState extends ConsumerState<AdminSettingsView> {
             ),
         ],
       ),
-      body: ListView.separated(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
-        itemCount: _daysOrder.length + 2,
-        separatorBuilder: (_, index) => SizedBox(height: index < 2 ? 24 : 12),
-        itemBuilder: (context, index) {
-          if (index == 0) {
-            return _MarginSection(
+        child: AdminTwoColumns(
+          gap: 24,
+          first: [
+            _MarginSection(
               key: ValueKey(_marginSaves),
               margin:
                   _savingMargin ?? settingsAsync.value?.editMarginMinutes ?? 0,
               onChanged: _savingMargin == null ? _saveMargin : null,
-            );
-          }
-          // La seña y los datos de Pix (spec 014, RF-26 a RF-28).
-          if (index == 1) return const AdminDepositSection();
-          final dayKey = _daysOrder[index - 2];
-          final schedule = _tempHours[dayKey] ?? _closedDay;
-
-          return FlatCard(
-            padding: const EdgeInsets.fromLTRB(18, 14, 12, 18),
-            borderColor: schedule.isClosed
-                ? brand.hairline
-                : brand.goldHairlineSoft,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // El día a la izquierda y "Cerrado" con su interruptor al
-                // extremo derecho; si no caben (texto grande), "Cerrado" baja
-                // a otra línea, también a la derecha. El lector de pantalla
-                // lee el día, "Cerrado" y el interruptor juntos (spec 008,
-                // RNF-2).
-                MergeSemantics(
-                  child: _DayHeader(
-                    day: Text(
-                      dayNames[dayKey]!,
-                      style: AppText.serif(size: 19, color: brand.inkStrong),
-                    ),
-                    closed: Text(
-                      l10n.closedLabel,
-                      style: AppText.eyebrow(
-                        size: 10,
-                        spacing: 1.6,
-                        color: schedule.isClosed
-                            ? brand.danger
-                            : brand.inkMuted,
-                      ),
-                    ),
-                    toggle: Switch(
-                      value: schedule.isClosed,
-                      activeThumbColor: brand.danger,
-                      inactiveThumbColor: brand.inkMuted,
-                      onChanged: (val) {
-                        setState(() {
-                          _tempHours[dayKey] = DaySchedule(
-                            open: schedule.open,
-                            close: schedule.close,
-                            isClosed: val,
-                          );
-                        });
-                      },
-                    ),
-                  ),
-                ),
-                if (!schedule.isClosed) ...[
-                  const SizedBox(height: 10),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: TextFormField(
-                            initialValue: schedule.open,
-                            style: AppText.sans(
-                              size: 15,
-                              color: brand.inkStrong,
-                            ),
-                            decoration: InputDecoration(
-                              labelText: l10n.openingTimeLabel,
-                            ),
-                            onChanged: (val) {
-                              _tempHours[dayKey] = DaySchedule(
-                                open: val,
-                                close: schedule.close,
-                                isClosed: schedule.isClosed,
-                              );
-                            },
-                          ),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: TextFormField(
-                            initialValue: schedule.close,
-                            style: AppText.sans(
-                              size: 15,
-                              color: brand.inkStrong,
-                            ),
-                            decoration: InputDecoration(
-                              labelText: l10n.closingTimeLabel,
-                            ),
-                            onChanged: (val) {
-                              _tempHours[dayKey] = DaySchedule(
-                                open: schedule.open,
-                                close: val,
-                                isClosed: schedule.isClosed,
-                              );
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ],
             ),
-          );
-        },
+            const SizedBox(height: 24),
+            // La seña y los datos de Pix (spec 014, RF-26 a RF-28).
+            const AdminDepositSection(),
+          ],
+          second: [
+            for (final (index, day) in _daysOrder.indexed) ...[
+              if (index > 0) const SizedBox(height: 12),
+              dayCard(day),
+            ],
+          ],
+        ),
       ),
+    );
+
+    return AdminFormGuard(
+      key: _hoursGuard,
+      // El margen se guarda al elegirlo: no es un cambio sin guardar, pero
+      // mientras se guarda tampoco se sale.
+      saving: _isLoading || _savingMargin != null,
+      snapshot: _snapshot,
+      child: scaffold,
+    );
+  }
+}
+
+/// La apertura y el cierre de un día, en una fila. En pantalla grande, si
+/// alguna etiqueta se cortaría, uno debajo del otro (spec 020, RNF-4). Los
+/// campos conservan lo escrito al recolocarse.
+class _HoursFields extends StatefulWidget {
+  const _HoursFields({
+    required this.labels,
+    required this.first,
+    required this.second,
+  });
+
+  final List<String> labels;
+  final Widget first;
+  final Widget second;
+
+  @override
+  State<_HoursFields> createState() => _HoursFieldsState();
+}
+
+class _HoursFieldsState extends State<_HoursFields> {
+  static const _gap = 14.0;
+
+  /// Márgenes de la etiqueta dentro del campo.
+  static const _labelPadding = 40.0;
+
+  /// La etiqueta de un campo con valor se ve al 75 %.
+  static const _floatingScale = 0.75;
+
+  final _firstKey = GlobalKey();
+  final _secondKey = GlobalKey();
+
+  bool _fits(BuildContext context, double fieldWidth) {
+    final style = Theme.of(context).inputDecorationTheme.labelStyle;
+    return widget.labels.every((label) {
+      final painter = TextPainter(
+        text: TextSpan(text: label, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      final width = painter.width;
+      painter.dispose();
+      return width * _floatingScale + _labelPadding <= fieldWidth;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isLarge = AdminLayout.of(context).isLarge;
+    final first = KeyedSubtree(key: _firstKey, child: widget.first);
+    final second = KeyedSubtree(key: _secondKey, child: widget.second);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (isLarge && !_fits(context, (constraints.maxWidth - _gap) / 2)) {
+          return Column(
+            children: [
+              first,
+              const SizedBox(height: _gap),
+              second,
+            ],
+          );
+        }
+        return Row(
+          children: [
+            Expanded(child: first),
+            const SizedBox(width: _gap),
+            Expanded(child: second),
+          ],
+        );
+      },
     );
   }
 }

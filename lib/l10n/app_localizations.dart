@@ -4589,6 +4589,84 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Este producto ya figura en facturas y no puede eliminarse. Puedes desactivarlo en su lugar.'**
   String get adminShopDeleteInUseError;
+
+  /// No description provided for @adminMenuLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Menú del panel'**
+  String get adminMenuLabel;
+
+  /// No description provided for @adminMenuAgenda.
+  ///
+  /// In es, this message translates to:
+  /// **'Agenda'**
+  String get adminMenuAgenda;
+
+  /// No description provided for @adminMenuClients.
+  ///
+  /// In es, this message translates to:
+  /// **'Clientes'**
+  String get adminMenuClients;
+
+  /// No description provided for @adminMenuServices.
+  ///
+  /// In es, this message translates to:
+  /// **'Servicios'**
+  String get adminMenuServices;
+
+  /// No description provided for @adminMenuClosures.
+  ///
+  /// In es, this message translates to:
+  /// **'Cierres'**
+  String get adminMenuClosures;
+
+  /// No description provided for @adminMenuShop.
+  ///
+  /// In es, this message translates to:
+  /// **'Tienda'**
+  String get adminMenuShop;
+
+  /// No description provided for @adminMenuSchedule.
+  ///
+  /// In es, this message translates to:
+  /// **'Horarios'**
+  String get adminMenuSchedule;
+
+  /// No description provided for @adminMenuBackToSite.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver al sitio'**
+  String get adminMenuBackToSite;
+
+  /// No description provided for @adminMenuBackToApp.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver a la app'**
+  String get adminMenuBackToApp;
+
+  /// No description provided for @adminUnsavedTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tienes cambios sin guardar'**
+  String get adminUnsavedTitle;
+
+  /// No description provided for @adminUnsavedBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Si sales ahora, se pierde lo que cambiaste.'**
+  String get adminUnsavedBody;
+
+  /// No description provided for @adminUnsavedKeep.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguir editando'**
+  String get adminUnsavedKeep;
+
+  /// No description provided for @adminUnsavedDiscard.
+  ///
+  /// In es, this message translates to:
+  /// **'Salir sin guardar'**
+  String get adminUnsavedDiscard;
 }
 
 class _AppLocalizationsDelegate

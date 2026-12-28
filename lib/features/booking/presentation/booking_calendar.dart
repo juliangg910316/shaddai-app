@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -8,6 +10,7 @@ import '../../../core/theme/brand_colors.dart';
 import '../../../core/utils/capitalize.dart';
 import '../../../core/widgets/legacy_material_bridge.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../admin/presentation/admin_frame.dart';
 import '../../services/presentation/price_list_notices.dart';
 import '../logic/booking_edit.dart';
 import '../logic/booking_window.dart';
@@ -88,6 +91,12 @@ class _BookingCalendarState extends ConsumerState<BookingCalendar> {
     }
 
     final brand = context.brand;
+    // En el panel en pantalla grande, el mes y los días crecen con el texto
+    // en lugar de cortarse (spec 020, RNF-4). En Reservas, como siempre.
+    final isLarge = AdminLayout.of(context).isLarge;
+    final daysOfWeekHeight = isLarge
+        ? math.max(22.0, MediaQuery.textScalerOf(context).scale(10) * 1.5)
+        : 22.0;
     final material = MaterialLocalizations.of(context);
     // El rango del calendario: la ventana y, en la edición, el día original.
     final originalDay = original == null ? null : salonDay(original.start);
@@ -111,7 +120,7 @@ class _BookingCalendarState extends ConsumerState<BookingCalendar> {
         startingDayOfWeek: StartingDayOfWeek.monday,
         availableGestures: AvailableGestures.horizontalSwipe,
         rowHeight: 48,
-        daysOfWeekHeight: 22,
+        daysOfWeekHeight: daysOfWeekHeight,
         selectedDayPredicate: (d) => day != null && isSameDay(_local(day), d),
         enabledDayPredicate: (d) => selectable(_salon(d)),
         onDaySelected: (selected, _) {
@@ -142,9 +151,13 @@ class _BookingCalendarState extends ConsumerState<BookingCalendar> {
         ),
         calendarBuilders: CalendarBuilders(
           // "Noviembre de 2026" / "Novembro de 2026".
-          headerTitleBuilder: (context, month) => SizedBox(
-            height: 48,
+          headerTitleBuilder: (context, month) => ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: 48,
+              maxHeight: isLarge ? double.infinity : 48,
+            ),
             child: Center(
+              heightFactor: isLarge ? 1 : null,
               child: Text(
                 capitalizeFirst(
                   DateFormat.yMMMM(l10n.localeName).format(month),

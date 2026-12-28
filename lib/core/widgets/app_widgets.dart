@@ -141,15 +141,20 @@ class InitialsAvatar extends StatelessWidget {
       alignment: Alignment.center,
       child: photoUrl != null
           ? null
-          : Text(
-              initials,
-              style: serifInitials
-                  ? AppText.serif(
-                      size: size * 0.36,
-                      weight: FontWeight.w400,
-                      color: foreground,
-                    )
-                  : AppText.sans(size: size * 0.34, color: foreground),
+          // Con el texto muy ampliado, las iniciales se reducen hasta caber
+          // en el círculo, sin partirse (spec 020, RNF-4).
+          : FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                initials,
+                style: serifInitials
+                    ? AppText.serif(
+                        size: size * 0.36,
+                        weight: FontWeight.w400,
+                        color: foreground,
+                      )
+                    : AppText.sans(size: size * 0.34, color: foreground),
+              ),
             ),
     );
   }
