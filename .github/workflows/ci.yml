@@ -1,6 +1,7 @@
 # CI de Studio Shaddai: la misma verificación que exige la constitución (principio 4) en cada PR.
 # Los jobs "Verificación (app)" y "Verificación (funciones)" son los que se marcan como status check
-# obligatorios en el ruleset de main.
+# obligatorios en el ruleset de main. "Verificación (contraste, en Mac)" no, porque depende de que
+# GitHub tenga un Mac libre.
 name: CI
 
 on:
@@ -20,7 +21,7 @@ permissions:
 jobs:
   app:
     name: Verificación (app)
-    runs-on: macos-15   # macos-latest se quedaba sin máquinas (2026-12-28). No ubuntu: textContrastGuideline mide píxeles y en Linux las fuentes se dibujan distinto
+    runs-on: ubuntu-latest   # los tests de contraste van aparte, en Mac (job «contraste»)
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -52,8 +53,37 @@ jobs:
         # Errores, warnings e "info" hacen fallar el paso (spec 019).
         run: flutter analyze
 
-      - name: Tests (flutter test)
-        run: flutter test
+      - name: Tests (flutter test, sin los de contraste)
+        run: |
+          .github/scripts/lista_tests.sh resto > "$RUNNER_TEMP/tests.txt"
+          wc -l < "$RUNNER_TEMP/tests.txt"
+          xargs flutter test < "$RUNNER_TEMP/tests.txt"
+
+  contraste:
+    # textContrastGuideline mide píxeles y en Linux las fuentes se dibujan distinto. Va aparte porque
+    # GitHub a veces no tiene Mac libres (2026-12-28): entonces falla solo este job, sin ejecutar nada.
+    name: Verificación (contraste, en Mac)
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          # La misma versión que en el job «app».
+          flutter-version: 3.50.2
+          cache: true
+
+      - name: Dependencias
+        run: flutter pub get
+
+      - name: Tests de contraste (flutter test)
+        run: |
+          .github/scripts/lista_tests.sh contraste > "$RUNNER_TEMP/tests.txt"
+          wc -l < "$RUNNER_TEMP/tests.txt"
+          xargs flutter test < "$RUNNER_TEMP/tests.txt"
 
   funciones:
     name: Verificación (funciones)
