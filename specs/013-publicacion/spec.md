@@ -50,8 +50,8 @@ El objetivo es que cualquier clienta de Curitiba pueda instalar la app desde Goo
 - RF-12: EL SISTEMA no aplica la versión mínima en la web, que siempre carga la última versión.
 
 ### Privacidad y borrado de la cuenta
-- RF-13: EL SISTEMA publica en dshaddai.com una política de privacidad, en español y en portugués, que dice quién es la responsable de los datos (Studio Shaddai, con su CNPJ), qué datos guarda (los de la cuenta de Google o de Apple, el WhatsApp, los turnos y, solo para la admin, los dispositivos de los avisos), para qué, con quién se comparten (los servicios de Google que alojan la app), cuánto tiempo se guardan, qué derechos tiene la persona según la LGPD y cómo ejercerlos (correo y WhatsApp de contacto).
-- RF-14: EL SISTEMA publica en dshaddai.com una página, en español y en portugués, que explica cómo borrar la cuenta desde la app (spec 009), qué se borra y qué se conserva, y cómo pedir el borrado por correo o WhatsApp a quien ya no tenga la app.
+- RF-13: EL SISTEMA publica en dshaddai.com una política de privacidad, en español y en portugués, que dice quién es la responsable de los datos (Studio Shaddai, con su CNPJ), qué datos guarda (los de la cuenta de Google o de Apple, el WhatsApp, los turnos con su seña, las ventas de la tienda registradas a nombre de una persona y, solo para la admin, los dispositivos de los avisos), para qué, con quién se comparten (los servicios de Google que alojan la app), cuánto tiempo se guardan, qué derechos tiene la persona según la LGPD y cómo ejercerlos (correo y WhatsApp de contacto).
+- RF-14: EL SISTEMA publica en dshaddai.com una página, en español y en portugués, que explica cómo borrar la cuenta desde la app (spec 009), qué se borra y qué se conserva (los turnos y las ventas de la tienda registradas a su nombre), y cómo pedir el borrado por correo o WhatsApp a quien ya no tenga la app.
 - RF-15: EL SISTEMA muestra las páginas legales sin iniciar sesión y en el idioma elegido, con un enlace para cambiar al otro idioma.
 - RF-16: EL SISTEMA enlaza la política de privacidad desde el pie de la landing en la web, desde la pantalla de inicio de sesión (en todas las plataformas) y desde el perfil (en todas las plataformas).
 - RF-17: CUANDO una persona toca uno de esos enlaces en Android/iOS, EL SISTEMA abre la página en el navegador.
@@ -107,7 +107,14 @@ El objetivo es que cualquier clienta de Curitiba pueda instalar la app desde Goo
 - Google o Apple suspenden la cuenta del autor por otra de sus apps: la app del salón cae con ella. El autor cumple las políticas de las tiendas en todas sus apps; si el salón necesita su propia cuenta más adelante, la app se transfiere a ella conservando su identificador, sus instalaciones y sus reseñas.
 - Una clienta ve el nombre del autor como desarrollador en la tienda: la ficha y la política dicen que la app es de Studio Shaddai, responsable de los datos (RF-13).
 
+## Casos de aceptación
+Solo del cambio del 2026-12-28; el resto de la spec es anterior a los tests de aceptación.
+- CA-1 (RF-13): Dada una visitante sin sesión en la web, en español y en portugués, cuando abre la política de privacidad, entonces lee que se guardan la seña de los turnos y las ventas de la tienda registradas a su nombre (también sin cuenta), para qué, y que las ventas se conservan aunque elimine su cuenta.
+- CA-2 (RF-14): Dada una visitante sin sesión en la web, en español y en portugués, cuando abre la página de borrado de la cuenta, entonces lee que se conservan los turnos y las compras registradas a su nombre, y que puede pedir que también se borren.
+- CA-3 (RF-13, RF-14): Dadas las dos páginas en los dos idiomas, cuando se abren, entonces muestran como última actualización el 28 de diciembre de 2026.
+
 ## Fuera de alcance
+- Borrar una venta de la tienda, o quitarle el nombre, desde la app: si una persona lo pide, lo hace el autor en la consola de Firebase (cambio del 2026-12-28).
 - Términos de uso que la clienta acepte al registrarse.
 - Una pantalla de la admin para cambiar la versión mínima: la cambia el autor.
 - Analítica, informes de fallos o reseñas desde la app.
@@ -141,6 +148,8 @@ Ninguna. Resueltas por el autor el 2026-11-24:
 - Cambio del 2026-11-26 (autor): retirar el acceso de Apple al borrar la cuenta solo desde iOS. `firebase_auth` 7.0.1 no lo hace en Android (responde «hecho» sin hacerlo) ni en la web (falla). La revisión de la App Store mira la app de iOS, donde sí se cumple. Se descartó hacerlo en el servidor (más piezas, y no está claro que Firebase dé el código de Apple en Android y Web).
 - Cambio del 2026-12-03 (autor): publicar con las cuentas personales de desarrollador del autor, no con cuentas de organización del salón. El autor es el desarrollador y dueño (el salón es suyo y de su esposa), quiere la app en su portafolio y publicará otras apps personales en la misma cuenta. A cambio: Google exige la prueba cerrada (RF-20a), la tienda muestra al autor como desarrollador, y una suspensión de su cuenta afectaría también a la app del salón. Ya no hace falta el D-U-N-S. Se descartó la cuenta de organización (otros 25 USD en Google y 99 USD al año en Apple, D-U-N-S, y la app fuera del portafolio del autor). La responsable de los datos sigue siendo Studio Shaddai con su CNPJ.
 - Cambio del 2026-12-09 (autor): «Iniciar sesión con Apple» solo en dispositivos de Apple (app de iOS y web desde iPhone, iPad o Mac). En Android y en la web desde Windows, Linux, Android o ChromeOS se ofrece solo Google, que es lo que usan las clientas allí. La App Store solo exige Apple en la app de iOS. Quien cree su cuenta con Apple solo podrá entrar desde un dispositivo de Apple; el autor lo acepta. Se descartó «todo menos Windows y Linux» y un enlace «¿Creaste tu cuenta con Apple?» en los demás sistemas.
+
+- Cambio del 2026-12-28 (autor): la política y la página de borrado recogen las ventas de la tienda (spec 018) y la seña (spec 014), que la app ya guardaba. Solo cambian textos.
 
 Decisiones tomadas en la redacción (cámbialas si no te convencen):
 - La versión mínima la cambia el autor en el servidor; no hay pantalla para la admin.

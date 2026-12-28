@@ -1637,14 +1637,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get legalPrivacyDataBody =>
-      '• Los de tu cuenta de Google o de Apple: nombre, correo y foto de perfil. Con Apple puedes ocultar tu correo; entonces guardamos la dirección que Apple nos da.\n• Tu número de WhatsApp, que nos das al crear la cuenta.\n• Tus turnos: el día, la hora, los servicios, el precio, el estado, y tu nombre y tu WhatsApp.\n• Si el salón reserva para ti sin cuenta, solo tu nombre y tu WhatsApp, con tu permiso.\n• Solo de la administradora: un identificador de cada dispositivo suyo en el que recibe los avisos de la agenda.\n• Solo en las apps de Android e iPhone: informes de errores, con datos técnicos del dispositivo (modelo, sistema, versión de la app), la pantalla en la que estabas, qué falló y el identificador interno de tu cuenta, sin tu nombre, correo ni WhatsApp.\n\nEl idioma y el tema que eliges se guardan solo en tu dispositivo. No usamos publicidad ni herramientas de análisis de uso.';
+      '• Los de tu cuenta de Google o de Apple: nombre, correo y foto de perfil. Con Apple puedes ocultar tu correo; entonces guardamos la dirección que Apple nos da.\n• Tu número de WhatsApp, que nos das al crear la cuenta.\n• Tus turnos: el día, la hora, los servicios, el precio, la seña, si la hay, el estado, y tu nombre y tu WhatsApp.\n• Si el salón reserva para ti sin cuenta, solo tu nombre y tu WhatsApp, con tu permiso.\n• Si compras ropa en el salón y registramos la venta a tu nombre: las prendas, el precio, la fecha, la forma de pago, las notas de la venta y, si los anotamos, tu nombre y tu WhatsApp. Puede ocurrir aunque no tengas cuenta.\n• Solo de la administradora: un identificador de cada dispositivo suyo en el que recibe los avisos de la agenda.\n• Solo en las apps de Android e iPhone: informes de errores, con datos técnicos del dispositivo (modelo, sistema, versión de la app), la pantalla en la que estabas, qué falló y el identificador interno de tu cuenta, sin tu nombre, correo ni WhatsApp.\n\nEl idioma y el tema que eliges se guardan solo en tu dispositivo. No usamos publicidad ni herramientas de análisis de uso.';
 
   @override
   String get legalPrivacyPurposeTitle => 'Para qué los usamos';
 
   @override
   String get legalPrivacyPurposeBody =>
-      '• Identificarte cuando inicias sesión.\n• Agendar, cambiar y cancelar tus turnos, y avisar a la administradora de los cambios.\n• Contactarte por WhatsApp sobre tus turnos.\n• Evitar abusos de la agenda, como reservas repetidas a las que no se acude.\n• Encontrar y corregir errores de la app.\n\nLa base legal es la prestación del servicio que pides (art. 7, V, de la LGPD) y, para evitar abusos y corregir errores, el interés legítimo del salón (art. 7, IX). No vendemos tus datos ni los usamos para publicidad.';
+      '• Identificarte cuando inicias sesión.\n• Agendar, cambiar y cancelar tus turnos, y avisar a la administradora de los cambios.\n• Contactarte por WhatsApp sobre tus turnos.\n• Registrar las ventas, los cambios y las devoluciones de la tienda.\n• Evitar abusos de la agenda, como reservas repetidas a las que no se acude.\n• Encontrar y corregir errores de la app.\n\nLa base legal es la prestación del servicio que pides (art. 7, V, de la LGPD) y, para evitar abusos y corregir errores, el interés legítimo del salón (art. 7, IX). No vendemos tus datos ni los usamos para publicidad.';
 
   @override
   String get legalPrivacySharingTitle => 'Con quién los compartimos';
@@ -1658,7 +1658,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get legalPrivacyRetentionBody =>
-      'Los datos de tu cuenta se guardan mientras la tengas. Si la eliminas, se borran tu cuenta y tu perfil (nombre, correo, foto y WhatsApp); tus turnos se conservan, con tu nombre y tu WhatsApp y sin tu foto, como registro de la agenda del salón. Los identificadores de los dispositivos de la administradora se borran cuando cierra sesión o cuando dejan de ser válidos. Los informes de errores se borran solos a los 90 días.';
+      'Los datos de tu cuenta se guardan mientras la tengas. Si la eliminas, se borran tu cuenta y tu perfil (nombre, correo, foto y WhatsApp); tus turnos se conservan, con tu nombre y tu WhatsApp y sin tu foto, como registro de la agenda del salón. Las ventas de la tienda se conservan, con el nombre y el WhatsApp que tengan, como registro de ventas del salón, también si eliminas tu cuenta. Los identificadores de los dispositivos de la administradora se borran cuando cierra sesión o cuando dejan de ser válidos. Los informes de errores se borran solos a los 90 días.';
 
   @override
   String get legalPrivacyRightsTitle => 'Tus derechos';
@@ -1715,7 +1715,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get legalDeleteKeptBody =>
-      'Tus turnos pasados y cancelados, con tu nombre y tu WhatsApp y sin tu foto, como registro de la agenda del salón. Si quieres que también se borren, escríbenos.';
+      '• Tus turnos pasados y cancelados, con tu nombre y tu WhatsApp y sin tu foto, como registro de la agenda del salón.\n• Las compras de la tienda registradas a tu nombre, como registro de ventas del salón.\n\nSi quieres que también se borren, escríbenos.';
 
   @override
   String get legalDeleteWithoutAppTitle => 'Si ya no tienes la app';

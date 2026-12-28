@@ -273,3 +273,19 @@ Ningún test toca Firebase. Se usan los fakes de siempre (`fake_auth.dart`, `fak
 - **RNF-5:** puede no cumplirse con Flutter Web (§ 9).
 - **Revisión de Apple:** puede pedir cambios que no se ven ahora, por ejemplo una cuenta de prueba para la revisión. `release-check.md` incluye preparar una cuenta de clienta de prueba con su WhatsApp.
 - **`.htaccess`:** hay que comprobar en la tarea que `flutter build web` lo copia a `build/web`, porque es un archivo oculto. Si no lo copia, el paso de subida lo copia a mano.
+
+## 11. Cambio del 2026-12-28: ventas de la tienda y seña en las páginas legales
+Solo textos (`.arb` ES y PT, `flutter gen-l10n`) y `LegalContent.lastUpdated` = 28/12/2026. No cambian claves, secciones ni datos.
+
+| Clave | Cambio | ES | PT |
+| --- | --- | --- | --- |
+| `legalPrivacyDataBody` | En el punto de los turnos, tras «el precio» / «preço» | la seña, si la hay, | sinal, se houver, |
+| `legalPrivacyDataBody` | Punto nuevo tras el de «Si el salón reserva para ti sin cuenta» | • Si compras ropa en el salón y registramos la venta a tu nombre: las prendas, el precio, la fecha, la forma de pago, las notas de la venta y, si los anotamos, tu nombre y tu WhatsApp. Puede ocurrir aunque no tengas cuenta. | • Se você comprar roupas no salão e registrarmos a venda em seu nome: as peças, o preço, a data, a forma de pagamento, as observações da venda e, se os anotarmos, seu nome e seu WhatsApp. Isso pode acontecer mesmo que você não tenha conta. |
+| `legalPrivacyPurposeBody` | Punto nuevo tras el de WhatsApp | • Registrar las ventas, los cambios y las devoluciones de la tienda. | • Registrar as vendas, as trocas e as devoluções da loja. |
+| `legalPrivacyRetentionBody` | Frase nueva tras la de los turnos | Las ventas de la tienda se conservan, con el nombre y el WhatsApp que tengan, como registro de ventas del salón, también si eliminas tu cuenta. | As vendas da loja são mantidas, com o nome e o WhatsApp que tiverem, como registro de vendas do salão, mesmo que você exclua sua conta. |
+| `legalDeleteKeptBody` | El texto pasa a tener dos puntos y la frase final | • Tus turnos pasados y cancelados, con tu nombre y tu WhatsApp y sin tu foto, como registro de la agenda del salón.\n• Las compras de la tienda registradas a tu nombre, como registro de ventas del salón.\n\nSi quieres que también se borren, escríbenos. | • Seus horários passados e cancelados, com seu nome e seu WhatsApp e sem sua foto, como registro da agenda do salão.\n• As compras da loja registradas em seu nome, como registro de vendas do salão.\n\nSe quiser que eles também sejam apagados, escreva para nós. |
+
+### Interfaces para los tests
+- **Montaje:** `pumpWebApp(tester, location: '/privacy' | '/delete-account', stored: {'language': 'es' | 'pt'})`, sin usuario (sin sesión).
+- **Página:** cada apartado es un `Text` con su título y otro con su cuerpo completo; todos están construidos aunque no se vean. Los trozos se buscan con `find.textContaining` y los textos literales de la tabla.
+- **Fecha:** clave `legalLastUpdated` del `.arb`, con la fecha escrita con `DateFormat.yMMMMd(<idioma>)`.
