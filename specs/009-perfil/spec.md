@@ -1,5 +1,5 @@
 # Spec 009 — Perfil y mis turnos
-Estado: implementada
+Estado: aprobada
 
 ## Contexto y objetivo
 Hoy el perfil muestra la foto, el nombre y el WhatsApp de la clienta y una lista plana de todos sus turnos (fecha, hora y estado). Le faltan cosas:
@@ -73,7 +73,7 @@ El objetivo es que la clienta gestione sola su turno y su cuenta desde el perfil
 
 ### Borrar la cuenta
 - RF-31: MIENTRAS la persona es clienta, EL SISTEMA ofrece en el perfil "Eliminar mi cuenta"; a la admin no se lo ofrece.
-- RF-32: CUANDO la clienta toca "Eliminar mi cuenta", EL SISTEMA le explica qué se borra y qué se conserva (RF-34, RF-35) y le pide confirmarlo dos veces: primero en ese aviso y después escribiendo una palabra de confirmación que el aviso le indica.
+- RF-32: CUANDO la clienta toca "Eliminar mi cuenta", EL SISTEMA le explica qué se borra y qué se conserva (RF-34, RF-35, y las compras de la tienda registradas a su nombre, spec 018) y le pide confirmarlo dos veces: primero en ese aviso y después escribiendo una palabra de confirmación que el aviso le indica.
 - RF-33: CUANDO la clienta cancela en cualquiera de los dos pasos, EL SISTEMA no borra nada.
 - RF-34: CUANDO la clienta confirma, EL SISTEMA cancela su turno activo (si lo tiene) liberando su hora, sea cual sea el margen de edición, y borra su ficha (nombre, correo, foto, WhatsApp, token de notificaciones) y su cuenta de inicio de sesión.
 - RF-35: CUANDO se borra la cuenta, EL SISTEMA conserva los turnos de la clienta para la agenda de la admin con su nombre y su WhatsApp (la admin sigue pudiendo escribirle), pero sin su foto, y la admin los ve marcados como de una "Cuenta eliminada".
@@ -126,6 +126,10 @@ El objetivo es que la clienta gestione sola su turno y su cuenta desde el perfil
 - La clienta es bloqueada mientras tiene el perfil abierto: no puede borrar la cuenta (RF-40); cancelar su turno activo sigue permitido.
 - Sin conexión: cancelar, cambiar el número y borrar la cuenta fallan con aviso (RF-15, RF-30, RF-39) y no dejan nada a medias que no se pueda reintentar.
 
+## Casos de aceptación
+Solo del cambio del 2026-12-28; el resto de la spec es anterior a los tests de aceptación.
+- CA-1 (RF-32): Dada una clienta con sesión, en Web y en Android, en español y en portugués, cuando toca «Eliminar mi cuenta», entonces el aviso dice que el salón conservará sus turnos y las compras de la tienda registradas a su nombre.
+
 ## Fuera de alcance
 - Avisar a la admin (push) de que la clienta canceló (spec 011), y avisar a la clienta de cualquier cambio.
 - Que la clienta pida la cancelación fuera del margen desde la app (lo hace por WhatsApp).
@@ -150,3 +154,4 @@ El objetivo es que la clienta gestione sola su turno y su cuenta desde el perfil
 Ninguna. Resueltas por el autor el 2026-11-18:
 - El borrado de la cuenta (incluida la de inicio de sesión) lo hace una función en el servidor, que se escribe en esta spec (RF-37).
 - La admin sigue viendo el nombre y el WhatsApp en los turnos de una cuenta borrada (RF-35).
+- Cambio del 2026-12-28 (autor): el aviso de borrar la cuenta nombra también las compras de la tienda, como la política de privacidad (spec 013). Solo cambia el texto.

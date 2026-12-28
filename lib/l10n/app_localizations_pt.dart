@@ -1455,7 +1455,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get deleteAccountExplain =>
-      'Seu horário ativo será cancelado e sua conta, nome, e-mail, foto e WhatsApp serão apagados. O salão manterá seus horários, com seu nome e WhatsApp, na agenda.';
+      'Seu horário ativo será cancelado e sua conta, nome, e-mail, foto e WhatsApp serão apagados. O salão manterá seus horários e as compras da loja registradas em seu nome, com seu nome e WhatsApp.';
 
   @override
   String get deleteAccountContinue => 'Continuar';

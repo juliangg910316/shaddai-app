@@ -1451,7 +1451,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get deleteAccountExplain =>
-      'Se cancelará tu turno activo y se borrarán tu cuenta, tu nombre, tu correo, tu foto y tu WhatsApp. El salón conservará tus turnos, con tu nombre y tu WhatsApp, para su agenda.';
+      'Se cancelará tu turno activo y se borrarán tu cuenta, tu nombre, tu correo, tu foto y tu WhatsApp. El salón conservará tus turnos y las compras de la tienda registradas a tu nombre, con tu nombre y tu WhatsApp.';
 
   @override
   String get deleteAccountContinue => 'Continuar';

@@ -2724,7 +2724,7 @@ abstract class AppLocalizations {
   /// Qué se borra y qué se conserva (spec 009, RF-32)
   ///
   /// In es, this message translates to:
-  /// **'Se cancelará tu turno activo y se borrarán tu cuenta, tu nombre, tu correo, tu foto y tu WhatsApp. El salón conservará tus turnos, con tu nombre y tu WhatsApp, para su agenda.'**
+  /// **'Se cancelará tu turno activo y se borrarán tu cuenta, tu nombre, tu correo, tu foto y tu WhatsApp. El salón conservará tus turnos y las compras de la tienda registradas a tu nombre, con tu nombre y tu WhatsApp.'**
   String get deleteAccountExplain;
 
   /// Pasa a escribir la palabra de confirmación (spec 009, RF-32)

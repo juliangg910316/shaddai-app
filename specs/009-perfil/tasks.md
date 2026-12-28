@@ -121,3 +121,7 @@ Salen 16 tareas, en tres bloques (decisión del autor, 2026-11-18: una sola spec
   - Hecho cuando: la agenda muestra la marca, los tests pasan, y `CLAUDE.md`, `MEMORY.md` y `docs/ESPECIFICACION.md` describen los campos nuevos, `functions/` y el estado de la spec.
 
 RF-41 no tiene tarea: ya lo cumple el código (plan § 1) y se comprueba en la validación.
+
+- [x] **T17. Las compras de la tienda en el aviso de borrar la cuenta (cambio del 2026-12-28)** (`app_es.arb`, `app_pt.arb`, localizaciones generadas; plan § 13). RF-32
+  - Tests: los propios que comprueben el texto se adaptan; no hacen falta nuevos si los de aceptación lo cubren.
+  - Hecho cuando: CA-1 y toda la suite en verde, y `dart format` y `flutter analyze` sin nada que señalar.

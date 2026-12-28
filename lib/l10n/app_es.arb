@@ -808,7 +808,7 @@
   "@whatsAppSaveFailed": {"description": "Error al cambiar el WhatsApp, sin detalles técnicos (spec 009, RF-30)"},
   "deleteAccountAction": "Eliminar mi cuenta",
   "@deleteAccountAction": {"description": "Botón y título para borrar la cuenta (spec 009, RF-31)"},
-  "deleteAccountExplain": "Se cancelará tu turno activo y se borrarán tu cuenta, tu nombre, tu correo, tu foto y tu WhatsApp. El salón conservará tus turnos, con tu nombre y tu WhatsApp, para su agenda.",
+  "deleteAccountExplain": "Se cancelará tu turno activo y se borrarán tu cuenta, tu nombre, tu correo, tu foto y tu WhatsApp. El salón conservará tus turnos y las compras de la tienda registradas a tu nombre, con tu nombre y tu WhatsApp.",
   "@deleteAccountExplain": {"description": "Qué se borra y qué se conserva (spec 009, RF-32)"},
   "deleteAccountContinue": "Continuar",
   "@deleteAccountContinue": {"description": "Pasa a escribir la palabra de confirmación (spec 009, RF-32)"},
